@@ -745,7 +745,7 @@ function pushbutton2_Callback(hObject, eventdata, handles)
 % handles    structure with handles and user data (see GUIDATA)
 handles = guidata(hObject);
 a=handles.a;
-addpath(genpath('C:\Users\seymur\Google Drive\CST\cst-matlab\CST-MATLAB-API-master'));
+addpath(genpath('C:\Users\sinam\My Drive\Hobbies\CST\cst-matlab\CST-MATLAB-API-master\CST-MATLAB-API-master'));
 
 cst = actxserver('CSTStudio.application');
 
