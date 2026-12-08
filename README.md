@@ -35,25 +35,6 @@ Listed on `Software.html`, linked from the home page.
 | Waveguide filter design tool | Python | `#waveguide_filter` |
 | Frequency selective surface (FSS) design tool | Python | `#fss` |
 
-### FSS design tool (`fss_tool.py`)
-
-A tkinter desktop tool for FSS unit cells. Choose an element and a lattice, set the dimensions, and it computes S21 and S11 versus frequency.
-
-- **Elements:** circular ring, square loop, square patch, circular patch, cross dipole, Jerusalem cross, tripole, square aperture, circular aperture, cross slot
-- **Lattices:** square or triangular
-- **Solvers:** periodic Method of Moments (all elements) and an analytic equivalent circuit (ring, loop, patch, aperture grid only)
-- **Excitation:** TE or TM, oblique incidence, a slab substrate (eps_r, loss tangent, thickness)
-- **Outputs:** S21/S11 in dB or phase, -10 dB band, grating-lobe onset, current density map, CSV export
-
-Install and run:
-
-```bash
-pip install numpy matplotlib
-python fss_tool.py
-```
-
-Accuracy: treat MoM as the reference and the circuit model as a quick estimate. Keep the Floquet modes M at least half the pixels per period N (defaults N = 32, M = 16). The screen is modelled as an infinitely thin PEC sheet on a single dielectric slab. It has not been checked against a commercial full-wave solver, so verify critical designs independently.
-
 ## Repository contents
 
 - `index.html`: home page (designs, software tools, contact)
