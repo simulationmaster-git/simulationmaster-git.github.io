@@ -17,7 +17,8 @@ Analyses ("cases"):
   hole      + blockage by a central hole in the main reflector (null-field assumption)
   accurate  + blockage by accurate analysis: subreflector currents induced by the main reflector
             field, added to the far field (PO, 1 iteration)
-  iter      + further PO iterations between the two reflectors until the field is stable
+  iter      + further PO iterations between the two reflectors (`po_iterations`; the change made by the
+            last one is checked and reported)
   go        main reflector illuminated by the geometrical-optics field of the subreflector
             (reflected rays only; diffraction from the subreflector edge [18, 19] is not included)
   mom       rigorous BoR-MoM of both bodies, with the feed excitation
@@ -25,7 +26,9 @@ Analyses ("cases"):
 Ring-focus (Gregorian) antennas use the same engine with RingFocusParams.  The 'hole' case does not
 apply to them (the main reflector already has its hole); 'go' uses a meridian-plane ray trace.
 
-Uses the PO and MoM machinery of po_reflector.py and mom_reflector.py.
+Both systems are rotationally symmetric and use the m = 1 PO engine of bor_po.py: only the generatrices
+are sampled, the azimuthal integrals are done in closed form (far field) or by ring integrals
+(reflector-to-reflector field).  The MoM is in mom_reflector.py.
 
 References (numbering as in README.md):
   [1] C. A. Balanis, Antenna Theory: Analysis and Design, 4th ed., Wiley, 2016.
@@ -44,9 +47,10 @@ from typing import Callable, Dict, Optional, Tuple
 
 import numpy as np
 
+import bor_po as B
 import mom_reflector as M
-from po_reflector import (C0, ZETA0, Currents, Geometry, ReflectorParams, Result, directions,
-                          make_grid, po_far_field, summarize_cut)
+from po_reflector import (C0, ZETA0, Geometry, ReflectorParams, Result, convergence_angles,
+                          summarize_cut)
 
 CASES = ("main", "spill", "hole", "accurate", "iter", "go", "mom")
 
@@ -56,7 +60,7 @@ class DualParams(ReflectorParams):
     freq_ghz: float = 29.9792458              # lambda = 0.01 m
     ecc: float = 3.0                          # subreflector eccentricity (> 1: hyperboloid)
     foci_rel: float = 0.6                     # distance between subreflector foci / main focal length
-    po_iterations: int = 5
+    po_iterations: int = 10
     theta_start_deg: float = 0.0
     theta_stop_deg: float = 45.0
     n_points: int = 451
@@ -64,12 +68,21 @@ class DualParams(ReflectorParams):
     n_test_points: int = 21
 
 
+def _check_dual(p: DualParams) -> None:
+    if min(p.freq_ghz, p.diameter_cm, p.f_over_d) <= 0:
+        raise ValueError("Frequency, diameter and f/D must be positive")
+    if any((p.offset_rel, p.feed_dx_cm, p.feed_dy_cm, p.feed_dz_cm, p.blockage_cm)):
+        raise ValueError("Offset, feed displacement and blockage diameter apply to the single reflector only")
+
+
 class DualGeometry(Geometry):
     """Geometry + feed of the Cassegrain system (reuses the feed model of `Geometry`)."""
 
     def __init__(self, p: DualParams):
-        if p.ecc <= 1:
-            raise ValueError("Eccentricity must be > 1 (Cassegrain / hyperboloid subreflector)")
+        _check_dual(p)
+        if p.ecc <= 1 or p.foci_rel <= 0:
+            raise ValueError("Eccentricity must be > 1 (Cassegrain / hyperboloid subreflector) and the foci "
+                             "distance positive")
         self.p = p
         self.lam = C0 / (p.freq_ghz * 1e9)
         self.k = 2 * np.pi / self.lam
@@ -83,7 +96,7 @@ class DualGeometry(Geometry):
         self.b2 = self.c ** 2 - self.a ** 2
         self.zc = self.F - self.c                              # hyperboloid centre
         self.F1 = np.array([0.0, 0.0, self.F])                 # paraboloid focus (virtual source)
-        self.focus = np.array([0.0, 0.0, self.F - 2 * self.c])  # F2 = feed phase centre
+        self.focus = self.feed_pos = np.array([0.0, 0.0, self.F - 2 * self.c])  # F2 = feed phase centre
         # subreflector rim: the ray from F1 to the main-reflector rim meets the hyperboloid
         z_rim = self.R ** 2 / (4 * self.F)
         self.phi1_rim = float(np.arctan2(self.R, self.F - z_rim))
@@ -97,20 +110,13 @@ class DualGeometry(Geometry):
         self.zf = np.array([0.0, 0.0, 1.0])
         self.xf = np.array([1.0, 0.0, 0.0])
         self.yf = np.array([0.0, 1.0, 0.0])
-        self.taper_angle = np.radians(p.taper_angle_deg) if p.taper_angle_deg > 0 else self.half_angle
-        self.q = (-p.taper_db / (20 * np.log10(np.cos(self.taper_angle)))
-                  if p.feed_type == "Cosine-q" else None)
-        self._normalise_feed()
+        self._setup_feed()
 
     def sub_profile(self, rho):
         s = np.sqrt(1 + np.asarray(rho) ** 2 / self.b2)
         return self.zc + self.a * s, self.a * np.asarray(rho) / (self.b2 * s)   # z, dz/drho
 
     main_inner = 0.0                                        # radius of a central hole in the main reflector
-
-    def main_profile(self, rho):
-        rho = np.asarray(rho)
-        return rho * rho / (4 * self.F), rho / (2 * self.F)
 
     def main_curve(self, n=4001):
         r = np.linspace(0, self.R, n)
@@ -126,64 +132,8 @@ class DualGeometry(Geometry):
 
 
 # --------------------------------------------------------------------------- #
-# surfaces, currents, near fields
+# geometrical-optics field of the subreflector
 # --------------------------------------------------------------------------- #
-class Surface:
-    """PO integration surface: 'main' paraboloid (normal towards the subreflector) or 'sub' hyperboloid
-    (normal towards the feed / main reflector)."""
-
-    def __init__(self, g, kind: str, a_hole: float = 0.0):
-        self.g, self.kind = g, kind
-        self.R = g.R if kind == "main" else g.sub_R
-        self.a = max(a_hole, g.main_inner) if kind == "main" else 0.0
-
-    def height(self, r):
-        return self.g.main_profile(r) if self.kind == "main" else self.g.sub_profile(r)
-
-    def sample(self, n_rho, n_phi, thinning):
-        rr, ph, w = make_grid(n_rho, n_phi, self.R, thinning, self.a)
-        z, gr = self.height(rr)
-        Nm = np.sqrt(1 + gr ** 2)
-        c, s = np.cos(ph), np.sin(ph)
-        n = np.stack([-gr * c, -gr * s, np.ones_like(rr)], axis=1) / Nm[:, None]
-        if self.kind == "sub":
-            n = -n
-        return np.stack([rr * c, rr * s, z], axis=1), n, w * Nm
-
-
-def surface_currents(surf: Surface, n_rho, n_phi, thinning, H_fn: Callable) -> Currents:
-    pts, n, w = surf.sample(n_rho, n_phi, thinning)
-    J = 2 * np.cross(n, H_fn(pts))                                  # J = 2 n x H [1, 2]
-    return Currents(pts, J * w[:, None], 0.0)
-
-
-def feed_H(g: DualGeometry) -> Callable:
-    def H(pts):
-        rv = pts - g.focus
-        d = np.linalg.norm(rv, axis=1)
-        rhat = rv / d[:, None]
-        E = g.feed_vector(rhat) * (np.exp(-1j * g.k * d) / d)[:, None]
-        return np.cross(rhat, E) / ZETA0
-    return H
-
-
-def near_H(cur: Currents, k: float, pts: np.ndarray, max_block: float = 3e6) -> np.ndarray:
-    """Magnetic field of electric surface currents (Stratton-Chu [17]), chunked over observation points."""
-    sx, sy, sz = cur.pts.T
-    Jx, Jy, Jz = cur.Jw.T
-    out = np.empty((len(pts), 3), dtype=complex)
-    step = max(1, int(max_block // len(sx)))
-    for i in range(0, len(pts), step):
-        P = pts[i:i + step]
-        Rx, Ry, Rz = P[:, 0:1] - sx, P[:, 1:2] - sy, P[:, 2:3] - sz
-        R = np.sqrt(Rx * Rx + Ry * Ry + Rz * Rz)
-        coef = (1 + 1j * k * R) * np.exp(-1j * k * R) / R ** 3
-        out[i:i + step, 0] = (coef * Rz) @ Jy - (coef * Ry) @ Jz
-        out[i:i + step, 1] = (coef * Rx) @ Jz - (coef * Rz) @ Jx
-        out[i:i + step, 2] = (coef * Ry) @ Jx - (coef * Rx) @ Jy
-    return out / (4 * np.pi)
-
-
 def go_H(g: DualGeometry) -> Callable:
     """Geometrical-optics field of the subreflector at points of the main reflector: the feed's
     spherical wave from F2 reflects into a spherical wave from F1 (hyperboloid property)."""
@@ -193,9 +143,7 @@ def go_H(g: DualGeometry) -> Callable:
         u = d / dist[:, None]
         r1 = g.b2 / (g.a + g.c * np.clip(-u[:, 2], -1, 1))        # |F1 P| along the ray
         P = g.F1 + r1[:, None] * u
-        rf = P - g.focus
-        r = np.linalg.norm(rf, axis=1)
-        Ei = g.feed_vector(rf / r[:, None]) * (np.exp(-1j * g.k * r) / r)[:, None]
+        Ei = g.feed_E(P)
         rho = np.hypot(P[:, 0], P[:, 1])
         rs = np.maximum(rho, 1e-12)
         _, gr = g.sub_profile(rho)
@@ -206,37 +154,6 @@ def go_H(g: DualGeometry) -> Callable:
         Hq[rho > g.sub_R] = 0.0                                    # no reflected rays beyond the rim
         return Hq
     return H
-
-
-# --------------------------------------------------------------------------- #
-# adaptive grid refinement for an arbitrary field function
-# --------------------------------------------------------------------------- #
-def auto_converge_generic(field_fn: Callable, acc_db: float, say: Callable, label: str, max_po: int = 600):
-    tol = 10 ** (acc_db / 20)
-    err = lambda a, b: np.max(np.abs(a - b)) / max(np.max(np.abs(b)), 1e-300)
-
-    def search(which):
-        f = lambda n: field_fn(n if which == "n_rho" else 10, n if which == "n_phi" else 10)
-        n, lo = 10, None
-        En = f(n)
-        while True:
-            E2 = f(2 * n)
-            say(f"convergence {label} {which}: {n} vs {2 * n}")
-            if err(En, E2) < tol or 2 * n >= max_po:
-                ref, hi = E2, n
-                break
-            lo, n, En = n, 2 * n, E2
-        if lo is None:
-            return 10
-        while hi - lo > 1:
-            mid = (lo + hi) // 2
-            if err(f(mid), ref) < tol:
-                hi = mid
-            else:
-                lo = mid
-        return hi
-
-    return search("n_rho"), search("n_phi")
 
 
 # --------------------------------------------------------------------------- #
@@ -263,12 +180,11 @@ class RingFocusGeometry(Geometry):
     Design conditions: the subreflector-rim ray (feed -> P4) is reflected parallel to the axis through the
     ring focus onto the hole edge P1, the centre ray (feed -> tip P3) is reflected through P6 onto the
     main rim P2, and P3, P4 lie on the ellipse with foci P5, P6.  The closed-form coordinates P1..P6 used
-    below satisfy these conditions (verified numerically in validate_ring.py).  Valid ordering of the
+    below satisfy these conditions (checked in validate.py).  Valid ordering of the
     points: feed < ring focus < tip <= subreflector rim along the axis."""
 
-    main_inner_attr = None
-
     def __init__(self, p: RingFocusParams):
+        _check_dual(p)
         self.p = p
         self.lam = C0 / (p.freq_ghz * 1e9)
         self.k = 2 * np.pi / self.lam
@@ -307,12 +223,9 @@ class RingFocusGeometry(Geometry):
         self.sub_tip_z = float(self._sub_z[0])
         self.half_angle = float(v)
         self.x0 = 0.0
-        self.focus = np.array([0.0, 0.0, 0.0])             # feed at P5, pointing +z
+        self.focus = self.feed_pos = np.zeros(3)           # feed at P5, pointing +z
         self.zf, self.xf, self.yf = np.array([0, 0, 1.0]), np.array([1.0, 0, 0]), np.array([0, 1.0, 0])
-        self.taper_angle = np.radians(p.taper_angle_deg) if p.taper_angle_deg > 0 else self.half_angle
-        self.q = (-p.taper_db / (20 * np.log10(np.cos(self.taper_angle)))
-                  if p.feed_type == "Cosine-q" else None)
-        self._normalise_feed()
+        self._setup_feed()
 
     @property
     def main_inner(self):
@@ -355,7 +268,6 @@ def ring_go_H(g: "RingFocusGeometry") -> Callable:
     rq, zq = rs + t * d1[:, 0], zs + t * d1[:, 1]
     ok = (t > 0) & (rq >= r0 - 1e-6) & (rq <= g.R + 1e-6)
     psi, rs, zs, nrm, d1, t, rq, zq = (a[ok] for a in (psi, rs, zs, nrm, d1, t, rq, zq))
-    s_feed = np.hypot(rs, zs)
     drq, dzq = np.gradient(rq, psi), np.gradient(zq, psi)
     cross = np.abs(drq * d1[:, 1] - dzq * d1[:, 0])        # |dQ/dpsi x d1|
     gain = np.sqrt(np.sin(psi) / (np.maximum(rq, 1e-9) * np.maximum(cross, 1e-12)))
@@ -417,17 +329,61 @@ def dual_mesh(g, spl: float) -> M.BoRMesh:
     return M.BoRMesh(np.concatenate([mr, sr]), np.concatenate([mz, sz]), skip)
 
 
+class DualPO:
+    """PO currents of all requested cases for given ring counts (n_main, n_sub)."""
+
+    def __init__(self, g, want, n_iter: int, n_main: int, n_sub: int):
+        k = g.k
+        main = B.make_rings(g.main_profile, g.main_inner, g.R, n_main)
+        sub = B.make_rings(g.sub_profile, 0.0, g.sub_R, n_sub, side=-1.0)
+        to_main = B.Transfer(sub, main, k)
+        c_sub = B.po_current(sub, B.mode1_H(g.feed_H, sub))
+        c_main = B.po_current(main, to_main(c_sub))
+        self.cases: Dict[str, list] = {"main": [c_main], "spill": [c_main, c_sub]}
+        if "hole" in want:                                  # rings start at the edge of the hole
+            ann = B.make_rings(g.main_profile, g.sub_R, g.R, n_main)
+            self.cases["hole"] = [B.po_current(ann, B.Transfer(sub, ann, k)(c_sub)), c_sub]
+        if want & {"accurate", "iter"}:                     # each iteration is a pair of matrix products
+            to_sub = B.Transfer(main, sub, k)
+            total = [c_main, c_sub]
+            inc = c_main
+            for it in range(1, n_iter + 1):
+                c_s = B.po_current(sub, to_sub(inc))
+                total = total + [c_s]
+                if it == 1:
+                    self.cases["accurate"] = list(total)
+                if it < n_iter:
+                    inc = B.po_current(main, to_main(c_s))
+                    total = total + [inc]
+            self.cases["iter"] = total
+            self.last = c_s
+        self.cases = {c: self._merge(v) for c, v in self.cases.items() if c in want}
+
+    @staticmethod
+    def _merge(currents):
+        """Add up currents that live on the same rings."""
+        out: Dict[int, B.RingCurrent] = {}
+        for c in currents:
+            o = out.get(id(c.rho))
+            out[id(c.rho)] = c if o is None else B.RingCurrent(c.rho, c.z, o.Jr + c.Jr, o.Jp + c.Jp, o.Jz + c.Jz)
+        return list(out.values())
+
+
 def run_dual(p: DualParams, progress: Optional[Callable[[str], None]] = None) -> Dict[str, Result]:
     t0 = time.time()
     say = progress or (lambda s: None)
     g = make_geometry(p)
     labels = case_labels(p)
-    want = set(p.cases)
-    if isinstance(g, RingFocusGeometry):
-        want -= {"hole"}                       # the ring-focus main reflector already has its real hole
-    theta = np.linspace(p.theta_start_deg, p.theta_stop_deg, int(p.n_points))
-    dirs = directions(theta, p.phi_deg)
+    ring = isinstance(g, RingFocusGeometry)
+    want = set(p.cases) - ({"hole"} if ring else set())     # the ring-focus main reflector already has its real hole
+    if not want <= set(CASES):
+        raise ValueError(f"Unknown case(s): {sorted(want - set(CASES))}")
     k = g.k
+    test = convergence_angles(g, p)
+    far_sum = lambda currents, th: sum(B.far_field(c, k, th, p.phi_deg) for c in currents)
+    warn = []
+    if not ring and p.foci_rel > 1:
+        warn.append("the feed lies behind the main-reflector vertex; its obstruction is ignored by PO / GO")
 
     # fraction of the feed power intercepted by the subreflector (spillover efficiency)
     th_all = np.linspace(0, np.pi, 20001)
@@ -435,109 +391,53 @@ def run_dual(p: DualParams, progress: Optional[Callable[[str], None]] = None) ->
     trapz = getattr(np, "trapezoid", None) or np.trapz
     spill_eff = float(trapz(g.feed_amp(th_in) ** 2 * np.sin(th_in), th_in)
                       / trapz(g.feed_amp(th_all) ** 2 * np.sin(th_all), th_all))
-
     results: Dict[str, Result] = {}
 
-    def finish(key, E, po=(0, 0), unk=0):
-        results[labels[key]] = summarize_cut(g, p, theta, E, spill_eff, po[0], po[1], 0, t0, labels[key], unk)
+    def finish(key, scattered, feed, n_rho=0, n_pts=0, unk=0, extra=()):
+        far = (lambda th: scattered(th) + g.feed_far(th, p.phi_deg)) if feed else scattered
+        results[labels[key]] = summarize_cut(g, p, far, spill_eff, n_rho, 0, n_pts, t0, labels[key], unk,
+                                             warn + list(extra))
 
-    far = lambda cur: po_far_field(cur, k, dirs)
-    E_feed = g.feed_vector(dirs) * np.exp(1j * k * (dirs @ g.focus))[:, None]
-    main_s, sub_s = Surface(g, "main"), Surface(g, "sub")
-    need_po = want & {"main", "spill", "hole", "accurate", "iter"}
+    def converge(fields, n0, label):
+        """Ring counts and list of warnings."""
+        if not p.auto_converge:
+            return [int(p.n_rho)] * len(n0), []
+        n, _, _, ok = B.refine(fields, n0, p.field_accuracy_db, lambda s: say(f"{label}: {s}"))
+        return [int(i) for i in n], [] if ok else [f"PO grid not converged to {p.field_accuracy_db:g} dB"]
 
-    if need_po:
-        # ---- subreflector currents from the feed (convergence on main-reflector points)
-        mp, _, _ = main_s.sample(15, 48, False)
-        test_main = mp[:: max(1, len(mp) // 60)]
-        Hf = feed_H(g)
-        if p.auto_converge:
-            s1, s2 = auto_converge_generic(
-                lambda a, b: near_H(surface_currents(sub_s, a, b, p.thinning, Hf), k, test_main),
-                p.field_accuracy_db, say, "sub")
-        else:
-            s1, s2 = int(p.n_rho), int(p.n_phi)
-        say(f"subreflector currents ({s1} x {s2})")
-        cur_sub0 = surface_currents(sub_s, s1, s2, p.thinning, Hf)
-        H_sub0 = lambda pts: near_H(cur_sub0, k, pts)
-
-        # ---- main reflector currents from the subreflector currents (convergence on far-field points)
-        idx = np.unique(np.round(np.linspace(0, len(theta) - 1, min(p.n_test_points, len(theta)))).astype(int))
-        if p.auto_converge:
-            m1, m2 = auto_converge_generic(
-                lambda a, b: po_far_field(surface_currents(main_s, a, b, p.thinning, H_sub0), k, dirs[idx]),
-                p.field_accuracy_db, say, "main")
-        else:
-            m1, m2 = int(p.n_rho), int(p.n_phi)
-        # blockage / iterations: the main-reflector currents must also be converged on the SUBREFLECTOR
-        # (the near field at the subreflector is a stricter test than the far field)
-        need_block = bool(want & {"accurate", "iter"})
-        if need_block and p.auto_converge:
-            sp, _, _ = sub_s.sample(12, 36, False)
-            test_sub = sp[:: max(1, len(sp) // 60)]
-            b1, b2 = auto_converge_generic(
-                lambda a, b: near_H(surface_currents(main_s, a, b, p.thinning, H_sub0), k, test_sub),
-                p.field_accuracy_db, say, "main on sub")
-            m1, m2 = max(m1, b1), max(m2, b2)
-        say(f"main reflector currents ({m1} x {m2})")
-        cur_main = surface_currents(main_s, m1, m2, p.thinning, H_sub0)
-        E_main = far(cur_main)
-        E_sub0 = far(cur_sub0)
-        po = (m1, m2)
-        if "main" in want:
-            finish("main", E_main, po)
-        E_total = E_main + E_feed + E_sub0
-        if "spill" in want:
-            finish("spill", E_total, po)
-        if "hole" in want:
-            say("blockage: hole in main reflector")
-            hole = Surface(g, "main", a_hole=g.sub_R)
-            finish("hole", far(surface_currents(hole, m1, m2, p.thinning, H_sub0)) + E_feed + E_sub0, po)
-
-        # ---- accurate blockage = PO iterations between the two reflectors
-        if want & {"accurate", "iter"}:
-            n_it = max(1, int(p.po_iterations)) if "iter" in want else 1
-            inc_main = cur_main
-            if p.auto_converge:                    # grid of the subreflector currents induced by the main field
-                H_m0 = lambda pts: near_H(cur_main, k, pts)
-                c1, c2 = auto_converge_generic(
-                    lambda a, b: po_far_field(surface_currents(sub_s, a, b, p.thinning, H_m0), k, dirs[idx]),
-                    p.field_accuracy_db, say, "induced sub (far field)")
-                d1, d2 = auto_converge_generic(
-                    lambda a, b: near_H(surface_currents(sub_s, a, b, p.thinning, H_m0), k, test_main),
-                    p.field_accuracy_db, say, "induced sub (on main)")
-                s1, s2 = max(s1, c1, d1), max(s2, c2, d2)
-            for it in range(1, n_it + 1):
-                say(f"PO iteration {it}/{n_it}")
-                H_m = lambda pts, c=inc_main: near_H(c, k, pts)
-                cur_sub_i = surface_currents(sub_s, s1, s2, p.thinning, H_m)
-                E_total = E_total + far(cur_sub_i)
-                if it == 1 and "accurate" in want:
-                    finish("accurate", E_total, po)
-                if it == n_it:
-                    break
-                H_s = lambda pts, c=cur_sub_i: near_H(c, k, pts)
-                inc_main = surface_currents(main_s, m1, m2, p.thinning, H_s)
-                E_total = E_total + far(inc_main)
-            if "iter" in want:
-                finish("iter", E_total, po)
+    n_start = lambda R: 10 + 0.12 * k * R
+    want_po = [c for c in CASES if c in want & {"main", "spill", "hole", "accurate", "iter"}]
+    if want_po:
+        n_it = max(1, int(p.po_iterations)) if "iter" in want else 1
+        solve = lambda n: DualPO(g, want, n_it, n[0], n[1])
+        n, bad = converge(lambda n: [far_sum(c, test) for c in solve(n).cases.values()],
+                          [n_start(g.R), n_start(g.sub_R)], "PO")
+        say(f"PO currents ({n[0]} main + {n[1]} sub rings)")
+        po = solve(n)
+        for c in want_po:
+            extra = list(bad)
+            if c == "iter" and n_it > 1:                    # size of the last correction
+                full, last = far_sum(po.cases[c], test), far_sum([po.last], test)
+                db = 20 * np.log10(np.abs(last).max() / np.abs(full).max())
+                if db > -50:
+                    extra.append(f"PO iterations not settled: the last one still changes the field by {db:.0f} dB")
+            finish(c, lambda th, cur=po.cases[c]: far_sum(cur, th), c != "main", n[0], sum(n), extra=extra)
 
     if "go" in want:
         say("GO illumination of the main reflector")
-        Hg = ring_go_H(g) if isinstance(g, RingFocusGeometry) else go_H(g)
-        if p.auto_converge:
-            idx = np.unique(np.round(np.linspace(0, len(theta) - 1, min(p.n_test_points, len(theta)))).astype(int))
-            g1, g2 = auto_converge_generic(
-                lambda a, b: po_far_field(surface_currents(main_s, a, b, p.thinning, Hg), k, dirs[idx]),
-                p.field_accuracy_db, say, "GO")
-        else:
-            g1, g2 = int(p.n_rho), int(p.n_phi)
-        finish("go", far(surface_currents(main_s, g1, g2, p.thinning, Hg)), (g1, g2))
+        Hg = ring_go_H(g) if ring else go_H(g)
+
+        def go_current(n):
+            rings = B.make_rings(g.main_profile, g.main_inner, g.R, n)
+            return [B.po_current(rings, B.mode1_H(Hg, rings))]
+
+        n, bad = converge(lambda n: [far_sum(go_current(n[0]), test)], [n_start(g.R)], "GO")
+        cur_go = go_current(n[0])
+        finish("go", lambda th: far_sum(cur_go, th), False, n[0], n[0], extra=bad)
 
     if "mom" in want:
         say("BoR-MoM of both reflectors")
         mesh = dual_mesh(g, p.mom_seg_per_lambda)
         I = M.solve(mesh, k, M.feed_incident(g), say)
-        Em = M.far_field(mesh, I, k, theta, p.phi_deg) + E_feed
-        finish("mom", Em, (0, 0), mesh.n_unknowns)
+        finish("mom", lambda th: M.far_field(mesh, I, k, th, p.phi_deg), True, unk=mesh.n_unknowns)
     return results

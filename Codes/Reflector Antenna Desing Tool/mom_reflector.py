@@ -36,16 +36,18 @@ Basis functions are low-order (piecewise-linear); higher-order hierarchical base
 """
 from __future__ import annotations
 
+import os
 import time
+from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from typing import Callable, Optional
 
 import numpy as np
 from numpy.polynomial.legendre import leggauss
-from scipy.special import ellipe, ellipkm1, jv
+from scipy.special import ellipe, ellipkm1
 
-from po_reflector import (ZETA0, Geometry, ReflectorParams, Result, directions, ludwig3,
-                          summarize_cut)
+import bor_po as B
+from po_reflector import ZETA0, Geometry, ReflectorParams, Result, spillover_efficiency, summarize_cut
 
 PI = np.pi
 
@@ -75,11 +77,12 @@ class BoRMesh:
         self.n_unknowns = self.nf + (self.Ns + 1)
 
 
-def parabola_mesh(F: float, R: float, lam: float, seg_per_lambda: float) -> BoRMesh:
-    """Equal-arc-length nodes on z = rho^2/(4F), 0 <= rho <= R."""
-    x = np.linspace(0.0, R, 20001)
+def parabola_mesh(F: float, R: float, lam: float, seg_per_lambda: float, a: float = 0.0) -> BoRMesh:
+    """Equal-arc-length nodes on z = rho^2/(4F), a <= rho <= R."""
+    x = np.linspace(a, R, 20001)
     q = x / (2 * F)
     s = 0.5 * x * np.sqrt(1 + q * q) + F * np.log(q + np.sqrt(1 + q * q))
+    s -= s[0]
     ns = max(8, int(np.ceil(s[-1] / lam * seg_per_lambda)))
     xn = np.interp(np.linspace(0.0, s[-1], ns + 1), s, x)
     return BoRMesh(xn, xn * xn / (4 * F))
@@ -144,12 +147,11 @@ def ring_integrals(rho, rhop, dz, k, nh):
     w[0] *= 0.5
     w[-1] *= 0.5
     cp = np.cos(ph)
+    W = np.stack([w, w * cp, w * cp * cp], axis=1) / (2 * PI)
     R = np.sqrt(np.maximum(A[..., None] - B[..., None] * cp, 1e-300))
-    g = (np.exp(-1j * k * R) - 1.0) / R / (4 * PI)
-    wg = 2 * w * g
-    D0 = wg.sum(-1)
-    Dc = (wg * cp).sum(-1)
-    Dcc = (wg * cp * cp).sum(-1)
+    kR, iR = k * R, 1 / R
+    D = -2 * ((np.sin(kR / 2) ** 2 * iR) @ W) - 1j * ((np.sin(kR) * iR) @ W)     # exp(-jx)-1, no cancellation
+    D0, Dc, Dcc = D[..., 0], D[..., 1], D[..., 2]
     Pc, Pcc, P0 = Pc_s + Dc, Pcc_s + Dcc, P0_s + D0
     return Pc, Pcc, P0 - Pcc
 
@@ -215,11 +217,12 @@ def assemble(mesh: BoRMesh, k: float, progress: Optional[Callable[[str], None]] 
     def gi(node):
         return nf + np.asarray(node)
 
-    def add(rows, cols, vals):
-        rows = np.broadcast_to(np.asarray(rows), vals.shape)
-        cols = np.broadcast_to(np.asarray(cols), vals.shape)
-        m = (rows >= 0) & (cols >= 0)
-        np.add.at(Z, (rows[m], cols[m]), vals[m])
+    def add(row, cols, vals, mirror):                # `cols` holds no duplicates; Z is symmetric
+        if row >= 0:
+            m = cols >= 0
+            Z[row, cols[m]] += vals[m]
+            if mirror:
+                Z[cols[m], row] += vals[m]
 
     far_u, far_u2, far_w = _tensor_rule(3)
     mid_u, mid_u2, mid_w = _tensor_rule(5)
@@ -227,11 +230,12 @@ def assemble(mesh: BoRMesh, k: float, progress: Optional[Callable[[str], None]] 
     slf = _self_rule()
 
     skip = mesh.skip
-    for a in range(Ns):
-        if progress and a % 20 == 0:
-            progress(f"MoM matrix fill {a}/{Ns}")
+
+    def segment(a):
+        """Interactions of segment a with the segments b >= a, as a list of arguments for add()."""
+        out = []
         if skip[a]:
-            continue
+            return out
         krho = k * max(rho[a], rho[a + 1])
         nh_near = int(nphi_near * krho) // 2 + 16
         nh_far = int(nphi_far * krho) // 2 + 16
@@ -278,15 +282,19 @@ def assemble(mesh: BoRMesh, k: float, progress: Optional[Callable[[str], None]] 
                     gg = pref * (hh * (rp * rq * Pcc - ik2 * Pc)).sum(1)
                     ia_f, ia_g = int(fi(a + al)), int(gi(a + al))
                     jb_f, jb_g = fi(bs + be), gi(bs + be)
-                    add(ia_f, jb_f, ff)
-                    add(ia_f, jb_g, fg)
-                    add(ia_g, jb_f, gf)
-                    add(ia_g, jb_g, gg)
-                    if mirror:
-                        add(jb_f, ia_f, ff)
-                        add(jb_g, ia_f, fg)
-                        add(jb_f, ia_g, gf)
-                        add(jb_g, ia_g, gg)
+                    out += [(ia_f, jb_f, ff, mirror), (ia_f, jb_g, fg, mirror),
+                            (ia_g, jb_f, gf, mirror), (ia_g, jb_g, gg, mirror)]
+        return out
+
+    ex = ThreadPoolExecutor(os.cpu_count() or 1)     # the integrals run in parallel, Z is filled here
+    try:
+        for a, items in enumerate(ex.map(segment, range(Ns))):
+            for item in items:
+                add(*item)
+            if progress and a % 20 == 0:
+                progress(f"MoM matrix fill {a}/{Ns}")
+    finally:
+        ex.shutdown(cancel_futures=True)             # also when `progress` raises to stop the run
     return Z
 
 
@@ -329,32 +337,13 @@ def far_field(mesh: BoRMesh, I: np.ndarray, k: float, theta_deg, phi_deg: float,
     wt = (np.where(mesh.skip, 0.0, mesh.h)[:, None] * w).ravel()
     rl = np.repeat(mesh.rl, ng)
     zl = np.repeat(mesh.zl, ng)
-
-    th = np.radians(np.asarray(theta_deg, float))
-    ph = np.radians(phi_deg)
-    c2, s2, cph = np.cos(2 * ph), np.sin(2 * ph), np.cos(ph)
-    out = np.empty((len(th), 3), dtype=complex)
-    block = max(1, int(3e6 // len(rho)))
-    for i in range(0, len(th), block):
-        t = th[i:i + block][:, None]
-        arg = k * rho[None, :] * np.sin(t)
-        J0, J1, J2 = jv(0, arg), jv(1, arg), jv(2, arg)
-        ph_z = np.exp(1j * k * zz[None, :] * np.cos(t)) * wt[None, :]
-        Ix = (PI * (f * rl * (J0 - J2 * c2) - rho * g * (J0 + J2 * c2)) * ph_z).sum(1)
-        Iy = (-PI * s2 * (f * rl + rho * g) * J2 * ph_z).sum(1)
-        Iz = (2j * PI * cph * f * zl * J1 * ph_z).sum(1)
-        out[i:i + block] = np.stack([Ix, Iy, Iz], axis=1)
-    d = directions(theta_deg, phi_deg)
-    Ip = out - np.sum(out * d, axis=1)[:, None] * d
-    return -1j * k * ZETA0 / (4 * PI) * Ip
+    return B.far_field(B.RingCurrent(rho, zz, wt * f * rl, wt * rho * g, wt * f * zl), k, theta_deg, phi_deg)
 
 
 # --------------------------------------------------------------------------- #
 # feed excitation of the reflector
 # --------------------------------------------------------------------------- #
 def feed_incident(g: Geometry, n_az: int = 8) -> Callable:
-    k = g.k
-
     def incident(rho, z):
         Er = np.zeros(len(rho), complex)
         Ep = np.zeros(len(rho), complex)
@@ -362,10 +351,7 @@ def feed_incident(g: Geometry, n_az: int = 8) -> Callable:
         for m in range(n_az):
             ph = 2 * PI * m / n_az
             c, s = np.cos(ph), np.sin(ph)
-            pts = np.stack([rho * c, rho * s, z], axis=1)
-            rv = pts - g.focus
-            dist = np.linalg.norm(rv, axis=1)
-            E = g.feed_vector(rv / dist[:, None]) * (np.exp(-1j * k * dist) / dist)[:, None]
+            E = g.feed_E(np.stack([rho * c, rho * s, z], axis=1))
             e_rho = E[:, 0] * c + E[:, 1] * s
             e_phi = -E[:, 0] * s + E[:, 1] * c
             Er += e_rho * c
@@ -390,27 +376,17 @@ def solve(mesh: BoRMesh, k: float, incident: Callable, progress=None, nphi_near:
 # complete run for the reflector (same Result as the PO run)
 # --------------------------------------------------------------------------- #
 def run_mom(p: ReflectorParams, seg_per_lambda: Optional[float] = None, progress=None) -> Result:
-    if abs(p.offset_rel) > 1e-12:
-        raise ValueError("The BoR MoM needs a rotationally symmetric reflector (offset = 0).")
     t0 = time.time()
     say = progress or (lambda s: None)
     g = Geometry(p)
-    seg_per_lambda = seg_per_lambda or p.mom_seg_per_lambda
-    mesh = parabola_mesh(g.F, g.R, g.lam, seg_per_lambda)
+    if not g.symmetric:
+        raise ValueError("The BoR MoM needs a rotationally symmetric system (offset = 0, feed on the axis).")
+    mesh = parabola_mesh(g.F, g.R, g.lam, seg_per_lambda or p.mom_seg_per_lambda, g.a_hole)
     I = solve(mesh, g.k, feed_incident(g), say)
 
-    theta = np.linspace(p.theta_start_deg, p.theta_stop_deg, int(p.n_points))
+    def far(th):
+        E = far_field(mesh, I, g.k, th, p.phi_deg)
+        return E + g.feed_far(th, p.phi_deg) if p.add_feed_field else E
+
     say("MoM far field ...")
-    E = far_field(mesh, I, g.k, theta, p.phi_deg)
-    dirs = directions(theta, p.phi_deg)
-    if p.add_feed_field:
-        E = E + g.feed_vector(dirs) * np.exp(1j * g.k * (dirs @ g.focus))[:, None]
-
-    # power hitting the reflector = feed power inside the cone subtended by the reflector
-    th = np.linspace(0, np.pi, 20001)
-    th_in = np.linspace(0, g.half_angle, 20001)
-    spill = _trapz(g.feed_amp(th_in) ** 2 * np.sin(th_in), th_in) / _trapz(g.feed_amp(th) ** 2 * np.sin(th), th)
-    return summarize_cut(g, p, theta, E, float(spill), 0, 0, mesh.n_unknowns, t0, "MoM", mesh.n_unknowns)
-
-
-_trapz = getattr(np, "trapezoid", None) or np.trapz
+    return summarize_cut(g, p, far, spillover_efficiency(g), 0, 0, mesh.n_unknowns, t0, "MoM", mesh.n_unknowns)
