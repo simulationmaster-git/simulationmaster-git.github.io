@@ -35,16 +35,22 @@ Listed on `Software.html`, linked from the home page.
 
 `Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The horn and patch calculators are on `SGH.html` and `PATCH.html`.
 
+## Modulation
+
+`Modulation.html` compares modulation types: AM, SSB, FM, PM, OOK, FSK, GMSK, PSK and QAM, with a section on OFDM, frequency hopping, direct sequence and LoRa. It simulates the signals in the browser and has a bandwidth and signal calculator. Everything it draws is worked out in `assets/modulation.js`.
+
 ## Repository contents
 
 - `index.html`: home page
 - `SGH.html`, `PATCH.html`, `SLOT.html`: design pages
 - `Software.html`: software tools page
 - `Calculators.html`: RF calculators
+- `Modulation.html`: modulation comparison
 - `files.js`: file lists and the "Download all" ZIP buttons
 - `assets/styles.css`: the look of every page
 - `assets/viewer.js`: the 3D viewer
 - `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
+- `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
 - `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
 - `designs/`, `Codes/`: the files people download

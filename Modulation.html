@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RF modulation compared: AM, FM, FSK, PSK, QAM | Antenna Lab</title>
+  <meta name="description" content="Compare RF modulation types side by side: AM, SSB, FM, OOK, FSK, GMSK, BPSK, QPSK, QAM, OFDM and LoRa. Waveforms, spectra, constellations, bit error rates and a bandwidth calculator." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/Modulation.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="RF modulation compared: AM, FM, FSK, PSK, QAM | Antenna Lab" />
+  <meta property="og:description" content="Compare RF modulation types side by side: AM, SSB, FM, OOK, FSK, GMSK, BPSK, QPSK, QAM, OFDM and LoRa. Waveforms, spectra, constellations, bit error rates and a bandwidth calculator." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/Modulation.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a class="extra" href="#main" aria-current="page">Modulation</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / Modulation</p>
+      <h1>RF modulation</h1>
+      <p class="lead">See how each type puts information on a radio wave, and what it costs in bandwidth and signal.</p>
+      <div class="actions">
+        <a class="button" href="#compare">Compare two</a>
+        <a class="button quiet" href="#all">See them all</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="traces" id="traces" role="img" aria-label="Eight bits, then the same bits sent by changing the amplitude, the frequency and the phase of a carrier wave"></div>
+      <p class="note"><span>The same bits, sent three ways.</span></p>
+      <div class="controls" id="traces-controls" hidden style="margin-top:0.6rem"><button type="button" id="traces-pause" aria-pressed="false">Pause</button></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="basics">
+    <div class="wrap columns">
+      <div>
+        <h2>Three things you can change</h2>
+        <p class="intro">A steady radio wave carries no information. To send something, the transmitter changes the wave's amplitude, frequency or phase, and the receiver reads those changes back.</p>
+        <p class="fine"><strong>Analogue</strong> modulation follows the message smoothly, so the audio itself steers the wave.</p>
+        <p class="fine"><strong>Digital</strong> modulation jumps between a fixed set of states called symbols. Each symbol stands for one or more bits.</p>
+      </div>
+      <div>
+        <div class="formula">
+          <p><span>s(t) = A · cos(2π f t + φ)</span></p>
+          <dl>
+            <dt>A</dt><dd>Amplitude: AM, SSB, OOK</dd>
+            <dt>f</dt><dd>Frequency: FM, FSK, GMSK, LoRa</dd>
+            <dt>φ</dt><dd>Phase: PM, BPSK, QPSK, 8-PSK</dd>
+            <dt>A and φ</dt><dd>Both at once: 16-QAM and up</dd>
+          </dl>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="compare">
+    <div class="wrap">
+      <h2>Compare two</h2>
+      <p class="intro">Pick two analogue or two digital types and see how they differ on the air.</p>
+      <div class="calc budget">
+        <form id="pick-form">
+          <div class="fields">
+            <div class="field wide"><label for="v-kind">Type of signal</label><select id="v-kind"><option value="digital">Digital data</option><option value="analogue">Analogue voice</option></select></div>
+            <div class="field"><label for="v-a"><span class="key"></span>First</label><select id="v-a"></select></div>
+            <div class="field"><label for="v-b"><span class="key k2"></span>Second</label><select id="v-b"></select></div>
+          </div>
+          <p class="fine" id="v-terms"></p>
+        </form>
+        <div>
+          <p class="verdict" id="v-verdict" aria-live="polite"></p>
+          <p class="intro" id="v-more"></p>
+          <table class="versus">
+            <thead><tr><th scope="col"><span class="sr">Property</span></th><th scope="col"><span class="key"></span><span id="v-name-a"></span></th><th scope="col"><span class="key k2"></span><span id="v-name-b"></span></th></tr></thead>
+            <tbody id="v-rows"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="views">
+        <article class="view" id="view-wave">
+          <h3>On the air</h3>
+          <p class="fine" id="wave-text"></p>
+          <div class="field letters" id="letters"><label for="v-text">Three characters to send</label><input id="v-text" type="text" maxlength="3" value="RF!" autocomplete="off" autocapitalize="off" spellcheck="false" /></div>
+          <div id="wave"></div>
+        </article>
+
+        <div class="group">
+          <article class="view">
+            <h3>Spectrum</h3>
+            <p class="fine" id="spectrum-text"></p>
+            <div id="spectrum"></div>
+          </article>
+          <article class="view">
+            <h3 id="curve-title"></h3>
+            <p class="fine" id="curve-text"></p>
+            <div id="curve"></div>
+          </article>
+        </div>
+
+        <article class="view">
+          <h3>On the IQ plane</h3>
+          <p class="fine" id="iq-text"></p>
+          <div class="field slider" id="strength"><label for="v-snr">Signal strength (Eb/N0): <output id="v-snr-out" for="v-snr"></output></label><input id="v-snr" type="range" min="0" max="36" step="0.5" value="12" /></div>
+          <div class="planes">
+            <figure><svg id="iq-a" viewBox="-100 -100 200 200" role="img"></svg><figcaption id="iq-a-text"></figcaption></figure>
+            <figure><svg id="iq-b" viewBox="-100 -100 200 200" role="img"></svg><figcaption id="iq-b-text"></figcaption></figure>
+          </div>
+        </article>
+      </div>
+      <noscript><p class="problem">The comparison needs JavaScript. The tables below work without it.</p></noscript>
+    </div>
+  </section>
+
+  <section id="all">
+    <div class="wrap">
+      <h2>All of them, side by side</h2>
+      <p class="intro">More bits per symbol means more data in the same bandwidth, but the symbols sit closer together and need a stronger signal.</p>
+
+      <h3>Digital</h3>
+      <div class="scroll" role="region" aria-label="Digital modulation table" tabindex="0">
+        <table class="wide-table" id="digital-table">
+          <thead><tr><th scope="col">Type</th><th scope="col">Bits per symbol</th><th scope="col">Bit/s per Hz</th><th scope="col">Signal needed (dB)</th><th scope="col">Peaks above average (dB)</th><th scope="col">Where you find it</th></tr></thead>
+          <tbody>
+            <tr data-id="ook"><th scope="row">OOK<small>On-off keying</small></th><td>1</td><td>0.8</td><td>14.2</td><td>5.7</td><td>Key fobs, garage doors, 433 MHz sensors</td></tr>
+            <tr data-id="fsk"><th scope="row">2-FSK<small>Frequency-shift keying</small></th><td>1</td><td>0.5</td><td>14.2</td><td>0.0</td><td>Telemetry, meter reading, pagers</td></tr>
+            <tr data-id="gmsk"><th scope="row">GMSK<small>Gaussian minimum-shift keying</small></th><td>1</td><td>1.1</td><td>11.0</td><td>0.0</td><td>GSM, ship tracking (AIS). Bluetooth uses GFSK, a close relative</td></tr>
+            <tr data-id="bpsk"><th scope="row">BPSK<small>Binary phase-shift keying</small></th><td>1</td><td>0.8</td><td>10.5</td><td>4.8</td><td>GPS, space probes, the slowest Wi-Fi rates</td></tr>
+            <tr data-id="qpsk"><th scope="row">QPSK<small>Quadrature phase-shift keying</small></th><td>2</td><td>1.6</td><td>10.5</td><td>4.3</td><td>Satellite TV, 4G and 5G at the edge of a cell</td></tr>
+            <tr data-id="psk8"><th scope="row">8-PSK<small>Eight-state phase-shift keying</small></th><td>3</td><td>2.4</td><td>13.9</td><td>4.1</td><td>Satellite links (DVB-S2), EDGE</td></tr>
+            <tr data-id="qam16"><th scope="row">16-QAM<small>Quadrature amplitude modulation</small></th><td>4</td><td>3.2</td><td>14.4</td><td>5.5</td><td>4G, 5G and Wi-Fi at medium range</td></tr>
+            <tr data-id="qam64"><th scope="row">64-QAM</th><td>6</td><td>4.8</td><td>18.8</td><td>5.8</td><td>4G, 5G, Wi-Fi, digital terrestrial and cable TV</td></tr>
+            <tr data-id="qam256"><th scope="row">256-QAM</th><td>8</td><td>6.4</td><td>23.5</td><td>5.9</td><td>Wi-Fi 5 and later, 5G, cable TV</td></tr>
+            <tr data-id="qam4096"><th scope="row">4096-QAM</th><td>12</td><td>9.6</td><td>33.7</td><td>5.9</td><td>Wi-Fi 7 next to the router, DOCSIS 3.1 cable, microwave backhaul</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine" style="margin-top:1rem"><strong>Signal needed</strong> is Eb/N0, the energy per bit over the noise density, for one wrong bit in a million without error correction. Real systems add coding and work several dB lower. <strong>Peaks above average</strong> is the level passed 0.1&nbsp;% of the time. High peaks mean the power amplifier has to be backed off, which wastes battery.</p>
+
+      <h3 style="margin-top:2.75rem">Analogue</h3>
+      <div class="scroll" role="region" aria-label="Analogue modulation table" tabindex="0">
+        <table class="wide-table" id="analogue-table">
+          <thead><tr><th scope="col">Type</th><th scope="col">Channel for 3 kHz voice</th><th scope="col">Audio quality (dB)</th><th scope="col">Constant level</th><th scope="col">Where you find it</th></tr></thead>
+          <tbody>
+            <tr data-id="am"><th scope="row">AM<small>Amplitude modulation</small></th><td>6 kHz</td><td>−4.8</td><td>No</td><td>Aircraft radio, medium-wave and short-wave broadcasting</td></tr>
+            <tr data-id="dsb"><th scope="row">DSB<small>AM without the carrier</small></th><td>6 kHz</td><td>0.0</td><td>No</td><td>Inside other systems, such as the stereo signal in FM radio</td></tr>
+            <tr data-id="ssb"><th scope="row">SSB<small>Single sideband</small></th><td>3 kHz</td><td>0.0</td><td>No</td><td>Long-range HF voice: amateur, marine, military</td></tr>
+            <tr data-id="nbfm"><th scope="row">Narrow FM<small>±5 kHz deviation</small></th><td>16 kHz</td><td>+6.2</td><td>Yes</td><td>VHF and UHF handhelds, vehicle radios</td></tr>
+            <tr data-id="wbfm"><th scope="row">Wide FM<small>Deviation 5 × the audio</small></th><td>36 kHz</td><td>+15.7</td><td>Yes</td><td>FM broadcasting uses this ratio: ±75 kHz for 15 kHz audio</td></tr>
+            <tr data-id="pm"><th scope="row">PM<small>Phase modulation, ±1 radian</small></th><td>12 kHz</td><td>−3.0</td><td>Yes</td><td>Rarely alone. Many FM transmitters are built from a phase modulator</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine" style="margin-top:1rem"><strong>Audio quality</strong> compares the signal-to-noise ratio of the received audio with sending it straight down a wire at the same power, for a tone at full modulation. FM only gives its bonus while the signal stays above a threshold. Below it, reception breaks up quickly.</p>
+    </div>
+  </section>
+
+  <section id="systems">
+    <div class="wrap">
+      <h2>Multi-carrier and spread spectrum</h2>
+      <p class="intro">These decide how the signal is laid out over time and frequency. OFDM, hopping and direct sequence carry one of the types above. LoRa's chirps are a modulation of their own.</p>
+      <div class="group">
+        <article class="mini" id="ofdm">
+          <h3>OFDM</h3>
+          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="OFDM: many narrow subcarriers side by side, sent in long symbols with a short gap between them">
+            <g id="tf-ofdm"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          </svg>
+          <p>Splits fast data over many slow subcarriers, each with its own QPSK or QAM. The long symbols and the guard time between them ride out echoes, which suits cities and buildings.</p>
+          <table><tbody>
+            <tr><th scope="row">The cost</th><td>Peaks about 8 dB above average, and little tolerance for frequency error</td></tr>
+            <tr><th scope="row">Used in</th><td>Wi-Fi, 4G, 5G, digital TV and radio</td></tr>
+          </tbody></table>
+        </article>
+
+        <article class="mini" id="hopping">
+          <h3>Frequency hopping</h3>
+          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="Frequency hopping: one narrow signal jumps to a different channel in every time slot">
+            <g id="tf-hop"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          </svg>
+          <p>Jumps between channels in an order both ends know. Interference on one channel only spoils a short piece, and many links can share a band.</p>
+          <table><tbody>
+            <tr><th scope="row">The cost</th><td>Both ends must stay in step</td></tr>
+            <tr><th scope="row">Used in</th><td>Bluetooth (up to 1,600 hops a second), military radios</td></tr>
+          </tbody></table>
+        </article>
+
+        <article class="mini" id="direct">
+          <h3>Direct sequence</h3>
+          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="Direct sequence: a narrow data signal is multiplied by a fast code and fills a much wider band at a lower level">
+            <rect class="on" x="34" y="70" width="84" height="14"/><rect class="soft" x="196" y="14" width="110" height="126"/>
+            <path class="arrow" d="M130 77H182M174 70L183 77L174 84"/><text x="76" y="104" text-anchor="middle">Data</text><text class="ink" x="251" y="82" text-anchor="middle">With the code</text>
+            <path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          </svg>
+          <p>Multiplies every bit by a fast code, which spreads it over a much wider band. The receiver applies the same code and gathers the signal back up, even from below the noise.</p>
+          <table><tbody>
+            <tr><th scope="row">The cost</th><td>Uses far more bandwidth than the data needs</td></tr>
+            <tr><th scope="row">Used in</th><td>GPS (43 dB of processing gain), 3G, Zigbee</td></tr>
+          </tbody></table>
+        </article>
+
+        <article class="mini" id="chirp">
+          <h3>Chirps (LoRa)</h3>
+          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="LoRa chirps: each symbol sweeps up through the whole channel, starting from a different frequency">
+            <g id="tf-chirp"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          </svg>
+          <p>Every symbol sweeps across the whole channel, and the starting frequency carries the data. At its slowest setting, a receiver can still read it <a href="https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf">20&nbsp;dB below the noise</a>.</p>
+          <table><tbody>
+            <tr><th scope="row">The cost</th><td>Very slow: from about 0.3 to 5 kbit/s in a 125 kHz channel</td></tr>
+            <tr><th scope="row">Used in</th><td>Long-range sensors that run on a battery for years</td></tr>
+          </tbody></table>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="choose">
+    <div class="wrap">
+      <h2>Which one should you use?</h2>
+      <p class="intro">Start from what limits your link.</p>
+      <table class="choose">
+        <thead><tr><th scope="col">You need</th><th scope="col">Look at</th><th scope="col">Because</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The longest range at a low data rate</th><td>LoRa, or BPSK with strong coding</td><td>They work with the least signal.</td></tr>
+          <tr><th scope="row">The cheapest transmitter and receiver</th><td>OOK or 2-FSK</td><td>The radio can be just a few parts. FSK copes better with fading.</td></tr>
+          <tr><th scope="row">Long battery life</th><td>GMSK or GFSK</td><td>The level is constant, so the amplifier runs at full efficiency.</td></tr>
+          <tr><th scope="row">A good all-round digital link</th><td>QPSK</td><td>Twice the data of BPSK in the same bandwidth, for the same energy per bit.</td></tr>
+          <tr><th scope="row">The most data in a narrow channel</th><td>64-QAM and up</td><td>Works if the signal is strong and steady, such as a dish link with a clear view.</td></tr>
+          <tr><th scope="row">High speed among buildings</th><td>OFDM with QPSK to 256-QAM</td><td>Echoes arrive inside the guard time and do little harm.</td></tr>
+          <tr><th scope="row">A satellite link with a saturated amplifier</th><td>QPSK, 8-PSK or APSK</td><td>APSK puts its points on a few rings, so a saturated amplifier distorts them less than QAM.</td></tr>
+          <tr><th scope="row">Voice at long range on HF</th><td>SSB</td><td>Half the bandwidth of AM and no power spent on a carrier.</td></tr>
+          <tr><th scope="row">Clean local audio</th><td>FM</td><td>Trades bandwidth for lower noise.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Bandwidth and signal calculator</h2>
+      <p class="intro">Enter a data rate and get the channel width and the weakest signal the receiver can use.</p>
+      <div class="calc budget">
+        <form id="size-form">
+          <div class="fields">
+            <div class="field"><label for="c-id">Modulation</label><select id="c-id"></select></div>
+            <div class="field"><label for="c-mbit">Data rate (Mbit/s)</label><input id="c-mbit" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+            <div class="field"><label for="c-ber">Wrong bits allowed</label><select id="c-ber"><option value="1e-3">1 in 1,000</option><option value="1e-4">1 in 10,000</option><option value="1e-5">1 in 100,000</option><option value="1e-6" selected>1 in a million</option><option value="1e-9">1 in a billion</option></select></div>
+            <div class="field"><label for="c-nf">Noise figure (dB)</label><input id="c-nf" type="text" inputmode="decimal" value="5" autocomplete="off" /></div>
+            <div class="field"><label for="c-code">Code rate</label><select id="c-code"><option value="1">No coding</option><option value="0.875">7/8</option><option value="0.833333333">5/6</option><option value="0.75">3/4</option><option value="0.666666667">2/3</option><option value="0.5">1/2</option><option value="0.333333333">1/3</option></select></div>
+            <div class="field"><label for="c-gain">Coding gain (dB)</label><input id="c-gain" type="text" inputmode="decimal" value="0" autocomplete="off" /></div>
+            <div class="field wide" id="roll-field"><label for="c-roll">Filter roll-off</label><input id="c-roll" type="text" inputmode="decimal" value="0.25" autocomplete="off" aria-describedby="c-roll-help" /><small id="c-roll-help">Often 0.2 to 0.35. Smaller is narrower, with higher peaks.</small></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="size-problem" role="status"></p>
+          <div id="size-out">
+            <p class="verdict" id="c-verdict" aria-live="polite"></p>
+            <table style="margin-top:1.25rem"><tbody>
+              <tr><th scope="row">Bandwidth</th><td id="c-bw"></td></tr>
+              <tr><th scope="row">Symbol rate</th><td id="c-sym"></td></tr>
+              <tr><th scope="row">Signal-to-noise ratio needed</th><td id="c-snr"></td></tr>
+              <tr><th scope="row">Energy per bit needed (Eb/N0)</th><td id="c-ebn0"></td></tr>
+              <tr><th scope="row">Weakest usable signal</th><td id="c-dbm"></td></tr>
+              <tr><th scope="row">Above the Shannon limit</th><td id="c-gap"></td></tr>
+            </tbody></table>
+            <p class="fine" style="margin-top:1rem">Put the bandwidth and signal-to-noise ratio into the <a href="Calculators.html#link-budget">link budget calculator</a> to see how far the link reaches.</p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Coding gain is how much less signal an error-correcting code needs than no code at the same error rate. Modern codes such as LDPC often give 6 to 9&nbsp;dB. The Shannon limit is the least signal any code could work with at this data rate and bandwidth. Leave a few dB of margin for a real receiver.</p>
+    </div>
+  </section>
+
+  <section id="methods">
+    <div class="wrap">
+      <h2>Methods</h2>
+      <p class="fine" style="margin-top:0.7rem">The spectra and IQ plots are simulated in your browser with random data, and the waveforms are drawn from the characters you type. PSK, QAM and OOK use a root-raised-cosine filter with a roll-off of 0.25, so their bandwidth is 1.25 times the symbol rate. 2-FSK has its tones one bit rate apart, and GMSK uses BT = 0.3 as in GSM. For those two, the bandwidth is the band that holds 99&nbsp;% of the power.</p>
+      <p class="fine">Error rates assume white noise, no fading and no coding. OOK and 2-FSK use a simple envelope receiver, and the others a coherent one. The equations come from Proakis and Salehi, <cite>Digital Communications</cite>, Cho and Yoon (IEEE Transactions on Communications, 2002) for QAM, and Haykin, <cite>Communication Systems</cite>, for the analogue types. You can read them in <a href="assets/modulation.js">modulation.js</a>. Found a mistake? Email <a href="mailto:sdm.simulation@gmail.com?subject=Modulation">sdm.simulation@gmail.com</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Results are shared as-is, with no warranty. Check your local RF regulations before you transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js"></script>
+<script src="assets/modulation.js"></script>
+<script src="assets/modulation-page.js"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@
 //     series: [{ name: 'Gain', y: [10, 11, 12], dash: false }]      (one or two lines)
 //   });
 //
+// Optional: yText: function (v) { return 'text'; } writes the numbers on the vertical scale and in the tip.
 // Calling it again on the same element redraws it with the new data.
 // Elements with data-chart="name" are filled from assets/data/tool-examples.json.
 (function () {
@@ -81,7 +82,7 @@
 
     ticks(d.yMin, d.yMax, 5).forEach(function (v) {
       make('line', { class: 'grid', x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v) }, svg);
-      make('text', { x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end' }, svg, sign(v));
+      make('text', { x: m.l - 8, y: Y(v) + 5, 'text-anchor': 'end' }, svg, d.yText ? d.yText(v) : sign(v));
     });
     ticks(x0, x1, w < 420 ? 4 : 7).forEach(function (v) {
       make('text', { x: X(v), y: h - m.b + 20, 'text-anchor': 'middle' }, svg, sign(v));
@@ -122,7 +123,7 @@
     d.series.forEach(function (s, k) {
       var row = html('div', '', tip);
       if (d.series.length > 1) html('span', 'key' + (k ? ' k2' : '') + (s.dash ? ' dash' : ''), row);
-      html('b', '', row, sign(s.y[i].toFixed(1)) + ' ' + d.unit);
+      html('b', '', row, d.yText ? d.yText(s.y[i], true) : sign(s.y[i].toFixed(1)) + ' ' + d.unit);
       row.appendChild(document.createTextNode(' ' + s.name));
     });
     html('div', '', tip, d.xLabel.replace(/ \(.*/, '') + ' ' + sign(d.x[i]) + ' ' + (/\(([^)]*)\)/.exec(d.xLabel) || ['', ''])[1]);
