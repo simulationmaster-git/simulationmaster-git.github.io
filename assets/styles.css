@@ -1,5 +1,6 @@
 /* Antenna Lab: one stylesheet for every page.
-   The colours come from an anechoic chamber (blue foam absorber) and from brass and copper parts. */
+   The colours come from an anechoic chamber (blue foam absorber) and from brass and copper parts.
+   After changing this file, raise the number in styles.css?v= on every page, so that browsers fetch it again. */
 
 @font-face { font-family: 'Barlow'; font-weight: 400; font-display: swap; src: url('fonts/barlow-latin-400-normal.woff2') format('woff2'); }
 @font-face { font-family: 'Barlow'; font-weight: 600; font-display: swap; src: url('fonts/barlow-latin-600-normal.woff2') format('woff2'); }
@@ -321,16 +322,12 @@ legend { padding: 0; margin-bottom: 0.6rem; font: 600 1.2rem var(--head); }
 .traces .split { stroke: rgb(255 255 255 / 0.3); }
 .traces text { fill: #fff; font: 600 20px var(--head); }
 .traces .name { fill: var(--on-blue-soft); font: 400 15px var(--body); }
-.roll { animation: roll 24s linear infinite; }
-.paused .roll { animation-play-state: paused; }
-@keyframes roll { to { transform: translateX(var(--period)); } }
-@media (prefers-reduced-motion: reduce) { .roll { animation: none; } }
 
 .columns .intro + .fine { margin-top: 1.1rem; }
 .formula dt { font-weight: 600; }
 .versus { margin-top: 1.25rem; table-layout: fixed; }
 .versus tbody th { width: auto; }
-.versus td, .versus th { line-height: 1.4; }
+.versus td, .versus th { line-height: 1.4; overflow-wrap: break-word; hyphens: auto; }
 .views { display: grid; gap: 3rem; margin-top: 3.25rem; }
 .view { min-width: 0; }
 .view h3 { font-size: 1.45rem; }
@@ -351,7 +348,7 @@ legend { padding: 0; margin-bottom: 0.6rem; font: 600 1.2rem var(--head); }
 .planes { display: grid; grid-template-columns: repeat(2, minmax(0, 26rem)); gap: 1.5rem 3.5rem; }
 .planes svg { display: block; width: 100%; background: var(--mist); }
 .planes .grid { stroke: var(--rule); stroke-width: 1; }
-.planes text { fill: var(--soft); font: 400 9px var(--body); }
+.planes text { fill: var(--soft); font: 400 10px Georgia, 'Times New Roman', serif; }   /* serifs, so that I reads as a letter */
 .planes path, .planes circle { fill: none; }
 .planes .p1 { stroke: var(--line-1); }
 .planes .p2 { stroke: var(--line-2); }
@@ -392,6 +389,25 @@ legend { padding: 0; margin-bottom: 0.6rem; font: 600 1.2rem var(--head); }
 .tf .arrow { stroke: var(--ink); stroke-width: 1.6; }
 .tf text { fill: var(--soft); font: 400 12px var(--body); }
 .tf .ink { fill: var(--ink); }
+
+/* Ground station page */
+.transit { height: clamp(300px, 34vw, 400px); background: var(--blue-deep); overflow: hidden; }
+.pair { display: grid; grid-template-columns: minmax(0, 1fr) 4rem; gap: 0.4rem; }
+.field .pair select { padding: 0.4rem 0.35rem; }
+#station-form ::placeholder, #gt-form ::placeholder { color: var(--soft); opacity: 1; }
+.spot { display: inline-block; width: 0.75rem; height: 0.75rem; margin-right: 0.4rem; border-radius: 50%; background: var(--line-1); vertical-align: -0.05em; }
+.spot.sun { background: var(--line-2); }
+* + .spot, .key + .ring { margin-left: 1rem; }
+.ring { display: inline-block; width: 0.95rem; height: 0.95rem; margin: 0 0.4rem 0 1rem; border: 1.5px dashed var(--soft); border-radius: 50%; background: var(--mist); vertical-align: -0.15em; }
+.beside { align-items: start; }
+.beside figcaption { max-width: none; margin-top: 0.75rem; text-align: center; }
+.outages { margin-top: 1.25rem; }
+.outages th, .outages td { padding-right: 0.6rem; white-space: nowrap; }
+.outages tbody tr { cursor: pointer; }
+.outages tbody tr.on td { background: var(--mist); }
+.outages td:first-child, .outages th:first-child { padding-left: 0.5rem; }
+.pick { padding: 0; border: 0; background: none; color: var(--link); font: inherit; text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 0.18em; cursor: pointer; }
+#o-chart svg { cursor: pointer; }
 
 /* Footer */
 .site-foot { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; color: var(--soft); }
@@ -434,12 +450,24 @@ legend { padding: 0; margin-bottom: 0.6rem; font: 600 1.2rem var(--head); }
   .choose tbody th, .choose td, .choose td:nth-child(2) { width: auto; padding: 0; border: 0; }
 }
 
+/* The menu: eight links where they fit in one row. GitHub goes first, then Contact. Both are also in the footer. */
+@media (max-width: 760px) {
+  .site-head .extra { display: none; }
+}
+@media (max-width: 690px) {
+  .site-head .spare { display: none; }
+}
+@media (max-width: 610px) {
+  .site-head nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(0.75rem, 4.2vw, 1.4rem); }   /* two even rows */
+}
+
 @media (max-width: 480px) {
   .modes th:nth-child(3) { width: 3.9rem; }
-  .site-head .extra { display: none; }   /* these are also in the footer */
+  .outages .roomy { display: none; }   /* the worst moment is about halfway */
 }
 
 @media (max-width: 350px) {
+  .outages th, .outages td { padding-right: 0.3rem; }
   .modes th:nth-child(2), .modes .range { display: none; }   /* no room for the bars; the numbers say the same */
 }
 

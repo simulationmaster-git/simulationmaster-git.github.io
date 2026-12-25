@@ -65,7 +65,7 @@ pre code { overflow-wrap: normal; white-space: pre; }
 .logo svg { width: 30px; height: 26px; }
 .site-head nav, .tools { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
 .site-head nav a, .tools a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
-.site-head nav a:hover, .tools a:hover { text-decoration: underline; }
+.site-head nav a:hover, .site-head nav a[aria-current], .tools a:hover { text-decoration: underline; }
 .title { padding-top: 0.75rem; padding-bottom: 0.4rem; }
 .title .lead { font-size: 1.125rem; line-height: 1.45; margin-top: 0.5rem; max-width: 36em; }
 .crumb { margin-bottom: 0.5rem; color: var(--on-blue-soft); }
@@ -116,7 +116,7 @@ td { font-variant-numeric: tabular-nums; }
 .num { text-align: right; }
 .tight { white-space: nowrap; }
 .num + th:not(.num), .num + td:not(.num) { padding-left: 1.25rem; }
-.scroll { overflow-x: auto; }
+.scroll { position: relative; overflow-x: auto; }   /* keeps hidden labels inside the scrolling area */
 .empty { color: var(--soft); padding: 1rem 0; }
 
 /* Tool list on the start page */
@@ -260,8 +260,18 @@ td { font-variant-numeric: tabular-nums; }
   main > section { padding: 2.5rem 0; }
   .site-head nav, .tools { gap: 0 1.15rem; }
 }
+/* The menu: eight links where they fit in one row. GitHub goes first, then Contact. Both are also in the footer. */
+@media (max-width: 760px) {
+  .site-head .extra { display: none; }
+}
+@media (max-width: 690px) {
+  .site-head .spare { display: none; }
+}
+@media (max-width: 610px) {
+  .site-head nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(0.75rem, 4.2vw, 1.4rem); }   /* two even rows */
+}
 @media (max-width: 520px) {
-  .site-head .extra, .passes .extra { display: none; }
+  .passes .extra { display: none; }
   .passes td, .passes th { padding-right: 0.5rem; }
   .passes th.num ~ th:last-child, .passes td.num ~ td:last-child { padding-left: 0.4rem; }
   .panel { grid-template-columns: repeat(2, minmax(0, 1fr)); }

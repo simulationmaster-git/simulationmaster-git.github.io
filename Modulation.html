@@ -15,7 +15,7 @@
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#142d72" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/styles.css" />
+  <link rel="stylesheet" href="assets/styles.css?v=2" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -27,8 +27,10 @@
       <a href="index.html#designs">Designs</a>
       <a href="Software.html">Software</a>
       <a href="Calculators.html">Calculators</a>
-      <a class="extra" href="#main" aria-current="page">Modulation</a>
-      <a href="index.html#contact">Contact</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="#main" aria-current="page">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a class="spare" href="index.html#contact">Contact</a>
       <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
     </nav>
   </div>
@@ -45,7 +47,7 @@
     <div class="stage">
       <div class="traces" id="traces" role="img" aria-label="Eight bits, then the same bits sent by changing the amplitude, the frequency and the phase of a carrier wave"></div>
       <p class="note"><span>The same bits, sent three ways.</span></p>
-      <div class="controls" id="traces-controls" hidden style="margin-top:0.6rem"><button type="button" id="traces-pause" aria-pressed="false">Pause</button></div>
+      <div class="controls" id="traces-controls" hidden style="margin-top:0.6rem"><button type="button" id="traces-pause">Pause</button></div>
     </div>
   </div>
 </header>
@@ -181,8 +183,8 @@
       <div class="group">
         <article class="mini" id="ofdm">
           <h3>OFDM</h3>
-          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="OFDM: many narrow subcarriers side by side, sent in long symbols with a short gap between them">
-            <g id="tf-ofdm"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          <svg class="tf" viewBox="0 0 320 170" width="480" height="255" style="height:auto" fill="currentColor" role="img" aria-label="OFDM: many narrow subcarriers side by side, sent in long symbols with a short gap between them">
+            <g id="tf-ofdm"></g><path d="M24 8V146H316" fill="none" stroke="currentColor"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
           </svg>
           <p>Splits fast data over many slow subcarriers, each with its own QPSK or QAM. The long symbols and the guard time between them ride out echoes, which suits cities and buildings.</p>
           <table><tbody>
@@ -193,8 +195,8 @@
 
         <article class="mini" id="hopping">
           <h3>Frequency hopping</h3>
-          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="Frequency hopping: one narrow signal jumps to a different channel in every time slot">
-            <g id="tf-hop"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          <svg class="tf" viewBox="0 0 320 170" width="480" height="255" style="height:auto" fill="currentColor" role="img" aria-label="Frequency hopping: one narrow signal jumps to a different channel in every time slot">
+            <g id="tf-hop"></g><path d="M24 8V146H316" fill="none" stroke="currentColor"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
           </svg>
           <p>Jumps between channels in an order both ends know. Interference on one channel only spoils a short piece, and many links can share a band.</p>
           <table><tbody>
@@ -205,10 +207,10 @@
 
         <article class="mini" id="direct">
           <h3>Direct sequence</h3>
-          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="Direct sequence: a narrow data signal is multiplied by a fast code and fills a much wider band at a lower level">
-            <rect class="on" x="34" y="70" width="84" height="14"/><rect class="soft" x="196" y="14" width="110" height="126"/>
-            <path class="arrow" d="M130 77H182M174 70L183 77L174 84"/><text x="76" y="104" text-anchor="middle">Data</text><text class="ink" x="251" y="82" text-anchor="middle">With the code</text>
-            <path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          <svg class="tf" viewBox="0 0 320 170" width="480" height="255" style="height:auto" fill="currentColor" role="img" aria-label="Direct sequence: a narrow data signal is multiplied by a fast code and fills a much wider band at a lower level">
+            <rect class="on" x="34" y="70" width="84" height="14"/><rect class="soft" fill-opacity="0.22" x="196" y="14" width="110" height="126"/>
+            <path class="arrow" fill="none" stroke="currentColor" d="M130 77H182M174 70L183 77L174 84"/><text x="76" y="104" text-anchor="middle">Data</text><text class="ink" x="251" y="82" text-anchor="middle">With the code</text>
+            <path d="M24 8V146H316" fill="none" stroke="currentColor"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
           </svg>
           <p>Multiplies every bit by a fast code, which spreads it over a much wider band. The receiver applies the same code and gathers the signal back up, even from below the noise.</p>
           <table><tbody>
@@ -219,8 +221,8 @@
 
         <article class="mini" id="chirp">
           <h3>Chirps (LoRa)</h3>
-          <svg class="tf" viewBox="0 0 320 170" role="img" aria-label="LoRa chirps: each symbol sweeps up through the whole channel, starting from a different frequency">
-            <g id="tf-chirp"></g><path d="M24 8V146H316"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
+          <svg class="tf" viewBox="0 0 320 170" width="480" height="255" style="height:auto" fill="currentColor" role="img" aria-label="LoRa chirps: each symbol sweeps up through the whole channel, starting from a different frequency">
+            <g id="tf-chirp"></g><path d="M24 8V146H316" fill="none" stroke="currentColor"/><text x="316" y="164" text-anchor="end">Time</text><text transform="translate(15 8) rotate(-90)" text-anchor="end">Frequency</text>
           </svg>
           <p>Every symbol sweeps across the whole channel, and the starting frequency carries the data. At its slowest setting, a receiver can still read it <a href="https://cdn.sparkfun.com/assets/7/7/3/2/2/SX1276_Datasheet.pdf">20&nbsp;dB below the noise</a>.</p>
           <table><tbody>
@@ -245,7 +247,7 @@
           <tr><th scope="row">A good all-round digital link</th><td>QPSK</td><td>Twice the data of BPSK in the same bandwidth, for the same energy per bit.</td></tr>
           <tr><th scope="row">The most data in a narrow channel</th><td>64-QAM and up</td><td>Works if the signal is strong and steady, such as a dish link with a clear view.</td></tr>
           <tr><th scope="row">High speed among buildings</th><td>OFDM with QPSK to 256-QAM</td><td>Echoes arrive inside the guard time and do little harm.</td></tr>
-          <tr><th scope="row">A satellite link with a saturated amplifier</th><td>QPSK, 8-PSK or APSK</td><td>APSK puts its points on a few rings, so a saturated amplifier distorts them less than QAM.</td></tr>
+          <tr><th scope="row">A satellite link with its amplifier near saturation</th><td>QPSK or 8-PSK</td><td>All their points have the same level, so the amplifier distorts them least. APSK carries more data, but needs a stronger signal and a more linear amplifier.</td></tr>
           <tr><th scope="row">Voice at long range on HF</th><td>SSB</td><td>Half the bandwidth of AM and no power spent on a carrier.</td></tr>
           <tr><th scope="row">Clean local audio</th><td>FM</td><td>Trades bandwidth for lower noise.</td></tr>
         </tbody>
@@ -307,14 +309,17 @@
       <a href="SLOT.html">Slotted waveguide</a>
       <a href="Software.html">Software tools</a>
       <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
       <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="index.html#contact">Contact</a>
       <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
     </nav>
   </div>
 </footer>
 
-<script src="assets/charts.js"></script>
-<script src="assets/modulation.js"></script>
-<script src="assets/modulation-page.js"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/modulation.js?v=2"></script>
+<script src="assets/modulation-page.js?v=2"></script>
 </body>
 </html>

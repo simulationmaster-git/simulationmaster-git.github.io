@@ -6,8 +6,17 @@
 
   // ---------- helpers ----------
 
+  // Every drawing sets its own size, and starts out as plain lines. styles.css then adds the finish. A browser that
+  // still holds an older stylesheet would otherwise fill the shapes with solid black.
+  var PLAIN = {
+    path: { fill: 'none', stroke: 'currentColor' }, circle: { fill: 'none', stroke: 'currentColor' },
+    line: { stroke: 'currentColor' }, rect: { fill: 'currentColor' }, text: { fill: 'currentColor' }
+  };
+  var LINE = [null, 'var(--line-1, #2148a8)', 'var(--line-2, #b5791a)'], GRID = 'var(--rule, #cbd4e9)';
+
   function make(tag, attrs, parent, text) {
-    var e = document.createElementNS(NS, tag);
+    var e = document.createElementNS(NS, tag), plain = PLAIN[tag];
+    for (var p in plain) e.setAttribute(p, plain[p]);
     for (var k in attrs) e.setAttribute(k, attrs[k]);
     if (text !== undefined) e.textContent = text;
     if (parent) parent.appendChild(e);
@@ -39,37 +48,57 @@
   // ---------- traces at the top of the page ----------
 
   (function () {
-    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], rows = ['Bits', 'Amplitude', 'Frequency', 'Phase'], group = null;
+    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], SHOWN = 6, drawn = 0, roll = null, paused = false;
+
     function draw() {
-      var w = box.clientWidth, h = box.clientHeight;
-      if (!w) return;
-      var bw = w / 6, first = 58, rowH = (h - first) / 3, period = bits.length * bw, n = 40, paths = ['', '', '', ''], phase = 0;
+      var w = box.clientWidth;
+      if (!w || w === drawn) return;               // only a new width needs a new drawing
+      drawn = w;
+      // The height is set here and never measured. A box that takes its height from its own drawing grows with every redraw.
+      var h = Math.round(Math.max(300, Math.min(400, window.innerWidth * 0.34)));
+      box.style.cssText = 'position:relative;overflow:hidden;background:var(--blue-deep, #142d72);height:' + h + 'px';
       box.textContent = '';
-      var svg = make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, 'aria-hidden': 'true' }, box);
-      group = make('g', { class: 'roll', style: '--period:' + -period + 'px' }, svg);
-      for (var r = 0; r < 3; r++) make('line', { class: 'split', x1: 0, x2: w, y1: first + r * rowH, y2: first + r * rowH }, svg);
-      for (var b = 0; b < bits.length * 2 + 1; b++) {
+
+      // Two layers: the waves, which move, and the names, which stay
+      var count = bits.length + SHOWN + 1, bw = w / SHOWN, period = bits.length * bw;
+      var waves = layer(count * bw, h), names = layer(w, h);
+      var first = 58, rowH = (h - first) / 3, amp = rowH * 0.28, n = 40, paths = ['', '', ''], phase = 0, r, b, j;
+      for (b = 0; b < count; b++) {
         var bit = bits[b % bits.length];
-        make('line', { class: 'edge', x1: b * bw, x2: b * bw, y1: 0, y2: h }, group);
-        make('text', { x: (b + 0.5) * bw, y: first - 12, 'text-anchor': 'middle' }, group, bit);
-        for (var j = 0; j < n; j++) {
-          var x = (b + j / n) * bw, t = 2 * Math.PI * 2 * j / n, amp = rowH * 0.28, mid = function (k) { return first + rowH * (k - 1 + 0.63); };
-          var y = [0, (bit ? 1 : 0.25) * Math.sin(t), Math.sin(phase), (bit ? 1 : -1) * Math.sin(t)];
-          for (r = 1; r < 4; r++) paths[r] += (paths[r] ? 'L' : 'M') + x.toFixed(1) + ' ' + (mid(r) - amp * y[r]).toFixed(1);
+        make('line', { class: 'edge', stroke: 'rgb(255 255 255 / 0.16)', x1: b * bw, x2: b * bw, y1: 0, y2: h }, waves);
+        make('text', { x: (b + 0.5) * bw, y: first - 12, 'text-anchor': 'middle', 'font-size': 20 }, waves, bit);
+        for (j = 0; j < n; j++) {
+          var t = 2 * Math.PI * 2 * j / n, y = [(bit ? 1 : 0.25) * Math.sin(t), Math.sin(phase), (bit ? 1 : -1) * Math.sin(t)];
+          for (r = 0; r < 3; r++) paths[r] += (paths[r] ? 'L' : 'M') + ((b + j / n) * bw).toFixed(1) + ' ' + (first + rowH * (r + 0.63) - amp * y[r]).toFixed(1);
           phase += 2 * Math.PI * (bit ? 3 : 1.5) / n;
         }
       }
-      for (r = 1; r < 4; r++) make('path', { d: paths[r] }, group);
-      rows.forEach(function (name, k) { make('text', { class: 'name', x: 10, y: (k ? first + (k - 1) * rowH : 0) + 19 }, svg, name); });
+      paths.forEach(function (d) { make('path', { d: d, stroke: 'var(--brass, #ecc66e)', 'stroke-width': 2 }, waves); });
+      ['Bits', 'Amplitude', 'Frequency', 'Phase'].forEach(function (name, k) {
+        var top = k ? first + (k - 1) * rowH : 0;
+        if (k) make('line', { class: 'split', stroke: 'rgb(255 255 255 / 0.3)', x1: 0, x2: w, y1: top, y2: top }, names);
+        make('text', { class: 'name', x: 10, y: top + 19, 'font-size': 15 }, names, name);
+      });
+
+      if (still || !waves.animate) return;
+      var at = roll ? roll.currentTime : 0;        // carry on from the same place after a resize
+      if (roll) roll.cancel();
+      roll = waves.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -period + 'px)' }], { duration: 24000, iterations: Infinity });
+      roll.currentTime = at;
+      if (paused) roll.pause();
     }
-    new ResizeObserver(draw).observe(box);
+    function layer(w, h) {
+      return make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: 'position:absolute;left:0;top:0;max-width:none', 'aria-hidden': 'true' }, box);
+    }
+
     draw();
-    if (!still) {
+    new ResizeObserver(draw).observe(box);
+    if (roll) {
       $('traces-controls').hidden = false;
       $('traces-pause').addEventListener('click', function () {
-        var stop = box.classList.toggle('paused');
-        this.textContent = stop ? 'Play' : 'Pause';
-        this.setAttribute('aria-pressed', stop);
+        paused = !paused;
+        if (paused) roll.pause(); else roll.play();
+        this.textContent = paused ? 'Play' : 'Pause';
       });
     }
   })();
@@ -210,7 +239,7 @@
     var head = html('p', 'strip-name', box);
     if (which) html('span', 'key' + (which === 2 ? ' k2' : ''), head);
     head.appendChild(document.createTextNode(name));
-    return make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, role: 'img', class: 'strip', 'aria-label': name + ' waveform' }, box);
+    return make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, role: 'img', class: 'strip', style: 'display:block', 'aria-label': name + ' waveform' }, box);
   }
 
   function waves() {
@@ -233,8 +262,8 @@
       ids.forEach(function (id, k) {
         var step = M.DIGITAL[id].bits, h = 104, count = 24 / step;
         var svg = strip(box, M.DIGITAL[id].name + ': ' + count + ' symbols', k + 1, w, h);
-        for (i = 0; i <= 24; i += step) make('line', { class: 'grid', x1: i / 24 * w, x2: i / 24 * w, y1: 0, y2: h }, svg);
-        for (i = 0; i < 24; i += step) make('text', { x: (i + step / 2) / 24 * w, y: 15, 'text-anchor': 'middle' }, svg, bits.slice(i, i + step).join(''));
+        for (i = 0; i <= 24; i += step) make('line', { class: 'grid', stroke: GRID, x1: i / 24 * w, x2: i / 24 * w, y1: 0, y2: h }, svg);
+        for (i = 0; i < 24; i += step) make('text', { x: (i + step / 2) / 24 * w, y: 15, 'text-anchor': 'middle', 'font-size': 14 }, svg, bits.slice(i, i + step).join(''));
         trace(svg, sigs[k], 1.5 / n, w, 62, 38 / top, k + 1);
       });
       return;
@@ -247,7 +276,7 @@
       mh[j] = 0.5 * Math.sin(a - 1) + 0.5 * Math.sin(3 * a);
     }
     var audio = strip(box, 'Audio', 0, w, 64);
-    make('line', { class: 'grid', x1: 0, x2: w, y1: 32, y2: 32 }, audio);
+    make('line', { class: 'grid', stroke: GRID, x1: 0, x2: w, y1: 32, y2: 32 }, audio);
     var d = '';
     for (j = 0; j < N; j += 4) d += (j ? 'L' : 'M') + (j / (N - 1) * w).toFixed(1) + ' ' + (32 - 26 * m[j]).toFixed(1);
     make('path', { class: 'audio', d: d }, audio);
@@ -265,7 +294,7 @@
       var a = 2 * Math.PI * cycles * j;
       d += (j ? 'L' : 'M') + (j / (N - 1) * w).toFixed(1) + ' ' + (mid - scale * (s.i[j] * Math.cos(a) - s.q[j] * Math.sin(a))).toFixed(1);
     }
-    make('path', { class: 's' + which, d: d }, svg);
+    make('path', { class: 's' + which, stroke: LINE[which], d: d }, svg);
   }
 
   // ---------- spectrum and error-rate charts ----------
@@ -316,11 +345,14 @@
   function dots(list) { return list.map(function (p) { return 'M' + p[0].toFixed(1) + ' ' + p[1].toFixed(1) + 'h0'; }).join(''); }
 
   function plane(id, which) {
-    var svg = $(which === 1 ? 'iq-a' : 'iq-b'), text = $(which === 1 ? 'iq-a-text' : 'iq-b-text'), scale = 50, d = '', j;
+    var svg = $(which === 1 ? 'iq-a' : 'iq-b'), text = $(which === 1 ? 'iq-a-text' : 'iq-b-text'), d = '', j;
+    var scale = chosen.digital.indexOf('ook') < 0 ? 54 : 46;       // the same for both plots. OOK sits off centre and needs more room
     svg.textContent = ''; text.textContent = '';
-    make('path', { class: 'grid', d: 'M-98 0H98M0 -98V98' }, svg);
-    make('text', { x: 97, y: -5, 'text-anchor': 'end' }, svg, 'I');
-    make('text', { x: 6, y: -87 }, svg, 'Q');
+    svg.setAttribute('width', 416); svg.setAttribute('height', 416);
+    svg.style.cssText = 'display:block;max-width:100%;height:auto';
+    make('path', { class: 'grid', stroke: GRID, d: 'M-98 0H98M0 -98V98' }, svg);
+    make('text', { x: 97, y: -5, 'text-anchor': 'end', 'font-size': 9 }, svg, 'I');
+    make('text', { x: 6, y: -87, 'font-size': 9 }, svg, 'Q');
     html('b', '', text, list(kind)[id].name).insertBefore(html('span', 'key' + (which === 2 ? ' k2' : '')), null);
     text.firstChild.insertBefore(text.firstChild.lastChild, text.firstChild.firstChild);
     svg.setAttribute('aria-label', list(kind)[id].name + ' on the IQ plane. ' + TEXT[id].iq);
@@ -329,9 +361,9 @@
       var s = signalOf(id).signal, big = 0;
       for (j = 0; j < 4000; j++) big = Math.max(big, Math.hypot(s.i[j], s.q[j]));
       for (j = 0; j < 4000; j++) d += (j ? 'L' : 'M') + (s.i[j] / big * 82).toFixed(1) + ' ' + (-s.q[j] / big * 82).toFixed(1);
-      if (M.ANALOGUE[id].dev) make('circle', { class: 'path bold p' + which, r: 82 }, svg);      // FM goes all the way round
-      else make('path', { class: 'path ' + (id === 'ssb' ? 'strong' : 'bold') + ' p' + which, d: d }, svg);
-      make('path', { class: 'dots origin', d: 'M0 0h0' }, svg);
+      if (M.ANALOGUE[id].dev) make('circle', { class: 'path bold p' + which, stroke: LINE[which], r: 82 }, svg);      // FM goes all the way round
+      else make('path', { class: 'path ' + (id === 'ssb' ? 'strong' : 'bold') + ' p' + which, stroke: LINE[which], d: d }, svg);
+      make('path', { class: 'dots origin', 'stroke-width': 3, 'stroke-linecap': 'round', d: dots([[0, 0]]) }, svg);
       html('span', '', text, TEXT[id].iq);
       return;
     }
@@ -340,26 +372,29 @@
     if (scheme.kind === 'frequency') {
       // Noise as seen through a filter one bit rate wide
       sigma = Math.sqrt(1 / ratio / 2); bits = M.randomBits(COUNT / 4, 21);
-      var f = M.frequencyKeyed(bits, 8, scheme.h, scheme.bt);
-      make('circle', { class: 'path strong p' + which, r: scale }, svg);
-      for (j = 0; j < COUNT; j++) good.push([scale * (f.i[2 * j] + sigma * noise[2 * j]), -scale * (f.q[2 * j] + sigma * noise[2 * j + 1])]);
+      var f = M.frequencyKeyed(bits, 40, scheme.h, scheme.bt);
+      make('circle', { class: 'path strong p' + which, stroke: LINE[which], r: scale }, svg);
+      for (j = 0; j < COUNT; j++) {                 // every ninth sample falls at a different moment in the bit, so the dots spread along the circle
+        x = f.i[9 * j] + sigma * noise[2 * j]; y = f.q[9 * j] + sigma * noise[2 * j + 1];
+        good.push([scale * x, -scale * y]);
+      }
     } else {
       sigma = Math.sqrt(1 / ratio / scheme.bits / 2); bits = M.randomBits(COUNT * scheme.bits, 21);
       var syms = [];
       for (j = 0; j < COUNT; j++) syms.push(M.point(id, M.number(bits, j * scheme.bits, scheme.bits)));
       if (scheme.bits <= 4) {                       // the way from point to point, after the receive filter
-        var way = M.shape(syms.slice(0, 90), 8, M.rc, 6);
+        var way = M.shape(syms.slice(0, 90), 20, M.rc, 6);
         for (j = 0; j < way.i.length; j++) d += (j ? 'L' : 'M') + (scale * way.i[j]).toFixed(1) + ' ' + (-scale * way.q[j]).toFixed(1);
-        make('path', { class: 'path p' + which, d: d }, svg);
+        make('path', { class: 'path p' + which, stroke: LINE[which], 'stroke-width': 0.5, d: d }, svg);
       }
       for (j = 0; j < COUNT; j++) {
         x = syms[j][0] + sigma * noise[2 * j]; y = syms[j][1] + sigma * noise[2 * j + 1];
         (M.decide(id, x, y) === M.number(bits, j * scheme.bits, scheme.bits) ? good : bad).push([scale * x, -scale * y]);
       }
     }
-    make('path', { class: 'dots p' + which + (scheme.bits > 6 ? ' small' : ''), d: dots(good) }, svg);
+    make('path', { class: 'dots p' + which + (scheme.bits > 6 ? ' small' : ''), stroke: LINE[which], 'stroke-width': scheme.bits > 6 ? 1.7 : 3, 'stroke-linecap': 'round', d: dots(good) }, svg);
     if (bad.length) make('path', { class: 'wrong' + (scheme.bits > 6 ? ' small' : ''), d: bad.map(function (p) { return 'M' + (p[0] - 2.2).toFixed(1) + ' ' + (p[1] - 2.2).toFixed(1) + 'l4.4 4.4m0 -4.4l-4.4 4.4'; }).join('') }, svg);
-    if (scheme.kind === 'linear' && scheme.bits <= 6) make('path', { class: 'ideal', d: dots(M.points(id).map(function (p) { return [scale * p[0], -scale * p[1]]; })) }, svg);
+    if (scheme.kind === 'linear' && scheme.bits <= 6) make('path', { class: 'ideal', 'stroke-width': 2.6, 'stroke-linecap': 'round', d: dots(M.points(id).map(function (p) { return [scale * p[0], -scale * p[1]]; })) }, svg);
     var said = odds(M.ber(id, ratio));
     html('strong', '', text, said.charAt(0).toUpperCase() + said.slice(1) + '.');
     html('span', '', text, TEXT[id].iq);

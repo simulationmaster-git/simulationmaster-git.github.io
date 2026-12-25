@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ground station tools: Sun outages, dish pointing, G/T | Antenna Lab</title>
+  <meta name="description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage dates and times, and G/T measured with the Sun." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/Ground-Station.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Ground station tools: Sun outages, dish pointing, G/T | Antenna Lab" />
+  <meta property="og:description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage dates and times, and G/T measured with the Sun." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/Ground-Station.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=2" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="#main" aria-current="page">Ground station</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / Ground station</p>
+      <h1>Ground station</h1>
+      <p class="lead">Point a dish at a satellite, find out when the Sun will drown it out, and use the Sun to measure G/T.</p>
+      <div class="actions">
+        <a class="button" href="#outages">Sun outages</a>
+        <a class="button quiet" href="#pointing">Point the dish</a>
+        <a class="button quiet" href="#g-over-t">Measure G/T</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="transit" id="transit" role="img" aria-label="The Sun moves behind a satellite, through the beam of a dish. The carrier-to-noise ratio falls while it does, and recovers once the Sun has passed."></div>
+      <p class="note"><span>The Sun passes behind the satellite and its noise buries the signal.</span></p>
+      <div class="controls" id="transit-controls" hidden style="margin-top:0.6rem"><button type="button" id="transit-pause">Pause</button></div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="pointing">
+    <div class="wrap">
+      <h2>Point the dish</h2>
+      <p class="intro">Enter your station and a geostationary satellite. Every tool on this page uses these numbers, and they stay in this browser.</p>
+      <div class="calc budget">
+        <form id="station-form">
+          <fieldset>
+            <legend>Station</legend>
+            <div class="fields">
+              <div class="field"><label for="g-lat">Latitude (°)</label><span class="pair"><input id="g-lat" type="text" inputmode="decimal" value="50" autocomplete="off" /><select id="g-ns" aria-label="North or south"><option value="1">N</option><option value="-1">S</option></select></span></div>
+              <div class="field"><label for="g-lon">Longitude (°)</label><span class="pair"><input id="g-lon" type="text" inputmode="decimal" value="10" autocomplete="off" /><select id="g-ew" aria-label="East or west"><option value="1">E</option><option value="-1">W</option></select></span></div>
+            </div>
+            <div class="zip" style="margin-top:0"><button class="button plain" type="button" id="g-locate">Use my location</button><output id="g-where"></output></div>
+          </fieldset>
+          <fieldset>
+            <legend>Satellite</legend>
+            <div class="fields">
+              <div class="field"><label for="g-sat">Longitude (°)</label><span class="pair"><input id="g-sat" type="text" inputmode="decimal" value="20" autocomplete="off" /><select id="g-satew" aria-label="Satellite east or west"><option value="1">E</option><option value="-1">W</option></select></span></div>
+              <div class="field"><label for="g-f">Downlink (GHz)</label><input id="g-f" type="text" inputmode="decimal" value="12" autocomplete="off" /></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Dish</legend>
+            <div class="fields">
+              <div class="field"><label for="g-dish">Diameter (m)</label><input id="g-dish" type="text" inputmode="decimal" value="2.4" autocomplete="off" /></div>
+              <div class="field"><label for="g-temp">Noise temperature (K)</label><input id="g-temp" type="text" inputmode="decimal" value="150" autocomplete="off" aria-describedby="g-temp-help" /><small id="g-temp-help">Whole system. Often 100 to 200.</small></div>
+              <div class="field wide"><label for="g-width">3 dB beamwidth (°), if you have measured it</label><input id="g-width" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="g-width-help" /><small id="g-width-help">Leave empty to work it out from the diameter.</small></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="station-problem" role="status"></p>
+          <div id="station-out">
+            <p class="verdict" id="g-verdict" aria-live="polite"></p>
+            <p class="intro" id="g-more"></p>
+            <div class="results beside">
+              <table><tbody>
+                <tr><th scope="row">Azimuth</th><td id="g-az"></td></tr>
+                <tr><th scope="row">Elevation</th><td id="g-el"></td></tr>
+                <tr><th scope="row">Polarisation</th><td id="g-tilt"></td></tr>
+                <tr><th scope="row">Distance</th><td id="g-km"></td></tr>
+                <tr><th scope="row">Delay, one way</th><td id="g-ms"></td></tr>
+                <tr><th scope="row">Free-space loss</th><td id="g-loss"></td></tr>
+                <tr><th scope="row">3 dB beamwidth</th><td id="g-beam"></td></tr>
+              </tbody></table>
+              <figure>
+                <svg id="g-sky" viewBox="0 0 300 302" width="300" height="302" style="display:block;max-width:100%;height:auto;margin:0 auto" role="img"></svg>
+                <figcaption class="fine"><span class="spot"></span>Satellite <span class="spot sun"></span><span id="g-sun-key">Sun now</span><br />North is up and the centre is straight overhead. The line is the geostationary orbit.</figcaption>
+              </figure>
+            </div>
+            <p class="fine" style="margin-top:1.25rem">Azimuth is from true north, so correct a compass for your area. The polarisation angle is seen from behind the dish. It matters for linear signals only, and some satellites add an offset of their own.</p>
+          </div>
+        </div>
+      </div>
+      <noscript><p class="problem">These tools need JavaScript.</p></noscript>
+    </div>
+  </section>
+
+  <section id="tracking">
+    <div class="wrap">
+      <h2>Does the dish have to track?</h2>
+      <p class="intro">No orbit is perfectly level. Its tilt makes the satellite swing through a figure of eight once a day, and a narrow beam can lose it.</p>
+      <p class="fine setup" id="t-setup" hidden><span></span><a href="#pointing" aria-label="Change the station and dish">Change</a></p>
+      <div class="calc budget">
+        <form id="track-form">
+          <div class="fields">
+            <div class="field wide"><label for="t-tilt">Orbit inclination (°)</label><input id="t-tilt" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="t-tilt-help" /><small id="t-tilt-help">Under 0.1 for a satellite kept on station. Older ones drift to several degrees. The orbital elements (TLE) list it.</small></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="track-problem" role="status"></p>
+          <div id="track-out">
+            <p class="verdict" id="t-verdict" aria-live="polite"></p>
+            <p class="intro" id="t-more"></p>
+            <div class="results beside">
+              <table><tbody>
+                <tr><th scope="row">Farthest from the middle</th><td id="t-most"></td></tr>
+                <tr><th scope="row">Worst loss, fixed dish</th><td id="t-loss"></td></tr>
+                <tr><th scope="row">Azimuth range</th><td id="t-az"></td></tr>
+                <tr><th scope="row">Elevation range</th><td id="t-el"></td></tr>
+                <tr><th scope="row">Longest wait between steps</th><td id="t-step"></td></tr>
+              </tbody></table>
+              <figure>
+                <svg id="t-plot" viewBox="0 0 300 300" width="300" height="300" style="display:block;max-width:100%;height:auto;margin:0 auto" role="img"></svg>
+                <figcaption class="fine"><span class="key"></span>Satellite over one day <span class="ring"></span>3 dB beam of a fixed dish</figcaption>
+              </figure>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="outages">
+    <div class="wrap">
+      <h2>Sun outages</h2>
+      <p class="intro">For a few days around each equinox the Sun passes right behind the satellite. Its noise lowers the carrier-to-noise ratio (C/N), and a link with too little margin drops out.</p>
+      <p class="fine setup" id="o-setup" hidden><span></span><a href="#pointing" aria-label="Change the station and dish">Change</a></p>
+      <div class="calc budget">
+        <form id="outage-form">
+          <div class="fields">
+            <div class="field wide"><label for="o-margin">Link margin (dB)</label><input id="o-margin" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="o-margin-help" /><small id="o-margin-help">How far C/N can fall before the link fails.</small></div>
+            <div class="field wide"><label for="o-season">Season</label><select id="o-season"></select></div>
+            <div class="field wide"><label for="o-zone">Times in</label><select id="o-zone"><option value="utc">UTC</option><option value="local">This device</option></select></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="outage-problem" role="status"></p>
+          <div id="outage-out">
+            <p class="verdict" id="o-verdict" aria-live="polite"></p>
+            <p class="intro" id="o-more"></p>
+            <table class="outages" id="o-table">
+              <thead><tr><th scope="col">Day</th><th scope="col">Starts</th><th scope="col" class="roomy">Worst</th><th scope="col">Ends</th><th scope="col">Lasts</th><th scope="col">C/N</th></tr></thead>
+              <tbody id="o-rows"></tbody>
+            </table>
+            <div class="zip"><button class="button" type="button" id="o-ics">Save to calendar</button><button class="button plain" type="button" id="o-csv">Save as CSV</button></div>
+          </div>
+        </div>
+      </div>
+      <div class="views" id="o-views">
+        <div class="group">
+          <article class="view">
+            <h3>The season</h3>
+            <p class="fine">Each bar is one outage. Pick a day to see it on its own.</p>
+            <div id="o-chart"></div>
+          </article>
+          <article class="view">
+            <h3 id="o-day-title"></h3>
+            <p class="fine">C/N compared with normal. The link is out while the line is below your margin.</p>
+            <div id="o-day"></div>
+          </article>
+        </div>
+      </div>
+      <h3 style="margin-top:2.75rem">When the season comes</h3>
+      <ul class="steps">
+        <li>Give users the times in advance. Nothing at the dish can filter out the Sun.</li>
+        <li>Hold step tracking and autotrack during an outage, or the dish may wander off after the noise. Some controllers have a setting for it.</li>
+        <li>For traffic that cannot stop, switch to a second station far to the east or west. Allow about 250 km for every minute an outage lasts, then check both stations here.</li>
+        <li>Record your beacon through one outage and compare it with the chart. If yours lasts longer, enter a wider beam above.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">Only reception suffers. What you send still reaches the satellite.</p>
+    </div>
+  </section>
+
+  <section id="g-over-t">
+    <div class="wrap">
+      <h2>Measure G/T with the Sun</h2>
+      <p class="intro">G/T is the gain of the dish over the noise of the whole receiver, and it tells how well a station hears. The step in noise between the Sun and empty sky is enough to work it out.</p>
+      <p class="fine setup" id="s-setup" hidden><span></span><a href="#pointing" aria-label="Change the station and dish">Change</a></p>
+      <div class="calc budget">
+        <form id="gt-form">
+          <div class="fields">
+            <div class="field"><label for="s-y">Sun over cold sky (dB)</label><input id="s-y" type="text" inputmode="decimal" value="13" autocomplete="off" aria-describedby="s-y-help" /><small id="s-y-help">Also called the Y factor.</small></div>
+            <div class="field"><label for="s-el">Dish elevation (°)</label><input id="s-el" type="text" inputmode="decimal" value="30" autocomplete="off" aria-describedby="s-el-help" /><small id="s-el-help">During the test.</small></div>
+            <div class="field wide"><label for="s-flux">Solar flux at this frequency (sfu)</label><input id="s-flux" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="s-flux-help" /><small id="s-flux-help"></small></div>
+          </div>
+          <div class="zip" style="margin-top:0"><button class="button plain" type="button" id="s-fetch">Get the latest reading</button><output id="s-note"></output></div>
+        </form>
+        <div>
+          <p class="problem" id="gt-problem" role="status"></p>
+          <div id="gt-out">
+            <p class="verdict" id="s-verdict" aria-live="polite"></p>
+            <p class="intro" id="s-more"></p>
+            <table style="margin-top:1.25rem"><tbody>
+              <tr><th scope="row">System noise temperature</th><td id="s-temp"></td></tr>
+              <tr><th scope="row">Y factor to expect</th><td id="s-expect"></td></tr>
+              <tr><th scope="row">Correction, Sun wider than the beam</th><td id="s-wide"></td></tr>
+              <tr><th scope="row">Correction, loss in the air</th><td id="s-air"></td></tr>
+              <tr><th scope="row">The Sun now, from your station</th><td id="s-sun"></td></tr>
+            </tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>How to measure it</h3>
+          <ol class="steps">
+            <li>Switch the uplink off and lock it out. The dish is about to leave its satellite.</li>
+            <li>Choose a clear day with the Sun well above the horizon.</li>
+            <li>Tune a spectrum analyser to a part of the band without signals, with power (RMS) averaging.</li>
+            <li>Point at the Sun, peak the noise and note the level.</li>
+            <li>Move 10° away in azimuth at the same elevation, and note the level of the empty sky.</li>
+            <li>Enter the difference above.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>If the result looks wrong</h3>
+          <ul class="steps">
+            <li>Disconnect the analyser. Its own noise should be at least 10 dB below the cold sky level.</li>
+            <li>Add 3 dB of attenuation after the LNA. If the step changes, a later stage is overloaded by the Sun.</li>
+            <li>Repeat the test on another day. A solar flare can double or triple the flux for up to an hour.</li>
+            <li>On a large dish the Sun is wider than the beam. Once that correction passes 3 dB, use a radio star or a satellite beacon.</li>
+          </ul>
+        </div>
+      </div>
+      <p class="callout"><strong>Do not leave a bare metal dish on the Sun.</strong> A shiny reflector focuses its heat as well, and that can damage the feed.</p>
+    </div>
+  </section>
+
+  <section id="methods">
+    <div class="wrap">
+      <h2>Methods and limits</h2>
+      <p class="fine" style="margin-top:0.7rem">The Sun's position follows Meeus, <cite>Astronomical Algorithms</cite>, and is good to 0.01°. The outage times were checked against the <a href="https://www.astropy.org">Astropy</a> library and against the times the US National Weather Service has <a href="https://www.weather.gov/iscs/advisories">published for the GOES satellites</a>. A real satellite wanders by up to 0.1° in its slot, and your beam may not be exactly as wide as the formula says, so allow a minute or two on either side.</p>
+      <p class="fine">The beam is taken as 70 λ/D wide, with side lobes 4 dB under the limit of ITU-R S.580, and the dish as 65% efficient. With a margin under 2 dB the side lobes decide how long an outage lasts, and those differ from dish to dish. Outages follow <a href="https://www.itu.int/rec/R-REC-S.1525/en">ITU-R S.1525</a>. The drop is the one on the downlink. If the uplink or interference sets your C/N, the total falls by less. The Sun is given its normal strength of December 2026 until you get a reading. Near the peak of the 11-year solar cycle it can be several times stronger below 5 GHz.</p>
+      <p class="fine">G/T follows <a href="https://www.itu.int/rec/R-REC-S.733/en">ITU-R S.733</a> and a <a href="https://digitalcommons.usu.edu/smallsat/2018/all2018/316">paper by M. Morgan</a>. The flux readings come from <a href="https://www.swpc.noaa.gov">NOAA</a>, which measures up to 15.4 GHz. Above that, the page follows a curve from a <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir86-3046.pdf">1986 US standards study</a>. The Sun is never quite steady, and <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir83-1686.pdf">another study</a> from the same bureau put the error of this method at about 1.5 dB at 20 GHz. Use it as a health check, not as an acceptance test.</p>
+      <p class="fine">Elevation is the true direction to the satellite. The air bends the signal a little, so the dish peaks slightly higher, as the table shows for low angles. You can read every formula in <a href="assets/groundstation.js">groundstation.js</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Results are shared as-is, with no warranty. Check critical times with your satellite operator, and check your local RF regulations before you transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/groundstation.js?v=2"></script>
+<script src="assets/groundstation-page.js?v=2"></script>
+</body>
+</html>
