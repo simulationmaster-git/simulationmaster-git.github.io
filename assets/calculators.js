@@ -109,7 +109,8 @@
   // 50-ohm (or other) microstrip line width on a substrate of height h
   function lineWidth(z0, er, h) {
     var A = z0 / 60 * Math.sqrt((er + 1) / 2) + (er - 1) / (er + 1) * (0.23 + 0.11 / er);
-    var r = 8 * Math.exp(A) / (Math.exp(2 * A) - 2);
+    var e = Math.exp(2 * A);
+    var r = e > 2 ? 8 * Math.exp(A) / (e - 2) : Infinity;   // this formula is for narrow lines only
     if (r > 2) {
       var B = 377 * Math.PI / (2 * z0 * Math.sqrt(er));
       r = 2 / Math.PI * (B - 1 - Math.log(2 * B - 1) + (er - 1) / (2 * er) * (Math.log(B - 1) + 0.39 - 0.61 / er));

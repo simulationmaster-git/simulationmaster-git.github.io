@@ -8,7 +8,11 @@
   function read(id) { return parseFloat($(id).value.replace(/\s/g, '').replace(',', '.').replace('\u2212', '-')); }
   function minus(s) { return String(s).replace('-', '\u2212'); }
   function fix(v, n) { var s = v.toFixed(n); return minus(Number(s) === 0 ? s.replace('-', '') : s); }
-  function comma(v) { return v >= 10000 ? String(v).replace(/\B(?=(\d{3})+$)/g, ',') : String(v); }
+  function comma(v) {
+    var p = String(v).split('.');
+    if (v >= 10000) p[0] = p[0].replace(/\B(?=(\d{3})+$)/g, ',');
+    return p.join('.');
+  }
   function sig(v, n) { return minus(comma(Number(v.toPrecision(n || 3)))); }
 
   // 0.00123, 'W' -> "1.23 mW"

@@ -61,6 +61,14 @@ def cell_geometry(lat, p):
     return p, p, [(0, 0)]
 
 
+def grating_onset(lat, p, th_deg):
+    """Lowest frequency [GHz] with a grating lobe, for incidence in the x-z plane."""
+    s = abs(np.sin(np.radians(th_deg)))
+    if lat == "tri":
+        return C0 / p * (4 / 3) / (s + np.sqrt(s * s + 4 / 3 * (1 - s * s)))
+    return C0 / (p * (1 + s))
+
+
 def make_mask(el, lat, p, d, w, N):
     """Boolean metal mask [Nx, Ny] of the (super)cell, pixel centres at (i+.5)dx."""
     Lx, Ly, sites = cell_geometry(lat, p)
@@ -164,8 +172,10 @@ class MoM:
     def solve(self, f, th_deg=0., pol="TE", er=1., tand=0., h=0., current=False):
         k0 = 2 * np.pi * f / C0; M = self.M; eps = er * (1 - 1j * tand)
         kx0 = k0 * np.sin(np.radians(th_deg))
-        P = np.arange(-M, M + 1)
-        kx = kx0 + 2 * np.pi * P / self.Lx; ky = 2 * np.pi * P / self.Ly
+        # the triangular supercell is longer in y, so it needs more modes there to resolve the pixels
+        My = int(np.ceil(M * self.Ly / self.Lx - 1e-9))
+        kx = kx0 + 2 * np.pi * np.arange(-M, M + 1) / self.Lx
+        ky = 2 * np.pi * np.arange(-My, My + 1) / self.Ly
         KX, KY = np.meshgrid(kx, ky, indexing="ij"); KX = KX.ravel(); KY = KY.ravel()
         kt2 = KX ** 2 + KY ** 2; kt = np.sqrt(kt2); ok = kt > 1e-12
         sk = np.where(ok, kt, 1)
@@ -178,7 +188,7 @@ class MoM:
         L = layers(k0, kt2, eps, h)
         Z = ((PM.conj() * L["TM"][2][None, :]) @ PM.T +
              (PE.conj() * L["TE"][2][None, :]) @ PE.T) / self.A
-        i0 = M * (2 * M + 1) + M
+        i0 = M * (2 * My + 1) + My
         a0 = amp[:, i0]
         L0 = layers(k0, kx0 ** 2, eps, h)
         Za, Zdn, Zt, den = L0[pol]
@@ -232,8 +242,7 @@ def metrics(f, s21, p, lat, th_deg):
         res["-10 dB band"] = "none"
     c3 = np.nonzero(a < -3)[0]
     res["First -3 dB"] = f"{f[c3[0]]:.2f} GHz" if len(c3) else "none"
-    k = 2 / SQ3 if lat == "tri" else 1.0
-    res["Grating-lobe onset"] = f"{C0*k/(p*(1+np.sin(np.radians(th_deg)))):.2f} GHz"
+    res["Grating-lobe onset"] = f"{grating_onset(lat, p, th_deg):.2f} GHz"
     return res
 
 
@@ -366,7 +375,7 @@ def run_gui():
                 s.plot(); s.axc.clear(); s.axc.set_title("Current density (press button)", fontsize=9); s.cv.draw()
                 msg = "Done"
                 if "pw" in s.res and o["tand"] == 0:
-                    ok = f < C0 * (2 / SQ3 if o["lat"] == "tri" else 1) / (o["p"] * (1 + np.sin(np.radians(o["th"])))) * .98
+                    ok = f < grating_onset(o["lat"], o["p"], o["th"]) * .98
                     if ok.any(): msg += f" | max power-balance error {np.max(np.abs(1 - s.res['pw'][ok])):.1e}"
                 if "mom" in s.res and o["M"] < o["N"] / 2.2:
                     msg += " | WARNING: M too small for N, MoM under-converged (use M >= N/2)"
@@ -382,7 +391,7 @@ def run_gui():
                 if ph: ax.plot(f, np.degrees(np.unwrap(np.angle(a))), ls, label=f"S21 {lab}")
                 else:
                     ax.plot(f, db(a), ls, color="C0", label=f"S21 {lab}"); ax.plot(f, db(b), ls, color="C1", label=f"S11 {lab}")
-            fgl = C0 * (2 / SQ3 if o["lat"] == "tri" else 1) / (o["p"] * (1 + np.sin(np.radians(o["th"]))))
+            fgl = grating_onset(o["lat"], o["p"], o["th"])
             if fgl < f[-1]: ax.axvspan(max(fgl, f[0]), f[-1], color="grey", alpha=.15, label="grating lobes")
             ax.set_xlabel("Frequency [GHz]"); ax.set_ylabel("deg" if ph else "dB"); ax.grid(alpha=.3)
             if not ph: ax.set_ylim(-40, 2)

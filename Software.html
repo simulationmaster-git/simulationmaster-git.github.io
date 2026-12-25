@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Antenna design software | Antenna Lab</title>
-  <meta name="description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <meta name="description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
   <link rel="canonical" href="https://simulationmaster-git.github.io/Software.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Antenna Lab" />
   <meta property="og:title" content="Antenna design software | Antenna Lab" />
-  <meta property="og:description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <meta property="og:description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
   <meta property="og:url" content="https://simulationmaster-git.github.io/Software.html" />
   <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -35,7 +35,7 @@
     <div>
       <p class="crumb"><a href="index.html">Home</a> / Software</p>
       <h1>Software tools</h1>
-      <p class="lead">Six antenna and microwave design tools with full source code. Download one, run it and adapt it to your own design.</p>
+      <p class="lead">Seven antenna and microwave design tools with full source code. Download one, run it and adapt it to your own design.</p>
       <div class="actions">
         <a class="button" href="#tools">Browse tools</a>
         <a class="button quiet" href="Calculators.html">Open the calculators</a>
@@ -55,6 +55,7 @@
       <nav class="jump" aria-label="Tools">
         <a href="#reflector">Reflector</a>
         <a href="#waveguide_filter">Waveguide filter</a>
+        <a href="#waveguide_modes">Waveguide modes</a>
         <a href="#fss">Frequency selective surface</a>
         <a href="#corrugated">Corrugated horn</a>
         <a href="#reflectarray">Reflectarray</a>
@@ -70,12 +71,15 @@
         <div class="filebox" data-root="Codes/Reflector Antenna Desing Tool/" data-zip="reflector-antenna-tool" data-short>
           <ul class="files">
             <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/LICENSE" download data-size="1075">LICENSE</a></div><span>1 KB</span></li>
-            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/README.md" download data-size="7483">README.md</a></div><span>7 KB</span></li>
-            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/dual_reflector.py" download data-size="26541">dual_reflector.py</a></div><span>26 KB</span></li>
-            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/mom_reflector.py" download data-size="18667">mom_reflector.py</a></div><span>18 KB</span></li>
-            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/po_reflector.py" download data-size="18630">po_reflector.py</a></div><span>18 KB</span></li>
-            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/reflector_gui.py" download data-size="29679">reflector_gui.py</a></div><span>29 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/README.md" download data-size="10340">README.md</a></div><span>10 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/bor_po.py" download data-size="8917">bor_po.py</a></div><span>9 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/design.py" download data-size="11892">design.py</a></div><span>12 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/dual_reflector.py" download data-size="22398">dual_reflector.py</a></div><span>22 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/mom_reflector.py" download data-size="17699">mom_reflector.py</a></div><span>17 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/po_reflector.py" download data-size="28593">po_reflector.py</a></div><span>28 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/reflector_gui.py" download data-size="44648">reflector_gui.py</a></div><span>44 KB</span></li>
             <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/requirements.txt" download data-size="40">requirements.txt</a></div><span>40 B</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/validate.py" download data-size="11397">validate.py</a></div><span>11 KB</span></li>
           </ul>
         </div>
           <h4>How to run it</h4>
@@ -83,7 +87,7 @@
             <li>Download the ZIP and unzip it.</li>
             <li><code>pip install -r requirements.txt</code></li>
             <li><code>python reflector_gui.py</code></li>
-            <li>Press <strong>Load example for this system</strong>, then <strong>Run</strong>.</li>
+            <li>Press <strong>Load example</strong>, then <strong>Run</strong>.</li>
           </ol>
         </div>
         <div>
@@ -128,15 +132,45 @@
         </div>
       </article>
 
+      <article class="tool" id="waveguide_modes">
+        <div>
+          <h3>Waveguide mode simulator</h3>
+          <p class="needs">Python</p>
+          <p>Calculates any TE or TM mode in a rectangular or circular waveguide. It gives cutoff frequency, guide wavelength, impedance, wall and dielectric loss, peak fields and breakdown power.</p>
+          <p>It draws the fields across and along the waveguide, the wall currents and a 3D view, and animates the travelling wave. It can also save every plot and a table of modes from the command line.</p>
+        <div class="filebox" data-root="Codes/Waveguide Mode Simulator/" data-zip="waveguide-mode-simulator" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Waveguide%20Mode%20Simulator/requirements.txt" download data-size="52">requirements.txt</a></div><span>52 B</span></li>
+            <li><div><a href="Codes/Waveguide%20Mode%20Simulator/waveguide_sim.py" download data-size="84796">waveguide_sim.py</a></div><span>83 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li><code>pip install -r requirements.txt</code></li>
+            <li><code>python waveguide_sim.py</code></li>
+            <li>Choose the shape, size, mode and frequency on the left. On the Propagation tab, press <strong>Play</strong> to see the wave move.</li>
+          </ol>
+          <p style="margin-top:0.8rem">It assumes a straight waveguide with smooth walls and one filling. Bends, junctions and ridged waveguides are not modelled.</p>
+        </div>
+        <div>
+          <figure>
+            <img class="drawing" src="assets/img/waveguide-modes.webp" alt="Electric field patterns of the TE10, TE20 and TE11 modes in a rectangular waveguide and the TE11, TM01 and TE01 modes in a circular one" width="1080" height="820" loading="lazy" />
+            <figcaption>Electric field of six modes. Darker blue is a stronger field. <a href="assets/img/tool-modes.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
+
       <article class="tool" id="fss">
         <div>
           <h3>Frequency selective surface design tool</h3>
           <p class="needs">Python</p>
           <p>Simulates one cell of a periodic surface and plots what it transmits and reflects. Choose from ten shapes, including rings, loops, patches, crosses, tripoles and slots, on a square or triangular lattice.</p>
           <p>It has its own method of moments solver, supports a substrate and angled incidence, and can show the current on the element.</p>
+          <p class="callout"><strong>Updated December 2026.</strong> Earlier versions gave wrong results for triangular lattices. If you used that option, run your design again. Square lattices are not affected.</p>
         <div class="filebox" data-root="Codes/Frequency Selective Surface Design Tool/" data-zip="fss-tool" data-short>
           <ul class="files">
-            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="21059">fss_tool.py</a></div><span>21 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="21375">fss_tool.py</a></div><span>21 KB</span></li>
           </ul>
         </div>
           <h4>How to run it</h4>
