@@ -25,6 +25,7 @@ Listed on `Software.html`, linked from the home page.
 | Reflector antenna design tool | Python | `#reflector` |
 | Waveguide filter design tool | Python | `#waveguide_filter` |
 | Waveguide mode simulator | Python | `#waveguide_modes` |
+| Waveguide horn simulator | Python | `#horn_simulator` |
 | Frequency selective surface (FSS) design tool | Python | `#fss` |
 | Corrugated antenna design tool | Python or MATLAB | `#corrugated` |
 | Reflectarray tool | MATLAB | `#reflectarray` |

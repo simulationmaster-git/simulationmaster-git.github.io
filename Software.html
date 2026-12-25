@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Antenna design software | Antenna Lab</title>
-  <meta name="description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <meta name="description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, waveguide horns, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
   <link rel="canonical" href="https://simulationmaster-git.github.io/Software.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Antenna Lab" />
   <meta property="og:title" content="Antenna design software | Antenna Lab" />
-  <meta property="og:description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <meta property="og:description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, waveguide modes, waveguide horns, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
   <meta property="og:url" content="https://simulationmaster-git.github.io/Software.html" />
   <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -56,6 +56,7 @@
         <a href="#reflector">Reflector</a>
         <a href="#waveguide_filter">Waveguide filter</a>
         <a href="#waveguide_modes">Waveguide modes</a>
+        <a href="#horn_simulator">Waveguide horn</a>
         <a href="#fss">Frequency selective surface</a>
         <a href="#corrugated">Corrugated horn</a>
         <a href="#reflectarray">Reflectarray</a>
@@ -157,6 +158,36 @@
           <figure>
             <img class="drawing" src="assets/img/waveguide-modes.webp" alt="Electric field patterns of the TE10, TE20 and TE11 modes in a rectangular waveguide and the TE11, TM01 and TE01 modes in a circular one" width="1080" height="820" loading="lazy" />
             <figcaption>Electric field of six modes. Darker blue is a stronger field. <a href="assets/img/tool-modes.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
+
+      <article class="tool" id="horn_simulator">
+        <div>
+          <h3>Waveguide horn simulator</h3>
+          <p class="needs">Python</p>
+          <p>Simulates a rectangular horn fed by a waveguide. Start from a standard waveguide, WR-2300 to WR-3, and change any dimension, or enter a gain and let it size the horn.</p>
+          <p>Its full-wave solver gives S11, gain, beamwidth, phase centre and far-field patterns. It exports a STEP model with a standard port flange, the S11 and far-field data, and a PDF report.</p>
+        <div class="filebox" data-root="Codes/Waveguide Horn Simulator/" data-zip="waveguide-horn-simulator" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Waveguide%20Horn%20Simulator/README.md" download data-size="2111">README.md</a></div><span>2 KB</span></li>
+            <li><div><a href="Codes/Waveguide%20Horn%20Simulator/horn_simulator.py" download data-size="105089">horn_simulator.py</a></div><span>103 KB</span></li>
+            <li><div><a href="Codes/Waveguide%20Horn%20Simulator/requirements.txt" download data-size="52">requirements.txt</a></div><span>52 B</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li><code>pip install -r requirements.txt</code></li>
+            <li><code>python horn_simulator.py</code></li>
+            <li>Choose a waveguide and change the dimensions on the left. The results update by themselves.</li>
+          </ol>
+          <p style="margin-top:0.8rem">It treats the metal as a perfect conductor, and S11 assumes a large metal plane around the aperture. Levels behind the horn are rough. Check the flange standard before you have a horn made.</p>
+        </div>
+        <div>
+          <figure>
+            <img class="drawing" src="assets/img/horn-simulator.webp" alt="Electric field inside a rectangular horn in the H-plane and the E-plane, above its gain pattern in both planes" width="1080" height="820" loading="lazy" />
+            <figcaption>The default WR-90 horn at 10 GHz: 15.7 dBi with a beam about 30 degrees wide. <a href="assets/img/tool-horn.png">See the tool's window</a> or <a href="assets/data/horn-example-report.pdf">an example report (PDF)</a>.</figcaption>
           </figure>
         </div>
       </article>
