@@ -1,26 +1,20 @@
 # Antenna Lab
 
-Open antenna and microwave designs. Download the STEP files and simulation results, then build your own. Everything here is free to use.
+Open antenna and microwave designs, with free design tools. Download the CAD models, drawings and CST projects, then build your own. Everything here is free to use.
 
 Live site: https://simulationmaster-git.github.io/
 
-This repository is a GitHub Pages user site. Files in the repository root are served at the address above.
+This repository is a GitHub Pages user site. Files in the repository root are served at the address above. There is no build step: edit a file, commit it, and the site updates.
 
 ## Designs
 
-Each design page offers:
+| Design | Page | What you get |
+|--------|------|--------------|
+| Standard gain horn | `SGH.html` | X-band horn on a WR-90 flange, and a horn calculator |
+| 2.4 GHz patch antenna | `PATCH.html` | Inset-fed patch with an SMA connector, and a patch calculator |
+| Slotted waveguide antenna | `SLOT.html` | MATLAB designer that builds an edge-slotted waveguide in CST |
 
-- **CAD files:** STEP models you can open in any CAD tool or send to a machine shop.
-- **Simulation results:** S-parameters, radiation patterns and gain, as plots and downloadable data.
-- **Build notes:** dimensions, materials and tips for making it yourself.
-
-| Design | Page | Notes |
-|--------|------|-------|
-| Standard gain horn | `SGH.html` | Standard gain horn designs for different frequency bands |
-| 2.4 GHz patch antenna | `PATCH.html` | Planar patch antenna for the 2.4 GHz band |
-| Slotted waveguide antenna | `SLOT.html` | MATLAB designer for slotted waveguide antennas |
-
-More designs are planned.
+The horn and the patch each come with a STEP model, a PDF drawing, a CST project and SolidWorks files. More designs are planned.
 
 ## Software tools
 
@@ -28,18 +22,40 @@ Listed on `Software.html`, linked from the home page.
 
 | Tool | Language | Anchor on `Software.html` |
 |------|----------|---------------------------|
-| Ultimate antenna design tool | MATLAB | `#ultimate` |
-| Reflectarray tool | MATLAB | `#reflectarray` |
-| Corrugated antenna design tool | MATLAB | `#corrugated` |
 | Reflector antenna design tool | Python | `#reflector` |
 | Waveguide filter design tool | Python | `#waveguide_filter` |
 | Frequency selective surface (FSS) design tool | Python | `#fss` |
+| Corrugated antenna design tool | Python or MATLAB | `#corrugated` |
+| Reflectarray tool | MATLAB | `#reflectarray` |
+| Ultimate antenna design tool (gain and efficiency from measured patterns) | MATLAB | `#ultimate` |
+
+## Calculators
+
+`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The horn and patch calculators are on `SGH.html` and `PATCH.html`.
 
 ## Repository contents
 
-- `index.html`: home page (designs, software tools, contact)
+- `index.html`: home page
 - `SGH.html`, `PATCH.html`, `SLOT.html`: design pages
 - `Software.html`: software tools page
+- `Calculators.html`: RF calculators
+- `files.js`: file lists and the "Download all" ZIP buttons
+- `assets/styles.css`: the look of every page
+- `assets/viewer.js`: the 3D viewer
+- `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
+- `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
+- `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
+- `designs/`, `Codes/`: the files people download
+
+## Common changes
+
+**Add files to a design.** Upload them to its folder in `designs/` or `Codes/`. They show up on the page by themselves, because the lists are read from GitHub. Each page also contains a written copy of its list, which is used when GitHub cannot be reached.
+
+**Add a design.** Copy one design page and change its text. On the home page, copy one `<li>` block in the Designs section.
+
+**Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white` and `gold`. The top of `viewer.js` explains the other settings.
+
+**Add simulation results.** `PATCH.html` and `SLOT.html` contain a commented-out Results section to fill in.
 
 ## Contact
 

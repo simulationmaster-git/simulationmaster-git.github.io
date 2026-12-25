@@ -3,257 +3,166 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Antenna Lab – Open antenna and microwave designs</title>
-  <meta name="description" content="Free antenna and passive microwave component designs. Download STEP files and simulation results and build your own." />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0a0e12;
-      --surface: #111720;
-      --border: #1e2d3d;
-      --accent: #00e5ff;
-      --text: #c9d6e3;
-      --muted: #7a8b9c;
-      --mono: 'Share Tech Mono', monospace;
-      --body: 'Barlow', system-ui, sans-serif;
-    }
-
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--body);
-      font-weight: 300;
-      font-size: 1.05rem;
-      line-height: 1.7;
-    }
-
-    a { color: var(--accent); }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
-
-    /* Header */
-    header { border-bottom: 1px solid var(--border); }
-    header .wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
-    }
-    .logo { font-family: var(--mono); color: #e8f0f8; text-decoration: none; font-size: 1.1rem; }
-    nav { display: flex; gap: 1.5rem; }
-    nav a { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); text-decoration: none; }
-    nav a:hover { color: var(--accent); }
-
-    /* Hero */
-    .hero { padding: 5rem 0 4rem; }
-    h1 {
-      font-family: var(--mono);
-      font-weight: 400;
-      font-size: clamp(2rem, 5.5vw, 3.4rem);
-      line-height: 1.15;
-      color: #e8f0f8;
-      max-width: 15em;
-      margin-bottom: 1.25rem;
-    }
-    .hero p { color: var(--muted); max-width: 34em; margin-bottom: 2rem; }
-    .button {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.95rem;
-      color: var(--bg);
-      background: var(--accent);
-      padding: 0.7rem 1.5rem;
-      text-decoration: none;
-    }
-    .button:hover { background: #4df0ff; }
-
-    /* Sections */
-    section { padding: 3rem 0; border-top: 1px solid var(--border); }
-    h2 { font-family: var(--mono); font-weight: 400; font-size: 1.5rem; color: #e8f0f8; margin-bottom: 1.5rem; }
-
-    /* Design cards */
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 1.25rem; }
-    .card {
-      display: block;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 1.5rem;
-      color: inherit;
-      text-decoration: none;
-    }
-    a.card:hover { border-color: var(--accent); }
-    .card svg { width: 72px; height: 72px; margin-bottom: 1rem; }
-    .card h3 { font-family: var(--mono); font-weight: 400; font-size: 1.1rem; color: #e8f0f8; margin-bottom: 0.4rem; }
-    .card p { font-size: 0.95rem; color: var(--muted); margin-bottom: 1rem; line-height: 1.55; }
-    .tags { display: flex; flex-wrap: wrap; gap: 0.5rem; }
-    .tags span {
-      font-family: var(--mono);
-      font-size: 0.8rem;
-      color: var(--text);
-      border: 1px solid var(--border);
-      padding: 0.1rem 0.6rem;
-    }
-    .card.empty { border-style: dashed; display: flex; align-items: center; justify-content: center; min-height: 14rem; text-align: center; }
-    .card.empty p { margin: 0; }
-
-    /* What you get */
-    .includes { list-style: none; display: grid; gap: 0.75rem; max-width: 36em; }
-    .includes strong { font-weight: 600; color: #e8f0f8; }
-
-    /* Footer */
-    footer { border-top: 1px solid var(--border); padding: 2rem 0; font-size: 0.9rem; color: var(--muted); }
-    footer p + p { margin-top: 0.5rem; }
-
-    @media (max-width: 600px) {
-      .hero { padding: 3rem 0 2.5rem; }
-      nav { gap: 1rem; }
-    }
-  </style>
+  <title>Antenna Lab: open antenna and microwave designs</title>
+  <meta name="description" content="Free antenna and microwave designs with STEP models, drawings and CST projects, plus RF calculators and design tools for MATLAB and Python." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Antenna Lab: open antenna and microwave designs" />
+  <meta property="og:description" content="Free antenna and microwave designs with STEP models, drawings and CST projects, plus RF calculators and design tools for MATLAB and Python." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <a class="logo" href="#">Antenna Lab</a>
-    <nav>
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="#"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
       <a href="#designs">Designs</a>
-      <a href="#matlab">Software</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
       <a href="#contact">Contact</a>
-      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
     </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <h1>Open antenna and microwave designs</h1>
+      <p class="lead">Download the CAD models, drawings and CST projects, then build your own. Everything here is free to use.</p>
+      <div class="actions">
+        <a class="button" href="#designs">Browse designs</a>
+        <a class="button quiet" href="#software">See the tools</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="hero-horn" data-parts="assets/models/horn-wr90.stl brass"
+           data-yaw="-38" data-pitch="20" data-zoom="1.2" data-label="X-band horn antenna with a WR-90 waveguide flange"
+           data-dims='[{"a":[-20.07,15.6,51.06],"b":[20.07,15.6,51.06],"o":[0,7,4],"t":"40.1"},{"a":[21.07,-14.6,51.06],"b":[21.07,14.6,51.06],"o":[7,0,4],"t":"29.2"},{"a":[21.07,-20.55,0],"b":[21.07,-20.55,51.06],"o":[5,-6,0],"t":"51.1"}]'>
+        <img src="assets/img/horn.webp" alt="X-band horn antenna with a WR-90 waveguide flange" />
+      </div>
+      <p class="note"><span>The X-band horn from this site, in millimetres. Drag to turn it.</span></p>
+    </div>
   </div>
 </header>
 
-<main>
-  <div class="wrap">
-
-    <div class="hero">
-      <h1>Open antenna and microwave designs</h1>
-      <p>Download the STEP files and simulation results, then build your own. Everything here is free to use.</p>
-      <a class="button" href="#designs">Browse designs</a>
-    </div>
-
-    <section id="designs">
+<main id="main">
+  <section id="designs">
+    <div class="wrap">
       <h2>Designs</h2>
-      <div class="grid">
+      <ul class="designs">
 
-        <!-- To add a design: copy this whole <a class="card"> block, change the link, icon, title, text and tags. -->
-        <a class="card" href="SGH.html">
-          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="8" y="33" width="14" height="14" rx="1" stroke="#00e5ff" stroke-width="1.5" fill="#00e5ff" fill-opacity="0.08"/>
-            <polygon points="22,33 64,14 64,20 22,38" fill="#00e5ff" fill-opacity="0.1" stroke="#00e5ff" stroke-width="1.5" stroke-linejoin="round"/>
-            <polygon points="22,42 64,60 64,66 22,47" fill="#00e5ff" fill-opacity="0.1" stroke="#00e5ff" stroke-width="1.5" stroke-linejoin="round"/>
-            <line x1="64" y1="14" x2="64" y2="66" stroke="#00e5ff" stroke-width="1.8" stroke-linecap="round"/>
-            <path d="M66 27 Q76 40 66 53" stroke="#00e5ff" stroke-width="1" stroke-dasharray="3,3" opacity="0.5" stroke-linecap="round"/>
-          </svg>
-          <h3>Standard gain horn</h3>
-          <p>Standard gain horn designs for different frequency bands.</p>
-          <div class="tags"><span>Horn antenna</span><span>Passive</span></div>
-        </a>
+        <!-- To add a design: copy one <li> block, then change the link, picture, title and text. -->
+        <li>
+          <a href="SGH.html">
+            <div class="shot"><img src="assets/img/horn.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Standard gain horn</h3>
+              <p>X-band horn on a WR-90 flange, plus a calculator to size one for another band.</p>
+            </div>
+          </a>
+        </li>
 
-        <a class="card" href="PATCH.html">
-          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="15" y="20" width="50" height="32" rx="1" stroke="#00e5ff" stroke-width="2" fill="#00e5ff" fill-opacity="0.08"/>
-            <line x1="40" y1="52" x2="40" y2="65" stroke="#00e5ff" stroke-width="2"/>
-            <line x1="26" y1="65" x2="54" y2="65" stroke="#00e5ff" stroke-width="2"/>
-          </svg>
-          <h3>2.4 GHz patch antenna</h3>
-          <p>Planar patch antenna for the 2.4 GHz band.</p>
-          <div class="tags"><span>Patch antenna</span><span>Planar</span></div>
-        </a>
+        <li>
+          <a href="PATCH.html">
+            <div class="shot"><img src="assets/img/patch.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>2.4 GHz patch antenna</h3>
+              <p>Inset-fed patch on an 80 mm square board with an SMA connector.</p>
+            </div>
+          </a>
+        </li>
 
-        <a class="card" href="SLOT.html">
-          <svg viewBox="0 0 80 80" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-            <rect x="8" y="30" width="64" height="20" rx="1" stroke="#00e5ff" stroke-width="2" fill="#00e5ff" fill-opacity="0.08"/>
-            <line x1="20" y1="35" x2="20" y2="45" stroke="#00e5ff" stroke-width="2"/>
-            <line x1="32" y1="35" x2="32" y2="45" stroke="#00e5ff" stroke-width="2"/>
-            <line x1="44" y1="35" x2="44" y2="45" stroke="#00e5ff" stroke-width="2"/>
-            <line x1="56" y1="35" x2="56" y2="45" stroke="#00e5ff" stroke-width="2"/>
-          </svg>
-          <h3>Slotted waveguide antenna</h3>
-          <p>MATLAB designer for slotted waveguide antennas.</p>
-          <div class="tags"><span>Waveguide</span><span>MATLAB</span></div>
-        </a>
+        <li>
+          <a href="SLOT.html">
+            <div class="shot"><img src="assets/img/slot.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Slotted waveguide antenna</h3>
+              <p>MATLAB designer that cuts a list of edge slots into a waveguide in CST.</p>
+            </div>
+          </a>
+        </li>
 
-        <div class="card empty">
-          <p>More designs coming soon.</p>
-        </div>
-
-      </div>
-    </section>
-
-    <section>
-      <h2>What each design includes</h2>
-      <ul class="includes">
-        <li><strong>CAD files.</strong> STEP models you can open in any CAD tool or send to a machine shop.</li>
-        <li><strong>Simulation results.</strong> S-parameters, radiation patterns and gain, as plots and downloadable data.</li>
-        <li><strong>Build notes.</strong> Dimensions, materials and tips for making it yourself.</li>
       </ul>
-    </section>
+    </div>
+  </section>
 
-    <section id="software">
+  <section id="software">
+    <span id="matlab"></span>
+    <div class="wrap">
       <h2>Software tools</h2>
-      <div class="grid">
-
-        <a class="card" href="Software.html#ultimate">
-          <h3>Ultimate antenna design tool</h3>
-          <p>A MATLAB tool for designing antennas.</p>
-          <div class="tags"><span>MATLAB</span></div>
-        </a>
-
-        <a class="card" href="Software.html#reflectarray">
-          <h3>Reflectarray tool</h3>
-          <p>A MATLAB tool for designing reflectarray antennas.</p>
-          <div class="tags"><span>MATLAB</span><span>Reflectarray</span></div>
-        </a>
-
-        <a class="card" href="Software.html#corrugated">
-          <h3>Corrugated antenna design tool</h3>
-          <p>A MATLAB tool for designing corrugated antennas.</p>
-          <div class="tags"><span>MATLAB</span><span>Corrugated</span></div>
-        </a>
-
-        <a class="card" href="Software.html#reflector">
-          <h3>Reflector antenna design tool</h3>
-          <p>A Python tool for designing reflector antennas.</p>
-          <div class="tags"><span>Python</span><span>Reflector</span></div>
-        </a>
-
-        <a class="card" href="Software.html#waveguide_filter">
-          <h3>Waveguide Filter design tool</h3>
-          <p>A Python tool for designing waveguide filters.</p>
-          <div class="tags"><span>Python</span><span>waveguide_filter</span></div>
-        </a>        
-        
-        <a class="card" href="Software.html#fss">
-          <h3>Frequency Selective Surface design tool</h3>
-          <p>A Python tool for designing FSS elements.</p>
-          <div class="tags"><span>Python</span><span>fss</span></div>
-        </a>
-
+      <div class="toolset">
+        <h3>In your browser</h3>
+        <ul>
+          <li><a href="Calculators.html#link-budget">Link budget calculator</a><span>See where every dB goes between transmitter and receiver, how much margin is left and how far the link reaches.</span></li>
+          <li><a href="SGH.html#calculator">Horn calculator</a><span>Enter a waveguide, frequency and gain. Get the dimensions, a gain curve and a 3D model.</span></li>
+          <li><a href="PATCH.html#calculator">Patch calculator</a><span>Enter a frequency and a board material. Get the patch, inset and 50 Ω feed line sizes.</span></li>
+          <li><a href="Calculators.html">More RF calculators</a><span>Receiver noise, dish gain, field strength, mismatch, microstrip, waveguide modes and cutoff, coaxial line, matching networks, attenuators and unit conversions.</span></li>
+        </ul>
       </div>
-    </section>
+      <div class="toolset">
+        <h3>Python</h3>
+        <ul>
+          <li><a href="Software.html#reflector">Reflector antenna design tool</a><span>Gain, efficiency and patterns of single, offset, Cassegrain and ring-focus reflectors, by physical optics and method of moments.</span></li>
+          <li><a href="Software.html#waveguide_filter">Waveguide filter design tool</a><span>From a passband and rejection spec to workshop dimensions, with a full-wave model of the irises, a tolerance study and CAD exports.</span></li>
+          <li><a href="Software.html#fss">Frequency selective surface design tool</a><span>Transmission and reflection of ten element shapes on square or triangular lattices, with a built-in periodic solver.</span></li>
+          <li><a href="Software.html#corrugated">Corrugated antenna design tool</a><span>Corrugated horn geometry with eight profiles and three mode converters. Also available for MATLAB.</span></li>
+        </ul>
+      </div>
+      <div class="toolset">
+        <h3>MATLAB</h3>
+        <ul>
+          <li><a href="Software.html#reflectarray">Reflectarray tool</a><span>Phase map and element sizes for a chosen feed position and beam direction. Builds the array in CST.</span></li>
+          <li><a href="Software.html#ultimate">Ultimate antenna design tool</a><span>Gain and efficiency worked out from measured azimuth and elevation patterns.</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
 
-    <section id="contact">
+  <section id="formats">
+    <div class="wrap columns">
+      <div>
+        <h2>What you can download</h2>
+        <p class="intro">The horn and patch each come with a 3D model, a dimensioned drawing and the project files behind them.</p>
+      </div>
+      <table class="formats">
+        <tbody>
+          <tr><th scope="row">STEP model</th><td>Opens in any CAD program. This is the file to send to a machine shop.</td></tr>
+          <tr><th scope="row">PDF drawing</th><td>All main dimensions in millimetres.</td></tr>
+          <tr><th scope="row">CST project</th><td>Run it in CST Studio Suite to get S-parameters, gain and patterns.</td></tr>
+          <tr><th scope="row">SolidWorks</th><td>The source drawings, and the assembly for the horn.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="contact">
+    <div class="wrap">
       <h2>Contact</h2>
-      <p>Questions, corrections or ideas for a new design? Email <a href="mailto:sdm.simulation@gmail.com">sdm.simulation@gmail.com</a>.</p>
-    </section>
-
-  </div>
+      <p class="intro">Questions, corrections or ideas for a new design? Email <a href="mailto:sdm.simulation@gmail.com">sdm.simulation@gmail.com</a>.</p>
+    </div>
+  </section>
 </main>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
     <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
   </div>
 </footer>
 
+<script src="assets/viewer.js"></script>
 </body>
 </html>

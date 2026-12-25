@@ -3,190 +3,288 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Software tools – Antenna Lab</title>
-  <meta name="description" content="Codes for antenna design: an all-in-one antenna design tool, a reflectarray tool and a corrugated antenna design tool." />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0a0e12;
-      --surface: #111720;
-      --border: #1e2d3d;
-      --accent: #00e5ff;
-      --text: #c9d6e3;
-      --muted: #7a8b9c;
-      --mono: 'Share Tech Mono', monospace;
-      --body: 'Barlow', system-ui, sans-serif;
-    }
-
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--body);
-      font-weight: 300;
-      font-size: 1.05rem;
-      line-height: 1.7;
-    }
-
-    a { color: var(--accent); }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
-
-    /* Header */
-    header { border-bottom: 1px solid var(--border); }
-    header .wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
-    }
-    .logo { font-family: var(--mono); color: #e8f0f8; text-decoration: none; font-size: 1.1rem; }
-    nav { display: flex; gap: 1.5rem; }
-    nav a { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); text-decoration: none; }
-    nav a:hover { color: var(--accent); }
-
-    /* Page intro */
-    .intro { padding: 3rem 0 2.5rem; }
-    .crumb { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; }
-    .crumb a { text-decoration: none; }
-    .crumb a:hover { text-decoration: underline; }
-    h1 {
-      font-family: var(--mono);
-      font-weight: 400;
-      font-size: clamp(1.8rem, 5vw, 2.8rem);
-      line-height: 1.15;
-      color: #e8f0f8;
-      margin-bottom: 1rem;
-    }
-    .intro p { color: var(--muted); max-width: 36em; margin-bottom: 1.75rem; }
-    .button {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.95rem;
-      color: var(--bg);
-      background: var(--accent);
-      padding: 0.7rem 1.5rem;
-      text-decoration: none;
-    }
-    .button:hover { background: #4df0ff; }
-
-    /* Sections */
-    section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
-    h2 { font-family: var(--mono); font-weight: 400; font-size: 1.4rem; color: #e8f0f8; margin-bottom: 1.25rem; }
-    section > p { color: var(--muted); max-width: 40em; margin-bottom: 1.5rem; }
-
-    /* Tools */
-    .tool { padding: 1.5rem 0; border-top: 1px solid var(--border); }
-    .tool:first-of-type { border-top: 0; padding-top: 0; }
-    .tool h3 { font-family: var(--mono); font-weight: 400; font-size: 1.15rem; color: #e8f0f8; margin-bottom: 0.25rem; }
-    .tool > p { color: var(--muted); max-width: 40em; margin-bottom: 0.75rem; }
-
-    /* File list */
-    ul.files { list-style: none; }
-    ul.files li {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      padding: 0.6rem 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.95rem;
-    }
-    ul.files a { overflow-wrap: anywhere; }
-    ul.files small { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
-    ul.files span { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; }
-
-    /* Footer */
-    footer { border-top: 1px solid var(--border); padding: 2rem 0; font-size: 0.9rem; color: var(--muted); }
-
-    @media (max-width: 600px) {
-      .intro { padding: 2rem 0 2rem; }
-      nav { gap: 1rem; }
-    }
-  </style>
+  <title>Antenna design software | Antenna Lab</title>
+  <meta name="description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/Software.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Antenna design software | Antenna Lab" />
+  <meta property="og:description" content="Free antenna design tools in Python and MATLAB: reflectors, waveguide filters, frequency selective surfaces, corrugated horns, reflectarrays and pattern analysis." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/Software.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <a class="logo" href="index.html">Antenna Lab</a>
-    <nav>
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
       <a href="index.html#designs">Designs</a>
-      <a href="index.html#matlab">Software</a>
+      <a href="#main" aria-current="page">Software</a>
+      <a href="Calculators.html">Calculators</a>
       <a href="index.html#contact">Contact</a>
-      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
     </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / Software</p>
+      <h1>Software tools</h1>
+      <p class="lead">Six antenna and microwave design tools with full source code. Download one, run it and adapt it to your own design.</p>
+      <div class="actions">
+        <a class="button" href="#tools">Browse tools</a>
+        <a class="button quiet" href="Calculators.html">Open the calculators</a>
+      </div>
+    </div>
+    <div class="stage" style="text-align:center">
+      <img src="assets/img/reflectarray.svg" alt="" width="420" height="420" style="width:min(100%,26rem);height:auto" />
+      <p class="note"><span>A 190 mm reflectarray laid out for 32 GHz.</span></p>
+    </div>
   </div>
 </header>
 
-<main>
-  <div class="wrap">
-
-    <div class="intro">
-      <p class="crumb"><a href="index.html#matlab">Software tools</a></p>
-      <h1>Software tools</h1>
-      <p>Codes for antenna design. Download a tool, open it and adapt it to your own design.</p>
-      <a class="button" href="#tools">Browse tools</a>
-    </div>
-
-    <section id="tools">
+<main id="main">
+  <section id="tools">
+    <div class="wrap">
       <h2>Tools</h2>
-      <p>Download all the files of a tool and keep them together in one folder before you run the .m file.</p>
+      <nav class="jump" aria-label="Tools">
+        <a href="#reflector">Reflector</a>
+        <a href="#waveguide_filter">Waveguide filter</a>
+        <a href="#fss">Frequency selective surface</a>
+        <a href="#corrugated">Corrugated horn</a>
+        <a href="#reflectarray">Reflectarray</a>
+        <a href="#ultimate">Pattern analysis</a>
+      </nav>
 
-      <div class="tool" id="ultimate">
-        <h3>Ultimate antenna design tool</h3>
-        <p>A MATLAB tool for designing antennas.</p>
-        <div data-root="Codes/Ultimate Antenna Design Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="reflector">
+        <div>
+          <h3>Reflector antenna design tool</h3>
+          <p class="needs">Python, MIT licence</p>
+          <p>Analyses reflector antennas and gives you gain, efficiency, spillover, beamwidth and patterns. It handles single reflectors (symmetric or offset), Cassegrain systems and ring-focus systems.</p>
+          <p>Symmetric systems can be solved two ways, by physical optics and by the method of moments, so you can check one against the other.</p>
+        <div class="filebox" data-root="Codes/Reflector Antenna Desing Tool/" data-zip="reflector-antenna-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/LICENSE" download data-size="1075">LICENSE</a></div><span>1 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/README.md" download data-size="7483">README.md</a></div><span>7 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/dual_reflector.py" download data-size="26541">dual_reflector.py</a></div><span>26 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/mom_reflector.py" download data-size="18667">mom_reflector.py</a></div><span>18 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/po_reflector.py" download data-size="18630">po_reflector.py</a></div><span>18 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/reflector_gui.py" download data-size="29679">reflector_gui.py</a></div><span>29 KB</span></li>
+            <li><div><a href="Codes/Reflector%20Antenna%20Desing%20Tool/requirements.txt" download data-size="40">requirements.txt</a></div><span>40 B</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li><code>pip install -r requirements.txt</code></li>
+            <li><code>python reflector_gui.py</code></li>
+            <li>Press <strong>Load example for this system</strong>, then <strong>Run</strong>.</li>
+          </ol>
+        </div>
+        <div>
+          <figure>
+            <div data-chart="reflector"></div>
+            <figcaption>The default 50 cm dish at 30 GHz. Both methods give a peak of 42.84 dBi. <a href="assets/img/tool-reflector.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
 
-      <div class="tool" id="reflectarray">
-        <h3>Reflectarray tool</h3>
-        <p>A MATLAB tool for designing reflectarray antennas.</p>
-        <div data-root="Codes/Reflectarray Design Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="waveguide_filter">
+        <div>
+          <h3>Waveguide filter design tool</h3>
+          <p class="needs">Python</p>
+          <p>Designs iris-coupled rectangular waveguide bandpass filters. Enter the passband, return loss and rejection, and it chooses the waveguide and the number of cavities, then gives you the iris openings and cavity lengths.</p>
+          <p>The irises are modelled full-wave, including their thickness and the corner radius your milling cutter leaves. The tool also shows insertion loss, group delay, the next passband and what cutting errors do to the filter.</p>
+          <p>It exports a DXF drawing, a 3D model of the air region, S-parameters, a dimension list and a macro for CST Studio Suite. The CST macro has not been tested with a real CST installation yet.</p>
+          <p class="callout"><strong>Updated December 2026.</strong> The first version treated the irises as infinitely thin, which could move the passband by several percent. If you designed a filter with it, design it again.</p>
+        <div class="filebox" data-root="Codes/Waveguide Filter Design Tool/" data-zip="waveguide-filter-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Waveguide%20Filter%20Design%20Tool/README.md" download data-size="2779">README.md</a></div><span>3 KB</span></li>
+            <li><div><a href="Codes/Waveguide%20Filter%20Design%20Tool/requirements.txt" download data-size="29">requirements.txt</a></div><span>29 B</span></li>
+            <li><div><a href="Codes/Waveguide%20Filter%20Design%20Tool/wg_filter_core.py" download data-size="46463">wg_filter_core.py</a></div><span>45 KB</span></li>
+            <li><div><a href="Codes/Waveguide%20Filter%20Design%20Tool/wg_filter_tk.py" download data-size="27480">wg_filter_tk.py</a></div><span>27 KB</span></li>
+            <li><div><a href="Codes/Waveguide%20Filter%20Design%20Tool/wg_mode_matching.py" download data-size="11919">wg_mode_matching.py</a></div><span>12 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li><code>pip install -r requirements.txt</code></li>
+            <li><code>python wg_filter_tk.py</code></li>
+            <li>It opens with a worked example. Change the spec and press <strong>Design filter</strong>.</li>
+          </ol>
+          <p style="margin-top:0.8rem">Tuning screws, joints and misalignment are not modelled. Check the design in a general EM solver before you machine it.</p>
+        </div>
+        <div>
+          <figure>
+            <div data-chart="filter"></div>
+            <figcaption>The worked example, 9.5 to 10.5 GHz in WR-90: seven cavities, 123 mm long, with 1 mm irises and 1.5 mm corner radius. <a href="assets/img/tool-filter.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
 
-      <div class="tool" id="corrugated">
-        <h3>Corrugated antenna design tool</h3>
-        <p>A MATLAB tool for designing corrugated antennas.</p>
-        <div data-root="Codes/Corrugated Antenna Design Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="fss">
+        <div>
+          <h3>Frequency selective surface design tool</h3>
+          <p class="needs">Python</p>
+          <p>Simulates one cell of a periodic surface and plots what it transmits and reflects. Choose from ten shapes, including rings, loops, patches, crosses, tripoles and slots, on a square or triangular lattice.</p>
+          <p>It has its own method of moments solver, supports a substrate and angled incidence, and can show the current on the element.</p>
+        <div class="filebox" data-root="Codes/Frequency Selective Surface Design Tool/" data-zip="fss-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="21059">fss_tool.py</a></div><span>21 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the file.</li>
+            <li><code>pip install numpy matplotlib</code></li>
+            <li><code>python fss_tool.py</code></li>
+          </ol>
+        </div>
+        <div>
+          <figure>
+            <div data-chart="fss"></div>
+            <figcaption>The default square loop, 8 mm wide on a 10 mm grid, blocks a band around 13 GHz. <a href="assets/img/tool-fss.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
 
-      <div class="tool" id="reflector">
-        <h3>Reflector Antenna Design Tool</h3>
-        <p>A Python tool for designing reflector antennas.</p>
-        <div data-root="Codes/Reflector Antenna Desing Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="corrugated">
+        <div>
+          <h3>Corrugated antenna design tool</h3>
+          <p class="needs">Python or MATLAB</p>
+          <p>Generates the geometry of a corrugated horn from a frequency range. Choose from eight profiles, such as linear, sine-squared, tangential or hyperbolic, and three types of mode converter.</p>
+          <p>Either version can send the finished horn to CST Studio Suite on Windows. The Python version's direct link to CST has not been tested with a real CST installation yet.</p>
+        <div class="filebox" data-root="Codes/Corrugated Antenna Design Tool/" data-zip="corrugated-antenna-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Corrugated%20Antenna%20Design%20Tool/Corr_Antn_Desg_Tool.fig" download data-size="49698">Corr_Antn_Desg_Tool.fig</a></div><span>49 KB</span></li>
+            <li><div><a href="Codes/Corrugated%20Antenna%20Design%20Tool/Corr_Antn_Desg_Tool.m" download data-size="57610">Corr_Antn_Desg_Tool.m</a></div><span>56 KB</span></li>
+            <li><div><a href="Codes/Corrugated%20Antenna%20Design%20Tool/corr_antn_desg_tool.py" download data-size="6968">corr_antn_desg_tool.py</a></div><span>7 KB</span></li>
+            <li><div><a href="Codes/Corrugated%20Antenna%20Design%20Tool/corrugated_horn.py" download data-size="11646">corrugated_horn.py</a></div><span>11 KB</span></li>
+            <li><div><a href="Codes/Corrugated%20Antenna%20Design%20Tool/cst_export.py" download data-size="12056">cst_export.py</a></div><span>12 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li>For Python: <code>pip install numpy matplotlib</code>, then <code>python corr_antn_desg_tool.py</code></li>
+            <li>For MATLAB: run <code>Corr_Antn_Desg_Tool.m</code>. To build the horn in CST, see <a href="#cst-setup">CST export from MATLAB</a>.</li>
+            <li>Press <strong>Preview</strong> to see the profile.</li>
+          </ol>
+        </div>
+        <div>
+          <figure>
+            <svg class="drawing" viewBox="-36 -66 224 132" role="img" aria-label="Section through a corrugated horn with 60 corrugations">
+              <path class="body" d="M0.00 -11.49L0.00 -21.60L2.41 -21.60L2.41 -12.08L3.01 -12.08L3.01 -21.54L5.42 -21.54L5.42 -12.67L6.02 -12.67L6.02 -21.46L8.42 -21.46L8.42 -13.26L9.03 -13.26L9.03 -21.36L11.43 -21.36L11.43 -13.85L12.03 -13.85L12.03 -21.25L14.44 -21.25L14.44 -14.45L15.04 -14.45L15.04 -21.13L17.45 -21.13L17.45 -15.04L18.05 -15.04L18.05 -21.68L20.46 -21.68L20.46 -15.63L21.06 -15.63L21.06 -22.23L23.47 -22.23L23.47 -16.22L24.07 -16.22L24.07 -22.78L26.48 -22.78L26.48 -16.81L27.08 -16.81L27.08 -23.34L29.48 -23.34L29.48 -17.40L30.09 -17.40L30.09 -23.90L32.49 -23.90L32.49 -17.99L33.09 -17.99L33.09 -24.47L35.50 -24.47L35.50 -18.58L36.10 -18.58L36.10 -25.03L38.51 -25.03L38.51 -19.17L39.11 -19.17L39.11 -25.60L41.52 -25.60L41.52 -19.76L42.12 -19.76L42.12 -26.17L44.53 -26.17L44.53 -20.35L45.13 -20.35L45.13 -26.74L47.53 -26.74L47.53 -20.94L48.14 -20.94L48.14 -27.31L50.54 -27.31L50.54 -21.53L51.15 -21.53L51.15 -27.88L53.55 -27.88L53.55 -22.12L54.15 -22.12L54.15 -28.46L56.56 -28.46L56.56 -22.71L57.16 -22.71L57.16 -29.03L59.57 -29.03L59.57 -23.31L60.17 -23.31L60.17 -29.61L62.58 -29.61L62.58 -23.90L63.18 -23.90L63.18 -30.18L65.59 -30.18L65.59 -24.49L66.19 -24.49L66.19 -30.76L68.59 -30.76L68.59 -25.08L69.20 -25.08L69.20 -31.34L71.60 -31.34L71.60 -25.67L72.20 -25.67L72.20 -31.92L74.61 -31.92L74.61 -26.26L75.21 -26.26L75.21 -32.50L77.62 -32.50L77.62 -26.85L78.22 -26.85L78.22 -33.08L80.63 -33.08L80.63 -27.44L81.23 -27.44L81.23 -33.66L83.64 -33.66L83.64 -28.03L84.24 -28.03L84.24 -34.24L86.65 -34.24L86.65 -28.62L87.25 -28.62L87.25 -34.82L89.65 -34.82L89.65 -29.21L90.26 -29.21L90.26 -35.41L92.66 -35.41L92.66 -29.80L93.26 -29.80L93.26 -35.99L95.67 -35.99L95.67 -30.39L96.27 -30.39L96.27 -36.57L98.68 -36.57L98.68 -30.98L99.28 -30.98L99.28 -37.15L101.69 -37.15L101.69 -31.58L102.29 -31.58L102.29 -37.74L104.70 -37.74L104.70 -32.17L105.30 -32.17L105.30 -38.32L107.71 -38.32L107.71 -32.76L108.31 -32.76L108.31 -38.91L110.71 -38.91L110.71 -33.35L111.32 -33.35L111.32 -39.49L113.72 -39.49L113.72 -33.94L114.32 -33.94L114.32 -40.08L116.73 -40.08L116.73 -34.53L117.33 -34.53L117.33 -40.66L119.74 -40.66L119.74 -35.12L120.34 -35.12L120.34 -41.25L122.75 -41.25L122.75 -35.71L123.35 -35.71L123.35 -41.83L125.76 -41.83L125.76 -36.30L126.36 -36.30L126.36 -42.42L128.77 -42.42L128.77 -36.89L129.37 -36.89L129.37 -43.00L131.77 -43.00L131.77 -37.48L132.38 -37.48L132.38 -43.59L134.78 -43.59L134.78 -38.07L135.38 -38.07L135.38 -44.18L137.79 -44.18L137.79 -38.66L138.39 -38.66L138.39 -44.76L140.80 -44.76L140.80 -39.25L141.40 -39.25L141.40 -45.35L143.81 -45.35L143.81 -39.84L144.41 -39.84L144.41 -45.94L146.82 -45.94L146.82 -40.44L147.42 -40.44L147.42 -46.52L149.82 -46.52L149.82 -41.03L150.43 -41.03L150.43 -47.11L152.83 -47.11L152.83 -41.62L153.44 -41.62L153.44 -47.70L155.84 -47.70L155.84 -42.21L156.44 -42.21L156.44 -48.29L158.85 -48.29L158.85 -42.80L159.45 -42.80L159.45 -48.87L161.86 -48.87L161.86 -43.39L162.46 -43.39L162.46 -49.46L164.87 -49.46L164.87 -43.98L165.47 -43.98L165.47 -50.05L167.88 -50.05L167.88 -44.57L168.48 -44.57L168.48 -50.64L170.88 -50.64L170.88 -45.16L171.49 -45.16L171.49 -51.23L173.89 -51.23L173.89 -45.75L174.49 -45.75L174.49 -51.81L176.90 -51.81L176.90 -46.34L177.50 -46.34L177.50 -52.40L179.91 -52.40L179.91 -46.93L180.51 -46.93L180.51 -60.38L180.51 -60.97L177.50 -60.38L174.49 -59.79L171.49 -59.20L168.48 -58.60L165.47 -58.01L162.46 -57.42L159.45 -56.83L156.44 -56.24L153.44 -55.65L150.43 -55.06L147.42 -54.47L144.41 -53.88L141.40 -53.29L138.39 -52.70L135.38 -52.11L132.38 -51.52L129.37 -50.93L126.36 -50.33L123.35 -49.74L120.34 -49.15L117.33 -48.56L114.32 -47.97L111.32 -47.38L108.31 -46.79L105.30 -46.20L102.29 -45.61L99.28 -45.02L96.27 -44.43L93.26 -43.84L90.26 -43.25L87.25 -42.66L84.24 -42.07L81.23 -41.47L78.22 -40.88L75.21 -40.29L72.20 -39.70L69.20 -39.11L66.19 -38.52L63.18 -37.93L60.17 -37.34L57.16 -36.75L54.15 -36.16L51.15 -35.57L48.14 -34.98L45.13 -34.39L42.12 -33.80L39.11 -33.20L36.10 -32.61L33.09 -32.02L30.09 -31.43L27.08 -30.84L24.07 -30.25L21.06 -29.66L18.05 -29.07L15.04 -28.48L12.03 -27.89L9.03 -27.30L6.02 -26.71L3.01 -26.12L0.00 -25.53L-30.00 -25.53L-30.00 -11.49L0.00 -11.49zM0.00 11.49L0.00 21.60L2.41 21.60L2.41 12.08L3.01 12.08L3.01 21.54L5.42 21.54L5.42 12.67L6.02 12.67L6.02 21.46L8.42 21.46L8.42 13.26L9.03 13.26L9.03 21.36L11.43 21.36L11.43 13.85L12.03 13.85L12.03 21.25L14.44 21.25L14.44 14.45L15.04 14.45L15.04 21.13L17.45 21.13L17.45 15.04L18.05 15.04L18.05 21.68L20.46 21.68L20.46 15.63L21.06 15.63L21.06 22.23L23.47 22.23L23.47 16.22L24.07 16.22L24.07 22.78L26.48 22.78L26.48 16.81L27.08 16.81L27.08 23.34L29.48 23.34L29.48 17.40L30.09 17.40L30.09 23.90L32.49 23.90L32.49 17.99L33.09 17.99L33.09 24.47L35.50 24.47L35.50 18.58L36.10 18.58L36.10 25.03L38.51 25.03L38.51 19.17L39.11 19.17L39.11 25.60L41.52 25.60L41.52 19.76L42.12 19.76L42.12 26.17L44.53 26.17L44.53 20.35L45.13 20.35L45.13 26.74L47.53 26.74L47.53 20.94L48.14 20.94L48.14 27.31L50.54 27.31L50.54 21.53L51.15 21.53L51.15 27.88L53.55 27.88L53.55 22.12L54.15 22.12L54.15 28.46L56.56 28.46L56.56 22.71L57.16 22.71L57.16 29.03L59.57 29.03L59.57 23.31L60.17 23.31L60.17 29.61L62.58 29.61L62.58 23.90L63.18 23.90L63.18 30.18L65.59 30.18L65.59 24.49L66.19 24.49L66.19 30.76L68.59 30.76L68.59 25.08L69.20 25.08L69.20 31.34L71.60 31.34L71.60 25.67L72.20 25.67L72.20 31.92L74.61 31.92L74.61 26.26L75.21 26.26L75.21 32.50L77.62 32.50L77.62 26.85L78.22 26.85L78.22 33.08L80.63 33.08L80.63 27.44L81.23 27.44L81.23 33.66L83.64 33.66L83.64 28.03L84.24 28.03L84.24 34.24L86.65 34.24L86.65 28.62L87.25 28.62L87.25 34.82L89.65 34.82L89.65 29.21L90.26 29.21L90.26 35.41L92.66 35.41L92.66 29.80L93.26 29.80L93.26 35.99L95.67 35.99L95.67 30.39L96.27 30.39L96.27 36.57L98.68 36.57L98.68 30.98L99.28 30.98L99.28 37.15L101.69 37.15L101.69 31.58L102.29 31.58L102.29 37.74L104.70 37.74L104.70 32.17L105.30 32.17L105.30 38.32L107.71 38.32L107.71 32.76L108.31 32.76L108.31 38.91L110.71 38.91L110.71 33.35L111.32 33.35L111.32 39.49L113.72 39.49L113.72 33.94L114.32 33.94L114.32 40.08L116.73 40.08L116.73 34.53L117.33 34.53L117.33 40.66L119.74 40.66L119.74 35.12L120.34 35.12L120.34 41.25L122.75 41.25L122.75 35.71L123.35 35.71L123.35 41.83L125.76 41.83L125.76 36.30L126.36 36.30L126.36 42.42L128.77 42.42L128.77 36.89L129.37 36.89L129.37 43.00L131.77 43.00L131.77 37.48L132.38 37.48L132.38 43.59L134.78 43.59L134.78 38.07L135.38 38.07L135.38 44.18L137.79 44.18L137.79 38.66L138.39 38.66L138.39 44.76L140.80 44.76L140.80 39.25L141.40 39.25L141.40 45.35L143.81 45.35L143.81 39.84L144.41 39.84L144.41 45.94L146.82 45.94L146.82 40.44L147.42 40.44L147.42 46.52L149.82 46.52L149.82 41.03L150.43 41.03L150.43 47.11L152.83 47.11L152.83 41.62L153.44 41.62L153.44 47.70L155.84 47.70L155.84 42.21L156.44 42.21L156.44 48.29L158.85 48.29L158.85 42.80L159.45 42.80L159.45 48.87L161.86 48.87L161.86 43.39L162.46 43.39L162.46 49.46L164.87 49.46L164.87 43.98L165.47 43.98L165.47 50.05L167.88 50.05L167.88 44.57L168.48 44.57L168.48 50.64L170.88 50.64L170.88 45.16L171.49 45.16L171.49 51.23L173.89 51.23L173.89 45.75L174.49 45.75L174.49 51.81L176.90 51.81L176.90 46.34L177.50 46.34L177.50 52.40L179.91 52.40L179.91 46.93L180.51 46.93L180.51 60.38L180.51 60.97L177.50 60.38L174.49 59.79L171.49 59.20L168.48 58.60L165.47 58.01L162.46 57.42L159.45 56.83L156.44 56.24L153.44 55.65L150.43 55.06L147.42 54.47L144.41 53.88L141.40 53.29L138.39 52.70L135.38 52.11L132.38 51.52L129.37 50.93L126.36 50.33L123.35 49.74L120.34 49.15L117.33 48.56L114.32 47.97L111.32 47.38L108.31 46.79L105.30 46.20L102.29 45.61L99.28 45.02L96.27 44.43L93.26 43.84L90.26 43.25L87.25 42.66L84.24 42.07L81.23 41.47L78.22 40.88L75.21 40.29L72.20 39.70L69.20 39.11L66.19 38.52L63.18 37.93L60.17 37.34L57.16 36.75L54.15 36.16L51.15 35.57L48.14 34.98L45.13 34.39L42.12 33.80L39.11 33.20L36.10 32.61L33.09 32.02L30.09 31.43L27.08 30.84L24.07 30.25L21.06 29.66L18.05 29.07L15.04 28.48L12.03 27.89L9.03 27.30L6.02 26.71L3.01 26.12L0.00 25.53L-30.00 25.53L-30.00 11.49L0.00 11.49z"/>
+              <path class="axis" d="M-36 0H188"/>
+            </svg>
+            <figcaption>Section through the default horn for 10.7 to 14.5 GHz, with 60 corrugations over 181 mm. <a href="assets/img/tool-corr.png">See the tool's window</a>.</figcaption>
+          </figure>
+        </div>
+      </article>
 
-      <div class="tool" id="waveguide_filter">
-        <h3>Waveguide Filter Design Tool</h3>
-        <p>A Python tool for designing waveguide filters.</p>
-        <div data-root="Codes/Waveguide Filter Design Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="reflectarray">
+        <div>
+          <h3>Reflectarray tool</h3>
+          <p class="needs">MATLAB</p>
+          <p>Works out the phase each element of a flat reflector needs, from the frequency, the feed position and the beam direction, then turns it into element sizes. It draws the array in CST Studio Suite with square or cross-dipole elements.</p>
+          <p>You supply a text file that lists reflection phase in degrees against element size in millimetres, from the highest phase to the lowest. Two examples are included.</p>
+        <div class="filebox" data-root="Codes/Reflectarray Design Tool/" data-zip="reflectarray-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/coord.jpg" download data-size="92295">coord.jpg</a></div><span>90 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/data.txt" download data-size="40">data.txt</a></div><span>40 B</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/data2.txt" download data-size="38">data2.txt</a></div><span>38 B</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_gui_v5.fig" download data-size="95252">reflectarray_gui_v5.fig</a></div><span>93 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_gui_v5.m" download data-size="23024">reflectarray_gui_v5.m</a></div><span>22 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li>In line 59 of <code>reflectarray_gui_v5.m</code>, change the picture path to <code>imread('coord.jpg')</code>.</li>
+            <li>Run the file, press <strong>Get Element Data</strong> and choose a data file, then press <strong>Preview</strong>.</li>
+            <li>To build the array in CST, set <code>fmin</code> and <code>fmax</code> in lines 328 and 329 to your band, then follow <a href="#cst-setup">CST export from MATLAB</a>.</li>
+          </ol>
+        </div>
+        <div>
+          <figure>
+            <img class="drawing" src="assets/img/reflectarray.svg" alt="Round array of 1,281 square copper elements whose sizes form rings" loading="lazy" style="max-width:26rem" />
+            <figcaption>The elements for the default 190 mm aperture at 32 GHz, drawn with the tool's formula and the example <code>data2.txt</code>.</figcaption>
+          </figure>
+        </div>
+      </article>
 
-      <div class="tool" id="fss">
-        <h3>Frequency Selective Surface Design Tool</h3>
-        <p>A Python tool for designing FSS elements.</p>
-        <div data-root="Codes/Frequency Selective Surface Design Tool/">Loading files…</div>
-      </div>
+      <article class="tool" id="ultimate">
+        <div>
+          <h3>Ultimate antenna design tool</h3>
+          <p class="needs">MATLAB</p>
+          <p>Works out gain and efficiency from a measured radiation pattern. Load an azimuth cut and an elevation cut saved by a ZVL 13 or FSV 40 analyser. The tool plots both and finds the 3 dB and 10 dB beamwidths.</p>
+          <p>It then calculates gain from those beamwidths, takes off the feed loss and the surface roughness loss, and compares the result with the size of the antenna to give efficiency.</p>
+        <div class="filebox" data-root="Codes/Ultimate Antenna Design Tool/" data-zip="ultimate-antenna-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Ultimate%20Antenna%20Design%20Tool/UADT.fig" download data-size="59545">UADT.fig</a></div><span>58 KB</span></li>
+            <li><div><a href="Codes/Ultimate%20Antenna%20Design%20Tool/UADT.m" download data-size="20488">UADT.m</a></div><span>20 KB</span></li>
+          </ul>
+        </div>
+          <h4>How to run it</h4>
+          <ol>
+            <li>Download the ZIP and unzip it.</li>
+            <li>Run <code>UADT.m</code> and choose the two pattern files.</li>
+            <li>Enter the sweep angles, antenna diameter, frequency, surface accuracy and feed loss, then press <strong>Calculate</strong>.</li>
+          </ol>
+        </div>
+        <div>
+          <figure>
+            <div class="formula">
+              <p><span>Gain = 10 log<sub>10</sub> [ ½ ( 31000 / (θ<sub>3</sub> φ<sub>3</sub>)</span> <span>+ 91000 / (θ<sub>10</sub> φ<sub>10</sub>) ) ]</span> <span>− L<sub>feed</sub> − L<sub>rms</sub></span></p>
+              <dl>
+                <dt>θ<sub>3</sub>, φ<sub>3</sub></dt><dd>3 dB beamwidths, in degrees</dd>
+                <dt>θ<sub>10</sub>, φ<sub>10</sub></dt><dd>10 dB beamwidths, in degrees</dd>
+                <dt>L<sub>feed</sub></dt><dd>feed insertion loss, in dB</dd>
+                <dt>L<sub>rms</sub></dt><dd>surface loss, 685.81 (surface error / wavelength)<sup>2</sup> dB</dd>
+              </dl>
+            </div>
+            <figcaption>How the tool gets gain from the two measured cuts.</figcaption>
+          </figure>
+        </div>
+      </article>
+    </div>
+  </section>
 
-      <noscript><p>Turn on JavaScript to see the file lists, or <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/tree/main/Matlab%20Codes">browse the files on GitHub</a>.</p></noscript>
-    </section>
-
-  </div>
+  <section id="cst-setup">
+    <div class="wrap">
+      <h2>CST export from MATLAB</h2>
+      <p class="intro">The <strong>Construct</strong> buttons in the MATLAB tools drive CST Studio Suite on Windows through a free library.</p>
+      <ol class="steps">
+        <li>Download <a href="https://github.com/simos421/CST-MATLAB-API">CST-MATLAB-API</a> and unzip it.</li>
+        <li>In the tool's <code>.m</code> file, find the line that starts with <code>addpath</code>. It is line 748 in the corrugated tool and line 320 in the reflectarray tool.</li>
+        <li>Replace the folder in that line with the one where you unzipped the library:</li>
+      </ol>
+      <pre style="margin-top:1rem;max-width:46em"><code>addpath(genpath('C:\your\folder\CST-MATLAB-API-master'));</code></pre>
+    </div>
+  </section>
 </main>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
     <p>Tools are shared as-is, with no warranty. Check your results against simulation or measurement before you rely on them.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
   </div>
 </footer>
 
 <script src="files.js"></script>
+<script src="assets/charts.js"></script>
 </body>
 </html>

@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RF calculators and link budget | Antenna Lab</title>
+  <meta name="description" content="Free RF calculators that run in your browser: link budget, receiver noise figure, dish gain, field strength, VSWR, microstrip, waveguide modes and cutoff, coaxial line, matching networks and power units." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/Calculators.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="RF calculators and link budget | Antenna Lab" />
+  <meta property="og:description" content="Free RF calculators that run in your browser: link budget, receiver noise figure, dish gain, field strength, VSWR, microstrip, waveguide modes and cutoff, coaxial line, matching networks and power units." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/Calculators.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="#main" aria-current="page">Calculators</a>
+      <a href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / Calculators</p>
+      <h1>RF calculators</h1>
+      <p class="lead">Plan a radio link, then work out the antennas, lines and receiver behind it. Results update as you type.</p>
+      <div class="actions">
+        <a class="button" href="#link-budget">Start a link budget</a>
+        <a class="button quiet" href="#all">See all calculators</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="pair" data-parts="assets/models/horn-pair.stl brass"
+           data-yaw="-62" data-pitch="16" data-zoom="1.25" data-label="Two horn antennas facing each other"
+           data-dims='[{"a":[21.07,-15.6,51.06],"b":[21.07,-15.6,126.06],"o":[5,-10,0],"t":"distance"}]'>
+        <img src="assets/img/pair.webp" alt="Two horn antennas facing each other" />
+      </div>
+      <p class="note"><span>Two X-band horns. Drag to turn them.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="link-budget">
+    <div class="wrap">
+      <h2>Link budget</h2>
+      <p class="intro">Follow the signal from transmitter to receiver and see how much margin is left.</p>
+      <div class="calc budget">
+        <form id="link-form">
+          <fieldset>
+            <legend>Link</legend>
+            <div class="fields">
+              <div class="field"><label for="l-f">Frequency (GHz)</label><input id="l-f" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+              <div class="field"><label for="l-km">Distance (km)</label><input id="l-km" type="text" inputmode="decimal" value="1" autocomplete="off" /></div>
+              <div class="field wide"><label for="l-other">Other losses (dB)</label><input id="l-other" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="l-other-help" /><small id="l-other-help">Rain, gases, pointing, polarisation, obstacles.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Transmitter</legend>
+            <div class="fields">
+              <div class="field"><label for="l-power">Power (dBm)</label><input id="l-power" type="text" value="20" autocomplete="off" /></div>
+              <div class="field"><label for="l-txloss">Cable loss (dB)</label><input id="l-txloss" type="text" inputmode="decimal" value="1" autocomplete="off" /></div>
+              <div class="field"><label for="l-txgain">Antenna gain (dBi)</label><input id="l-txgain" type="text" value="20" autocomplete="off" /></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Receiver</legend>
+            <div class="fields">
+              <div class="field"><label for="l-rxgain">Antenna gain (dBi)</label><input id="l-rxgain" type="text" value="20" autocomplete="off" /></div>
+              <div class="field"><label for="l-rxloss">Cable loss (dB)</label><input id="l-rxloss" type="text" inputmode="decimal" value="1" autocomplete="off" /></div>
+              <div class="field"><label for="l-nf">Noise figure (dB)</label><input id="l-nf" type="text" inputmode="decimal" value="5" autocomplete="off" /></div>
+              <div class="field"><label for="l-mhz">Bandwidth (MHz)</label><input id="l-mhz" type="text" inputmode="decimal" value="20" autocomplete="off" /></div>
+              <div class="field wide"><label for="l-snr">Signal-to-noise ratio needed (dB)</label><input id="l-snr" type="text" value="15" autocomplete="off" aria-describedby="l-snr-help" /><small id="l-snr-help">From your radio or modulation.</small></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="link-problem" role="status"></p>
+          <div id="link-out">
+            <p class="verdict" id="l-verdict" aria-live="polite"></p>
+            <p class="intro" id="l-range"></p>
+            <div class="legend" style="margin:1.25rem 0 0"><span><span class="key"></span>Adds power</span><span><span class="key k2"></span>Takes power away</span></div>
+            <div class="steps-chart" id="l-chart" style="margin-top:0.5rem"></div>
+            <table><tbody>
+              <tr><th scope="row">Radiated power (EIRP)</th><td id="l-eirp"></td></tr>
+              <tr><th scope="row">Free-space path loss</th><td id="l-path"></td></tr>
+              <tr><th scope="row">Signal-to-noise ratio</th><td id="l-got"></td></tr>
+            </tbody></table>
+            <div class="zip"><button class="button" type="button" id="copy">Copy this budget</button><output id="copied"></output></div>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">This assumes free space with a clear line of sight. It does not work out rain, ground reflections or obstacles, so put those in as other losses and keep a margin for fading. The noise floor uses 290&nbsp;K.</p>
+    </div>
+  </section>
+
+  <section id="all">
+    <div class="wrap">
+      <h2>All calculators</h2>
+      <nav class="jump" aria-label="Calculators" style="margin-top:0.75rem">
+        <a href="#link-budget">Link budget</a>
+        <a href="#noise">Noise figure</a>
+        <a href="#density">Field strength</a>
+        <a href="#dish">Dish</a>
+        <a href="#horn-and-patch">Horn and patch</a>
+        <a href="#microstrip">Microstrip</a>
+        <a href="#waveguide">Waveguide</a>
+        <a href="#modes">Waveguide modes</a>
+        <a href="#coax">Coaxial line</a>
+        <a href="#mismatch">VSWR</a>
+        <a href="#matching">Matching network</a>
+        <a href="#attenuator">Attenuator</a>
+        <a href="#power">Power units</a>
+        <a href="#wavelength">Wavelength</a>
+      </nav>
+    </div>
+  </section>
+
+  <section id="receiver">
+    <div class="wrap">
+      <h2>Receiver and radiated power</h2>
+      <div class="group">
+        <article class="mini" id="noise">
+          <h3>Receiver noise figure</h3>
+          <p>List the stages in order from the antenna. A cable, filter or other passive part has a noise figure equal to its loss.</p>
+          <form id="noise-form">
+            <div class="stage-row head" aria-hidden="true"><span>Stage</span><span>Gain (dB)</span><span>NF (dB)</span></div>
+            <div id="stages"></div>
+            <div class="zip"><button class="button plain" type="button" id="n-add">Add a stage</button></div>
+          </form>
+          <p class="problem" id="noise-problem" role="status"></p>
+          <div id="noise-out">
+            <table><tbody>
+              <tr><th scope="row">Total noise figure</th><td id="n-nf"></td></tr>
+              <tr><th scope="row">Noise temperature</th><td id="n-temp"></td></tr>
+              <tr><th scope="row">Total gain</th><td id="n-gain"></td></tr>
+              <tr><th scope="row">Adds the most noise</th><td id="n-most"></td></tr>
+            </tbody></table>
+            <div class="zip"><button class="button" type="button" id="n-send">Use in the link budget</button><output id="n-sent"></output></div>
+          </div>
+        </article>
+
+        <article class="mini" id="density">
+          <h3>Power density and field strength</h3>
+          <p>What a transmitter produces at a distance.</p>
+          <form id="density-form">
+            <div class="fields">
+              <div class="field"><label for="d-power">Transmit power (dBm)</label><input id="d-power" type="text" value="30" autocomplete="off" /></div>
+              <div class="field"><label for="d-gain">Antenna gain (dBi)</label><input id="d-gain" type="text" value="0" autocomplete="off" /></div>
+              <div class="field"><label for="d-m">Distance (m)</label><input id="d-m" type="text" inputmode="decimal" value="1" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="density-problem" role="status"></p>
+          <div id="density-out">
+            <table><tbody>
+              <tr><th scope="row">Radiated power (EIRP)</th><td id="d-eirp"></td></tr>
+              <tr><th scope="row">Power density</th><td id="d-s"></td></tr>
+              <tr><th scope="row">Field strength (rms)</th><td id="d-e"></td></tr>
+            </tbody></table>
+          </div>
+          <p class="fine">Valid in the far field of the antenna, in free space, on the beam axis. This is not a safety assessment: check exposure against the limits in your country.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="antennas">
+    <div class="wrap">
+      <h2>Antennas</h2>
+      <div class="group">
+        <article class="mini" id="dish">
+          <h3>Dish antenna</h3>
+          <p>Gain and beamwidth of a parabolic reflector.</p>
+          <form id="dish-form">
+            <div class="fields">
+              <div class="field"><label for="a-m">Diameter (m)</label><input id="a-m" type="text" inputmode="decimal" value="1" autocomplete="off" /></div>
+              <div class="field"><label for="a-f">Frequency (GHz)</label><input id="a-f" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+              <div class="field"><label for="a-eff">Efficiency (%)</label><input id="a-eff" type="text" inputmode="decimal" value="60" autocomplete="off" aria-describedby="a-eff-help" /><small id="a-eff-help">Often 50 to 70.</small></div>
+              <div class="field"><label for="a-rms">Surface error, rms (mm)</label><input id="a-rms" type="text" inputmode="decimal" value="0.5" autocomplete="off" aria-describedby="a-rms-help" /><small id="a-rms-help">Use 0 for a perfect dish.</small></div>
+            </div>
+          </form>
+          <p class="problem" id="dish-problem" role="status"></p>
+          <div id="dish-out">
+            <table><tbody>
+              <tr><th scope="row">Gain</th><td id="a-gain"></td></tr>
+              <tr><th scope="row">Lost to surface error</th><td id="a-surface"></td></tr>
+              <tr><th scope="row">Beamwidth (3 dB), about</th><td id="a-beam"></td></tr>
+              <tr><th scope="row">Far field starts at</th><td id="a-far"></td></tr>
+            </tbody></table>
+          </div>
+          <p class="fine">For efficiency, spillover and full patterns, use the <a href="Software.html#reflector">reflector antenna design tool</a>.</p>
+        </article>
+
+        <article class="mini" id="horn-and-patch">
+          <h3>Horn and patch antennas</h3>
+          <p>These two have their own pages, next to designs you can download.</p>
+          <ul style="list-style:none;display:grid;gap:1rem;margin-top:1.1rem">
+            <li><a href="SGH.html#calculator"><strong>Horn calculator</strong></a><br />Aperture, flare length, gain across the band and a 3D model to download.</li>
+            <li><a href="PATCH.html#calculator"><strong>Patch calculator</strong></a><br />Patch size, inset depth and 50 Ω feed line width for your board.</li>
+          </ul>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="lines">
+    <div class="wrap">
+      <h2>Lines and matching</h2>
+      <div class="group">
+        <article class="mini" id="microstrip">
+          <h3>Microstrip line</h3>
+          <p>Line width for an impedance, or the other way round.</p>
+          <form id="micro-form">
+            <div class="fields">
+              <div class="field wide"><label for="s-mode">Work out</label><select id="s-mode"><option value="impedance">Width from impedance</option><option value="width">Impedance from width</option></select></div>
+              <div class="field"><label for="s-x" id="s-label">Impedance (Ω)</label><input id="s-x" type="text" inputmode="decimal" value="50" autocomplete="off" /></div>
+              <div class="field"><label for="s-er">Dielectric constant</label><input id="s-er" type="text" inputmode="decimal" value="4.3" autocomplete="off" /></div>
+              <div class="field"><label for="s-h">Board thickness (mm)</label><input id="s-h" type="text" inputmode="decimal" value="1.6" autocomplete="off" /></div>
+              <div class="field"><label for="s-f">Frequency (GHz)</label><input id="s-f" type="text" inputmode="decimal" value="2.4" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="micro-problem" role="status"></p>
+          <div id="micro-out">
+            <table><tbody>
+              <tr><th scope="row" id="s-name">Line width</th><td id="s-main"></td></tr>
+              <tr><th scope="row">Effective dielectric constant</th><td id="s-ereff"></td></tr>
+              <tr><th scope="row">Wavelength on the line</th><td id="s-lam"></td></tr>
+              <tr><th scope="row">Quarter wavelength</th><td id="s-quarter"></td></tr>
+            </tbody></table>
+          </div>
+          <p class="fine">For thin copper. Leaves out loss and the change with frequency.</p>
+        </article>
+
+        <article class="mini" id="waveguide">
+          <h3>Rectangular waveguide</h3>
+          <p>Cutoff, guide wavelength and loss for the main mode, TE<sub>10</sub>.</p>
+          <form id="wave-form">
+            <div class="fields">
+              <div class="field wide"><label for="w-guide">Size</label><select id="w-guide"><option value="">Custom size</option></select></div>
+              <div class="field"><label for="w-a">Inside width (mm)</label><input id="w-a" type="text" inputmode="decimal" value="22.86" autocomplete="off" /></div>
+              <div class="field"><label for="w-b">Inside height (mm)</label><input id="w-b" type="text" inputmode="decimal" value="10.16" autocomplete="off" /></div>
+              <div class="field"><label for="w-f">Frequency (GHz)</label><input id="w-f" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="wave-problem" role="status"></p>
+          <div id="wave-out">
+            <table><tbody>
+              <tr><th scope="row">Cutoff frequency</th><td id="w-cut"></td></tr>
+              <tr><th scope="row">Next mode starts at</th><td id="w-next"></td></tr>
+              <tr><th scope="row">Guide wavelength</th><td id="w-lam"></td></tr>
+              <tr><th scope="row">Loss in smooth copper</th><td id="w-loss"></td></tr>
+            </tbody></table>
+          </div>
+          <p class="fine">Filled with air. Real waveguide loses more, because its surface is rougher and joints add loss. For higher modes and circular guides, see <a href="#modes">waveguide modes</a>.</p>
+        </article>
+
+        <article class="mini" id="coax">
+          <h3>Coaxial line</h3>
+          <p>Impedance from the conductor sizes. The example is a 3.5 mm air line.</p>
+          <form id="coax-form">
+            <div class="fields">
+              <div class="field"><label for="c-d">Inner conductor diameter (mm)</label><input id="c-d" type="text" inputmode="decimal" value="1.52" autocomplete="off" /></div>
+              <div class="field"><label for="c-o">Outer conductor, inside (mm)</label><input id="c-o" type="text" inputmode="decimal" value="3.5" autocomplete="off" /></div>
+              <div class="field wide"><label for="c-er">Dielectric constant</label><input id="c-er" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="c-er-help" /><small id="c-er-help">1 for air, about 2.1 for solid PTFE.</small></div>
+            </div>
+          </form>
+          <p class="problem" id="coax-problem" role="status"></p>
+          <div id="coax-out">
+            <table><tbody>
+              <tr><th scope="row">Impedance</th><td id="c-z"></td></tr>
+              <tr><th scope="row">Single mode up to about</th><td id="c-cut"></td></tr>
+              <tr><th scope="row">Signal speed</th><td id="c-speed"></td></tr>
+            </tbody></table>
+          </div>
+        </article>
+
+        <article class="mini" id="mismatch">
+          <h3>VSWR and return loss</h3>
+          <p>Change any one value and the others follow.</p>
+          <form id="mismatch-form">
+            <div class="fields">
+              <div class="field"><label for="m-vswr">VSWR</label><input id="m-vswr" type="text" inputmode="decimal" value="2" autocomplete="off" /></div>
+              <div class="field"><label for="m-rl">Return loss (dB)</label><input id="m-rl" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+              <div class="field"><label for="m-gamma">Reflection coefficient</label><input id="m-gamma" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="mismatch-problem" role="status"></p>
+          <div id="mismatch-out">
+            <table><tbody>
+              <tr><th scope="row">Power reflected</th><td id="m-refl"></td></tr>
+              <tr><th scope="row">Mismatch loss</th><td id="m-loss"></td></tr>
+            </tbody></table>
+          </div>
+        </article>
+
+        <article class="mini" id="matching">
+          <h3>Matching network</h3>
+          <p>Two parts that match a load to your source, such as an antenna to 50&nbsp;Ω.</p>
+          <form id="match-form">
+            <div class="fields">
+              <div class="field"><label for="x-z">Source (Ω)</label><input id="x-z" type="text" inputmode="decimal" value="50" autocomplete="off" /></div>
+              <div class="field"><label for="x-f">Frequency (GHz)</label><input id="x-f" type="text" inputmode="decimal" value="2.4" autocomplete="off" /></div>
+              <div class="field"><label for="x-r">Load resistance (Ω)</label><input id="x-r" type="text" inputmode="decimal" value="25" autocomplete="off" /></div>
+              <div class="field"><label for="x-x">Load reactance (Ω)</label><input id="x-x" type="text" value="-30" autocomplete="off" aria-describedby="x-x-help" /><small id="x-x-help">Negative for a capacitive load.</small></div>
+            </div>
+          </form>
+          <p class="problem" id="match-problem" role="status"></p>
+          <div id="match-out">
+            <table><tbody>
+              <tr id="x-row1"><th scope="row">First option</th><td id="x-1"></td></tr>
+              <tr id="x-row2"><th scope="row">Second option</th><td id="x-2"></td></tr>
+            </tbody></table>
+          </div>
+          <p class="fine">For ideal parts at one frequency. Real parts and pads shift the result, so tune it on the board.</p>
+        </article>
+
+        <article class="mini" id="attenuator">
+          <h3>Resistive attenuator</h3>
+          <p>Resistor values for a matched pad, in two layouts.</p>
+          <form id="pad-form">
+            <div class="fields">
+              <div class="field"><label for="p-db">Attenuation (dB)</label><input id="p-db" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+              <div class="field"><label for="p-z">Impedance (Ω)</label><input id="p-z" type="text" inputmode="decimal" value="50" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="pad-problem" role="status"></p>
+          <div id="pad-out">
+            <div class="pads">
+              <figure><figcaption>Pi</figcaption><svg viewBox="0 0 200 116" role="img" aria-label="Pi attenuator: one resistor in line, one to ground at each end">
+                  <path d="M8 24H76M124 24H192M8 96H192M44 24V42M44 78V96M156 24V42M156 78V96"/>
+                  <rect x="76" y="17" width="48" height="14"/><rect x="37" y="42" width="14" height="36"/><rect x="149" y="42" width="14" height="36"/>
+                  <circle cx="8" cy="24" r="3.5"/><circle cx="192" cy="24" r="3.5"/><circle cx="8" cy="96" r="3.5"/><circle cx="192" cy="96" r="3.5"/>
+                  <text x="100" y="12" text-anchor="middle" id="p-pi-series"></text><text x="100" y="65" text-anchor="middle" id="p-pi-shunt"></text>
+                </svg></figure>
+              <figure><figcaption>T</figcaption><svg viewBox="0 0 200 116" role="img" aria-label="T attenuator: two resistors in line, one to ground in the middle">
+                  <path d="M8 24H30M74 24H126M170 24H192M8 96H192M100 24V42M100 78V96"/>
+                  <rect x="30" y="17" width="44" height="14"/><rect x="126" y="17" width="44" height="14"/><rect x="93" y="42" width="14" height="36"/>
+                  <circle cx="8" cy="24" r="3.5"/><circle cx="192" cy="24" r="3.5"/><circle cx="8" cy="96" r="3.5"/><circle cx="192" cy="96" r="3.5"/>
+                  <text x="52" y="12" text-anchor="middle" id="p-tee-1"></text><text x="148" y="12" text-anchor="middle" id="p-tee-2"></text><text x="113" y="65" id="p-tee-shunt"></text>
+                </svg></figure>
+            </div>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="modes">
+    <div class="wrap">
+      <h2>Waveguide modes</h2>
+      <p class="intro">Find the cutoff frequency of every TE and TM mode in a rectangular or circular waveguide, and see which ones travel at your frequency.</p>
+      <div class="calc budget">
+        <form id="modes-form">
+          <div class="fields">
+            <div class="field wide"><label for="g-shape">Shape</label><select id="g-shape"><option value="rectangular">Rectangular</option><option value="circular">Circular</option></select></div>
+            <div class="field wide if-rect"><label for="g-size">Size</label><select id="g-size"><option value="">Custom size</option></select></div>
+            <div class="field if-rect"><label for="g-a">Inside width (mm)</label><input id="g-a" type="text" inputmode="decimal" value="22.86" autocomplete="off" /></div>
+            <div class="field if-rect"><label for="g-b">Inside height (mm)</label><input id="g-b" type="text" inputmode="decimal" value="10.16" autocomplete="off" /></div>
+            <div hidden class="field wide if-round"><label for="g-d">Inside diameter (mm)</label><input id="g-d" type="text" inputmode="decimal" value="23.83" autocomplete="off" /></div>
+            <div class="field"><label for="g-f">Frequency (GHz)</label><input id="g-f" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+            <div class="field"><label for="g-er">Dielectric constant</label><input id="g-er" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="g-er-help" /><small id="g-er-help">1 for air.</small></div>
+            <div class="field wide"><label for="g-count">Rows to list</label><select id="g-count"><option value="10">First 10</option><option value="20">First 20</option><option value="40">First 40</option></select></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="modes-problem" role="status"></p>
+          <div id="modes-out">
+            <p class="verdict" id="g-verdict" aria-live="polite"></p>
+            <p class="intro" id="g-single"></p>
+            <div class="legend" style="margin:1.25rem 0 0"><span><span class="key on"></span>Travels</span><span><span class="key off"></span>Below cutoff</span><span><span class="key line"></span><span id="g-key"></span></span></div>
+            <table class="modes">
+              <thead><tr><th scope="col">Mode</th><th scope="col"><span class="sr">Range above cutoff</span></th><th scope="col">Cutoff (GHz)</th><th scope="col">Guide wavelength (mm)</th></tr></thead>
+              <tbody id="g-rows"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Modes with the same cutoff share a row. In a rectangular waveguide the first number counts along the width and the second along the height. In a circular one the first number counts around the circle and the second outwards, and every mode whose first number is not 0 can exist in two orientations. The walls are taken as perfect metal.</p>
+    </div>
+  </section>
+
+  <section id="conversions">
+    <div class="wrap">
+      <h2>Conversions</h2>
+      <div class="group">
+        <article class="mini" id="power">
+          <h3>Power and voltage</h3>
+          <p>Change any one value and the others follow.</p>
+          <form id="power-form">
+            <div class="fields">
+              <div class="field"><label for="u-dbm">dBm</label><input id="u-dbm" type="text" value="0" autocomplete="off" /></div>
+              <div class="field"><label for="u-mw">Milliwatts</label><input id="u-mw" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+              <div class="field"><label for="u-v">Volts (rms)</label><input id="u-v" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+              <div class="field"><label for="u-dbuv">dBµV</label><input id="u-dbuv" type="text" value="" autocomplete="off" /></div>
+              <div class="field wide"><label for="u-z">Impedance (Ω)</label><input id="u-z" type="text" inputmode="decimal" value="50" autocomplete="off" /></div>
+            </div>
+          </form>
+          <p class="problem" id="power-problem" role="status"></p>
+          <div id="power-out">
+            <table><tbody>
+              <tr><th scope="row">Power</th><td id="u-w"></td></tr>
+              <tr><th scope="row">Peak voltage</th><td id="u-peak"></td></tr>
+            </tbody></table>
+          </div>
+        </article>
+
+        <article class="mini" id="wavelength">
+          <h3>Frequency and wavelength</h3>
+          <p>Change either one and the other follows.</p>
+          <form id="wavelength-form">
+            <div class="fields">
+              <div class="field"><label for="f-ghz">Frequency (GHz)</label><input id="f-ghz" type="text" inputmode="decimal" value="2.4" autocomplete="off" /></div>
+              <div class="field"><label for="f-mm">Wavelength (mm)</label><input id="f-mm" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+              <div class="field wide"><label for="f-er">Dielectric constant</label><input id="f-er" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="f-er-help" /><small id="f-er-help">1 for air. Use the effective value for a microstrip line.</small></div>
+            </div>
+          </form>
+          <p class="problem" id="wavelength-problem" role="status"></p>
+          <div id="wavelength-out">
+            <table><tbody>
+              <tr><th scope="row">Half wavelength</th><td id="f-half"></td></tr>
+              <tr><th scope="row">Quarter wavelength</th><td id="f-quarter"></td></tr>
+            </tbody></table>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="methods">
+    <div class="wrap">
+      <h2>Methods</h2>
+      <p class="fine" style="margin-top:0.7rem">The equations are the standard ones in Pozar, <cite>Microwave Engineering</cite>, and Balanis, <cite>Antenna Theory</cite>. You can read them in <a href="assets/calculators.js">calculators.js</a>. Found a mistake? Email <a href="mailto:sdm.simulation@gmail.com?subject=Calculator">sdm.simulation@gmail.com</a>.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Calculators are shared as-is, with no warranty. Check your results against simulation or measurement before you rely on them.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/viewer.js"></script>
+<script src="assets/calculators.js"></script>
+<script src="assets/rf.js"></script>
+</body>
+</html>

@@ -3,156 +3,169 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>2.4 GHz patch antenna – Antenna Lab</title>
-  <meta name="description" content="Design files for a 2.4 GHz patch antenna." />
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Barlow:wght@300;400;600&display=swap" rel="stylesheet" />
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    :root {
-      --bg: #0a0e12;
-      --surface: #111720;
-      --border: #1e2d3d;
-      --accent: #00e5ff;
-      --text: #c9d6e3;
-      --muted: #7a8b9c;
-      --mono: 'Share Tech Mono', monospace;
-      --body: 'Barlow', system-ui, sans-serif;
-    }
-
-    html { scroll-behavior: smooth; }
-    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: var(--body);
-      font-weight: 300;
-      font-size: 1.05rem;
-      line-height: 1.7;
-    }
-
-    a { color: var(--accent); }
-    a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-
-    .wrap { max-width: 960px; margin: 0 auto; padding: 0 1.5rem; }
-
-    /* Header */
-    header { border-bottom: 1px solid var(--border); }
-    header .wrap {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding-top: 1rem;
-      padding-bottom: 1rem;
-    }
-    .logo { font-family: var(--mono); color: #e8f0f8; text-decoration: none; font-size: 1.1rem; }
-    nav { display: flex; gap: 1.5rem; }
-    nav a { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); text-decoration: none; }
-    nav a:hover { color: var(--accent); }
-
-    /* Page intro */
-    .intro { padding: 3rem 0 2.5rem; }
-    .crumb { font-family: var(--mono); font-size: 0.9rem; color: var(--muted); margin-bottom: 1.5rem; }
-    .crumb a { text-decoration: none; }
-    .crumb a:hover { text-decoration: underline; }
-    h1 {
-      font-family: var(--mono);
-      font-weight: 400;
-      font-size: clamp(1.8rem, 5vw, 2.8rem);
-      line-height: 1.15;
-      color: #e8f0f8;
-      margin-bottom: 1rem;
-    }
-    .intro p { color: var(--muted); max-width: 36em; margin-bottom: 1.75rem; }
-    .button {
-      display: inline-block;
-      font-family: var(--mono);
-      font-size: 0.95rem;
-      color: var(--bg);
-      background: var(--accent);
-      padding: 0.7rem 1.5rem;
-      text-decoration: none;
-    }
-    .button:hover { background: #4df0ff; }
-
-    /* Sections */
-    section { padding: 2.5rem 0; border-top: 1px solid var(--border); }
-    h2 { font-family: var(--mono); font-weight: 400; font-size: 1.4rem; color: #e8f0f8; margin-bottom: 1.25rem; }
-    section p { color: var(--muted); max-width: 40em; margin-bottom: 0.75rem; }
-
-    /* File list */
-    #files h3 { font-family: var(--mono); font-weight: 400; font-size: 1.1rem; color: #e8f0f8; margin: 1.5rem 0 0.5rem; }
-    #files h3:first-child { margin-top: 0; }
-    ul.files { list-style: none; }
-    ul.files li {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 1rem;
-      padding: 0.6rem 0;
-      border-bottom: 1px solid var(--border);
-      font-size: 0.95rem;
-    }
-    ul.files a { overflow-wrap: anywhere; }
-    ul.files small { display: block; color: var(--muted); font-size: 0.85rem; line-height: 1.4; }
-    ul.files span { color: var(--muted); font-family: var(--mono); font-size: 0.85rem; white-space: nowrap; }
-
-    /* Footer */
-    footer { border-top: 1px solid var(--border); padding: 2rem 0; font-size: 0.9rem; color: var(--muted); }
-
-    @media (max-width: 600px) {
-      .intro { padding: 2rem 0 2rem; }
-      nav { gap: 1rem; }
-    }
-  </style>
+  <title>2.4 GHz patch antenna | Antenna Lab</title>
+  <meta name="description" content="Free 2.4 GHz inset-fed patch antenna: STEP model, drawing and CST project, plus a calculator that sizes a patch for any frequency and board." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/PATCH.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="2.4 GHz patch antenna | Antenna Lab" />
+  <meta property="og:description" content="Free 2.4 GHz inset-fed patch antenna: STEP model, drawing and CST project, plus a calculator that sizes a patch for any frequency and board." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/PATCH.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css" />
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 
-<header>
-  <div class="wrap">
-    <a class="logo" href="index.html">Antenna Lab</a>
-    <nav>
-      <a href="index.html#designs">Designs</a>
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
       <a href="index.html#contact">Contact</a>
-      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
     </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Patch antenna</p>
+      <h1>2.4 GHz patch antenna</h1>
+      <p class="lead">An inset-fed patch on a single board with an edge-mounted SMA connector, and a calculator to size one for your own frequency and material.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design a patch</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="patch" data-parts="assets/models/patch-board.stl board, assets/models/patch-copper.stl copper, assets/models/patch-connector.stl steel, assets/models/patch-insulator.stl white, assets/models/patch-pin.stl gold"
+           data-yaw="-28" data-pitch="18" data-zoom="1.3" data-label="2.4 GHz patch antenna with an SMA connector"
+           data-dims='[{"a":[-20.5,15.1,1.54],"b":[20.5,15.1,1.54],"o":[0,9,0],"t":"41"},{"a":[20.5,-15.1,1.54],"b":[20.5,15.1,1.54],"o":[8,0,0],"t":"30.2"},{"a":[-40,-40,1.5],"b":[-40,40,1.5],"o":[-9,0,0],"t":"80"}]'>
+        <img src="assets/img/patch.webp" alt="2.4 GHz patch antenna with an SMA connector" />
+      </div>
+      <div class="controls" data-controls="patch" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
   </div>
 </header>
 
-<main>
-  <div class="wrap">
-
-    <div class="intro">
-      <p class="crumb"><a href="index.html#designs">Designs</a> / Patch antenna</p>
-      <h1>2.4 GHz patch antenna</h1>
-      <p>Design files for a planar patch antenna for the 2.4 GHz band.</p>
-      <a class="button" href="#files-section">Download files</a>
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>Dimensions</h2>
+        <table style="margin-top:1rem">
+          <tbody>
+            <tr><th scope="row">Board</th><td>80 × 80 mm, 1.5 mm thick</td></tr>
+            <tr><th scope="row">Patch</th><td>41 mm wide, 30.2 mm long</td></tr>
+            <tr><th scope="row">Inset cuts</th><td>8 mm deep, 1.5 mm wide</td></tr>
+            <tr><th scope="row">Feed line</th><td>2.98 mm wide, 24.9 mm to the board edge</td></tr>
+            <tr><th scope="row">Ground</th><td>Full copper on the back</td></tr>
+            <tr><th scope="row">Connector</th><td>SMA, edge mounted</td></tr>
+          </tbody>
+        </table>
+        <p class="fine" style="margin-top:1rem">The drawing does not name the board material. The dimensions fit a dielectric constant of about 4.3, which is typical of FR-4. Check the CST project before you order boards.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/patch-antennas/" data-zip="2.4ghz-patch-antenna">
+          <h3>Folder 2.4ghz-patch</h3>
+          <ul class="files">
+            <li><div><a href="designs/patch-antennas/2.4ghz-patch/2.4_ghz_patch_sma.PDF" download data-size="27260">2.4_ghz_patch_sma.PDF</a></div><span>27 KB</span></li>
+            <li><div><a href="designs/patch-antennas/2.4ghz-patch/2.4_ghz_patch_sma.SLDDRW" download data-size="88699">2.4_ghz_patch_sma.SLDDRW</a></div><span>87 KB</span></li>
+            <li><div><a href="designs/patch-antennas/2.4ghz-patch/2.4_ghz_patch_sma.cst" download data-size="654225">2.4_ghz_patch_sma.cst</a></div><span>639 KB</span></li>
+            <li><div><a href="designs/patch-antennas/2.4ghz-patch/2.4_ghz_patch_sma.stp" download data-size="151617">2.4_ghz_patch_sma.stp</a></div><span>148 KB</span></li>
+            <li><div><a href="designs/patch-antennas/2.4ghz-patch/2985-6035_Rev-.cst" download data-size="245035">2985-6035_Rev-.cst</a></div><span>239 KB</span></li>
+          </ul>
+        </div>
+      </div>
     </div>
+  </section>
 
-    <section id="files-section">
-      <h2>Files</h2>
-      <p>Click a file to download it. The list updates when new files are added to the repository.</p>
-      <div id="files" data-root="designs/patch-antennas/">Loading files…</div>
-      <noscript><p>Turn on JavaScript to see the file list, or <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/tree/main/designs/patch-antennas">browse the files on GitHub</a>.</p></noscript>
-    </section>
-
-    <!-- When you have results, add a section here, for example:
-    <section id="results">
+  <!-- When you have results, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
       <h2>Results</h2>
-      <p>Resonant frequency, bandwidth, gain and S11 plot.</p>
-    </section>
-    -->
+      <p class="intro">Resonant frequency, bandwidth, gain and S11 plot.</p>
+    </div>
+  </section>
+  -->
 
-  </div>
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own patch</h2>
+      <p class="intro">Enter your frequency and board. The sizes are a starting point to tune in a simulator.</p>
+      <div class="calc">
+        <form id="patch-form">
+          <div class="field">
+            <label for="pf">Frequency (GHz)</label>
+            <input id="pf" type="text" inputmode="decimal" value="2.4" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="material">Board material</label>
+            <select id="material">
+              <option value="4.3" selected>FR-4 (about 4.3)</option>
+              <option value="3.55">RO4003C (3.55)</option>
+              <option value="2.2">RT/duroid 5880 (2.2)</option>
+              <option value="">Other</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="er">Dielectric constant</label>
+            <input id="er" type="text" inputmode="decimal" value="4.3" autocomplete="off" aria-describedby="er-help" />
+            <small id="er-help">Use the value from your board supplier. FR-4 varies.</small>
+          </div>
+          <div class="field">
+            <label for="ph">Board thickness (mm)</label>
+            <input id="ph" type="text" inputmode="decimal" value="1.5" autocomplete="off" />
+          </div>
+          <p class="problem" id="patch-problem" role="status"></p>
+        </form>
+        <div id="patch-out">
+          <svg class="board" id="patch-draw" role="img" aria-label="Top view of the patch with its width, length, inset depth and feed line width in millimetres"></svg>
+          <table style="margin-top:1rem">
+            <tbody>
+              <tr><th scope="row">Patch width</th><td id="p-w"></td></tr>
+              <tr><th scope="row">Patch length</th><td id="p-l"></td></tr>
+              <tr><th scope="row">Inset depth for 50 Ω</th><td id="p-i"></td></tr>
+              <tr><th scope="row">50 Ω feed line width</th><td id="p-f"></td></tr>
+              <tr><th scope="row">Effective dielectric constant</th><td id="p-e"></td></tr>
+              <tr><th scope="row">Resistance at the patch edge</th><td id="p-r"></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: transmission-line model from Balanis, <cite>Antenna Theory</cite>, chapter 14. It leaves out board loss and the effect of the inset cuts, so expect to adjust the length and the inset. The patch above, for example, uses an 8 mm inset where this method suggests 11 mm.</p>
+    </div>
+  </section>
 </main>
 
-<footer>
+<footer class="site-foot">
   <div class="wrap">
     <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
   </div>
 </footer>
 
 <script src="files.js"></script>
+<script src="assets/viewer.js"></script>
+<script src="assets/calculators.js"></script>
+<script src="assets/patch.js"></script>
 </body>
 </html>
