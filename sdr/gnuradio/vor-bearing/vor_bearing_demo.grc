@@ -1,0 +1,885 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Your bearing from an aircraft navigation beacon
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: vor_bearing_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: VOR bearing (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: bearing
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,1,1,2
+    label: 'Bearing from the beacon: '
+    type: string
+    value: '''waiting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: ident
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 2,1,1,2
+    label: 'Beacon identifies as: '
+    type: string
+    value: '''listening'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 152.0]
+    rotation: 0
+    state: enabled
+- name: slow_taps
+  id: variable_low_pass_filter_taps
+  parameters:
+    beta: '6.76'
+    comment: Down to 480 samples a second
+    cutoff_freq: '90'
+    gain: '1.0'
+    samp_rate: 48e3
+    value: ''
+    width: '90'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [808, 152.0]
+    rotation: 0
+    state: enabled
+- name: status
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 3,1,1,2
+    label: 'Signal: '
+    type: string
+    value: '''waiting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [384, 152.0]
+    rotation: 0
+    state: enabled
+- name: sub_taps
+  id: variable_low_pass_filter_taps
+  parameters:
+    beta: '6.76'
+    comment: For the 9960 Hz subcarrier
+    cutoff_freq: '700'
+    gain: '1.0'
+    samp_rate: 48e3
+    value: ''
+    width: '500'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [568, 152.0]
+    rotation: 0
+    state: enabled
+- name: true_bearing
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,3
+    label: Bearing in the simulation
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '359'
+    value: '123'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: beacon
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up VOR beacon, so the receiver can be tried without\
+      \ a dongle.\"\"\"\nimport numpy as np\nfrom gnuradio import gr\n\nMORSE = {'A':\
+      \ '.-', 'B': '-...', 'C': '-.-.', 'D': '-..', 'E': '.', 'F': '..-.', 'G': '--.',\
+      \ 'H': '....', 'I': '..', 'J': '.---',\n         'K': '-.-', 'L': '.-..', 'M':\
+      \ '--', 'N': '-.', 'O': '---', 'P': '.--.', 'Q': '--.-', 'R': '.-.', 'S': '...',\
+      \ 'T': '-',\n         'U': '..-', 'V': '...-', 'W': '.--', 'X': '-..-', 'Y':\
+      \ '-.--', 'Z': '--..'}\n\n\nclass blk(gr.sync_block):\n    def __init__(self,\
+      \ samp_rate=48000, bearing=123.0, ident='ANT', snr_db=25.0):\n        gr.sync_block.__init__(self,\
+      \ name='Simulated VOR beacon', in_sig=None, out_sig=[np.complex64])\n      \
+      \  self.fs, self.bearing, self.snr_db = samp_rate, bearing, snr_db\n       \
+      \ self.t = 0\n        dot, key = int(0.14 * samp_rate), []\n        for letter\
+      \ in ident.upper():\n            for sign in MORSE.get(letter, ''):\n      \
+      \          key += [1] * (3 if sign == '-' else 1) + [0]\n            key +=\
+      \ [0, 0]\n        key += [0] * 30\n        self.key = np.repeat(np.array(key,\
+      \ dtype=np.float32), dot)\n        self.noise = np.random.default_rng()\n\n\
+      \    def work(self, input_items, output_items):\n        out = output_items[0]\n\
+      \        n = min(len(out), 8192)\n        k = self.t + np.arange(n)\n      \
+      \  t = (k % (self.fs * 3600)) / self.fs\n        w = 2 * np.pi * 30 * t\n  \
+      \      variable = 0.3 * np.cos(w - np.radians(self.bearing))              #\
+      \ depends on the direction\n        reference = 0.3 * np.cos(2 * np.pi * 9960\
+      \ * t + 16 * np.sin(w))    # the same everywhere, on a 9960 Hz subcarrier\n\
+      \        ident = 0.1 * self.key[k % len(self.key)] * np.cos(2 * np.pi * 1020\
+      \ * t)\n        carrier = 0.1 * (1 + variable + reference + ident) * np.exp(2j\
+      \ * np.pi * 180 * t)\n        sigma = 0.1 * 10 ** (-self.snr_db / 20) / np.sqrt(2)\n\
+      \        out[:n] = carrier + sigma * (self.noise.standard_normal(n) + 1j * self.noise.standard_normal(n))\n\
+      \        self.t += n\n        return n\n"
+    affinity: ''
+    alias: ''
+    bearing: true_bearing
+    comment: ''
+    ident: '''ANT'''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '48000'
+    snr_db: '25'
+  states:
+    _io_cache: ('Simulated VOR beacon', 'blk', [('samp_rate', '48000'), ('bearing',
+      '123.0'), ('ident', "'ANT'"), ('snr_db', '25.0')], [], [('0', 'complex', 1)],
+      '', ['bearing', 'snr_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 624.0]
+    rotation: 0
+    state: enabled
+- name: carrier
+  id: blocks_moving_average_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Carrier level
+    length: '4800'
+    max_iter: '48000'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    scale: 1/4800
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [224, 752.0]
+    rotation: 0
+    state: enabled
+- name: compass
+  id: qtgui_compass
+  parameters:
+    affinity: ''
+    alias: ''
+    backgroundColor: default
+    comment: ''
+    fullNeedle: '1'
+    gui_hint: 1,0,9,1
+    min_size: '300'
+    name: '"Bearing from the beacon"'
+    needleBodyColor: black
+    needleTipColor: red
+    position: '1'
+    scaleColor: black
+    setDebug: 'False'
+    update_time: '0.2'
+    usemsg: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1736, 480.0]
+    rotation: 0
+    state: enabled
+- name: envelope
+  id: blocks_complex_to_mag
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [240, 656.0]
+    rotation: 0
+    state: enabled
+- name: fm
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 48e3/(2*math.pi)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1040, 648.0]
+    rotation: 0
+    state: enabled
+- name: key
+  id: blocks_complex_to_mag
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1080, 792.0]
+    rotation: 0
+    state: enabled
+- name: levelled
+  id: blocks_divide_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_inputs: '2'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [432, 640.0]
+    rotation: 0
+    state: enabled
+- name: loudness
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: '1.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 944.0]
+    rotation: 0
+    state: enabled
+- name: meter
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Works out the bearing from the two 30 Hz tones of a VOR beacon.\n\
+      \nOne tone is the same in every direction (the reference). The other one lags\
+      \ behind it by as many\ndegrees as you are clockwise from magnetic north of\
+      \ the beacon. So the difference is your bearing.\n\"\"\"\nimport numpy as np\n\
+      import pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    def\
+      \ __init__(self, rate=480, seconds=1.0):\n        gr.sync_block.__init__(self,\
+      \ name='Bearing meter', in_sig=[np.float32, np.float32], out_sig=[np.float32])\n\
+      \        self.rate, self.n = rate, int(round(rate * seconds))\n        self.var,\
+      \ self.ref = np.zeros(0), np.zeros(0)\n        self.sum, self.angle = 0j, 0.0\n\
+      \        self.tone = np.exp(-2j * np.pi * 30 * np.arange(self.n) / rate)\n \
+      \       for port in ('bearing', 'status'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def say(self, port, text):\n        self.message_port_pub(pmt.intern(port),\
+      \ pmt.cons(pmt.intern(port), pmt.intern(text)))\n\n    def work(self, input_items,\
+      \ output_items):\n        self.var = np.append(self.var, input_items[0])\n \
+      \       self.ref = np.append(self.ref, input_items[1])\n        while len(self.var)\
+      \ >= self.n:\n            self.measure(self.var[:self.n], self.ref[:self.n])\n\
+      \            self.var, self.ref = self.var[self.n:], self.ref[self.n:]\n   \
+      \     output_items[0][:] = self.angle\n        return len(output_items[0])\n\
+      \n    def measure(self, var, ref):\n        a = 2 * np.dot(var, self.tone) /\
+      \ self.n          # variable tone, as a share of the carrier\n        b = 2\
+      \ * np.dot(ref, self.tone) / self.n          # reference tone, in Hz of deviation\n\
+      \        depth, deviation = abs(a), abs(b)\n        if not (0.1 < depth < 0.6\
+      \ and 250 < deviation < 700):\n            self.sum = 0j\n            self.say('status',\
+      \ 'No VOR signal here')\n            self.say('bearing', '')\n            return\n\
+      \        z = b * np.conj(a) / (depth * deviation)\n        self.sum = z if self.sum\
+      \ == 0 or np.real(z * np.conj(self.sum)) < 0 else 0.6 * self.sum + z\n     \
+      \   self.angle = float(np.degrees(np.angle(self.sum)) % 360)\n        self.say('bearing',\
+      \ '%.1f degrees' % self.angle)\n        self.say('status', 'Good signal: depth\
+      \ %.0f%%, deviation %.0f Hz' % (100 * depth, deviation))\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: '480'
+    seconds: '1.0'
+  states:
+    _io_cache: ('Bearing meter', 'blk', [('rate', '480'), ('seconds', '1.0')], [('0',
+      'float', 1), ('1', 'float', 1)], [('0', 'float', 1), ('status', 'message', 1),
+      ('bearing', 'message', 1)], '', ['rate'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1544, 480.0]
+    rotation: 0
+    state: enabled
+- name: modulation
+  id: blocks_add_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: What the carrier carries
+    const: '-1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [560, 640.0]
+    rotation: 0
+    state: enabled
+- name: morse
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Reads the two or three letters a VOR beacon sends in Morse\
+      \ code on a 1020 Hz tone.\"\"\"\nimport numpy as np\nimport pmt\nfrom gnuradio\
+      \ import gr\n\nCODE = {'.-': 'A', '-...': 'B', '-.-.': 'C', '-..': 'D', '.':\
+      \ 'E', '..-.': 'F', '--.': 'G', '....': 'H', '..': 'I', '.---': 'J',\n     \
+      \   '-.-': 'K', '.-..': 'L', '--': 'M', '-.': 'N', '---': 'O', '.--.': 'P',\
+      \ '--.-': 'Q', '.-.': 'R', '...': 'S', '-': 'T',\n        '..-': 'U', '...-':\
+      \ 'V', '.--': 'W', '-..-': 'X', '-.--': 'Y', '--..': 'Z'}\n\n\nclass blk(gr.sync_block):\n\
+      \    def __init__(self, rate=480):\n        gr.sync_block.__init__(self, name='Morse\
+      \ reader', in_sig=[np.float32], out_sig=None)\n        self.rate = rate\n  \
+      \      self.past = np.zeros(0)                                     # the last\
+      \ ten seconds, to judge what is loud\n        self.level, self.on_at, self.off_at\
+      \ = 0.0, 1.0, 1.0\n        self.on, self.run, self.marks, self.last, self.count\
+      \ = False, 0, [], '', 0\n        self.message_port_register_out(pmt.intern('ident'))\n\
+      \n    def work(self, input_items, output_items):\n        x = input_items[0]\n\
+      \        self.past = np.append(self.past, x)[-10 * self.rate:]\n        low,\
+      \ high = np.percentile(self.past, (20, 97))\n        if high - low < 0.015:\
+      \                                      # no tone, only noise\n            self.on_at\
+      \ = self.off_at = 1.0\n        else:\n            self.on_at, self.off_at =\
+      \ low + 0.6 * (high - low), low + 0.4 * (high - low)\n        for v in x:\n\
+      \            self.level += 0.12 * (min(float(v), 0.5) - self.level)  # about\
+      \ 15 ms of smoothing\n            state = self.level > (self.off_at if self.on\
+      \ else self.on_at)\n            if state == self.on:\n                self.run\
+      \ += 1\n                if not self.on and self.run == int(1.1 * self.rate)\
+      \ and self.marks:\n                    self.read()\n                continue\n\
+      \            if self.run >= 0.03 * self.rate:                        # ignore\
+      \ clicks\n                self.marks.append((self.on, self.run / self.rate))\n\
+      \            self.on, self.run = state, 1\n        return len(x)\n\n    def\
+      \ read(self):\n        marks, self.marks = self.marks, []\n        while marks\
+      \ and not marks[0][0]:\n            marks = marks[1:]\n        if len(marks)\
+      \ < 3:\n            return\n        unit = min(t for _, t in marks)        \
+      \                     # the shortest mark or gap is one dot long\n        unit\
+      \ = np.mean([t for _, t in marks if t < 1.6 * unit])\n        text, sign = '',\
+      \ ''\n        for on, t in marks + [(False, 9.0)]:\n            if on:\n   \
+      \             sign += '-' if t > 2 * unit else '.'\n            elif t > 2 *\
+      \ unit:\n                text += CODE.get(sign, '?')\n                sign =\
+      \ ''\n        if text and '?' not in text and len(text) <= 4:\n            if\
+      \ text == self.last:                                   # the same twice in a\
+      \ row can be trusted\n                self.message_port_pub(pmt.intern('ident'),\
+      \ pmt.cons(pmt.intern('ident'), pmt.intern(text)))\n            self.last =\
+      \ text\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: '480'
+  states:
+    _io_cache: ('Morse reader', 'blk', [('rate', '480')], [('0', 'float', 1)], [('ident',
+      'message', 1)], '', ['rate'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 784.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: a simulated beacon, no dongle needed. Move the slider and watch the
+      compass follow.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 8.0]
+    rotation: 0
+    state: enabled
+- name: reference
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: The same everywhere
+    decim: '100'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: slow_taps
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1296, 624.0]
+    rotation: 0
+    state: enabled
+- name: same_delay
+  id: blocks_delay
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: As long as the branch below
+    delay: len(sub_taps)//2
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_ports: '1'
+    showports: 'False'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 496.0]
+    rotation: 0
+    state: enabled
+- name: scale1
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 1/0.3
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1296, 384.0]
+    rotation: 0
+    state: enabled
+- name: scale2
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 1/480
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1520, 384.0]
+    rotation: 0
+    state: enabled
+- name: set_bearing
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''bearing'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1800, 648.0]
+    rotation: 0
+    state: enabled
+- name: set_ident
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''ident'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1528, 784.0]
+    rotation: 0
+    state: enabled
+- name: set_status
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''status'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1808, 784.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1312, 944.0]
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.1'
+    axislabels: 'True'
+    bw: 48e3
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '2048'
+    freqhalf: 'False'
+    grid: 'True'
+    gui_hint: 4,2,6,1
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Inside the beacon signal"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: float
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '0'
+    ymin: '-90'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 1072.0]
+    rotation: 0
+    state: enabled
+- name: subcarrier
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '9960'
+    comment: 9960 Hz subcarrier
+    decim: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: sub_taps
+    type: fcf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [752, 608.0]
+    rotation: 0
+    state: enabled
+- name: tone
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '1020'
+    comment: Morse on 1020 Hz
+    decim: '100'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: firdes.low_pass(1, 48e3, 40, 40)
+    type: fcf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [704, 752.0]
+    rotation: 0
+    state: enabled
+- name: variable
+  id: fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Changes with direction
+    decim: '100'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_delay: '0'
+    taps: slow_taps
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1056, 488.0]
+    rotation: 0
+    state: enabled
+- name: voice
+  id: band_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    decim: '1'
+    gain: '1'
+    high_cutoff_freq: '3000'
+    interp: '1'
+    low_cutoff_freq: '300'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    type: fir_filter_fff
+    width: '200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [720, 896.0]
+    rotation: 0
+    state: enabled
+- name: waves
+  id: qtgui_time_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: blue
+    color10: dark blue
+    color2: red
+    color3: green
+    color4: black
+    color5: cyan
+    color6: magenta
+    color7: yellow
+    color8: dark red
+    color9: dark green
+    comment: ''
+    ctrlpanel: 'False'
+    entags: 'True'
+    grid: 'True'
+    gui_hint: 4,1,6,1
+    label1: '''Changes with direction'''
+    label10: Signal 10
+    label2: '''Same everywhere'''
+    label3: Signal 3
+    label4: Signal 4
+    label5: Signal 5
+    label6: Signal 6
+    label7: Signal 7
+    label8: Signal 8
+    label9: Signal 9
+    legend: 'False'
+    marker1: '-1'
+    marker10: '-1'
+    marker2: '-1'
+    marker3: '-1'
+    marker4: '-1'
+    marker5: '-1'
+    marker6: '-1'
+    marker7: '-1'
+    marker8: '-1'
+    marker9: '-1'
+    name: '"Delay from red to blue = bearing"'
+    nconnections: '2'
+    size: '48'
+    srate: '480'
+    stemplot: 'False'
+    style1: '1'
+    style10: '1'
+    style2: '1'
+    style3: '1'
+    style4: '1'
+    style5: '1'
+    style6: '1'
+    style7: '1'
+    style8: '1'
+    style9: '1'
+    tr_chan: '1'
+    tr_delay: '0'
+    tr_level: '0'
+    tr_mode: qtgui.TRIG_MODE_NORM
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: float
+    update_time: '0.10'
+    width1: '2'
+    width10: '1'
+    width2: '2'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    ylabel: Amplitude
+    ymax: '1.5'
+    ymin: '-1.5'
+    yunit: '""'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1736, 352.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [beacon, '0', envelope, '0']
+- [carrier, '0', levelled, '1']
+- [envelope, '0', carrier, '0']
+- [envelope, '0', levelled, '0']
+- [fm, '0', reference, '0']
+- [key, '0', morse, '0']
+- [levelled, '0', modulation, '0']
+- [loudness, '0', speaker, '0']
+- [meter, '0', compass, '0']
+- [meter, bearing, set_bearing, inpair]
+- [meter, status, set_status, inpair]
+- [modulation, '0', same_delay, '0']
+- [modulation, '0', spectrum, '0']
+- [modulation, '0', subcarrier, '0']
+- [modulation, '0', tone, '0']
+- [modulation, '0', voice, '0']
+- [morse, ident, set_ident, inpair]
+- [reference, '0', meter, '1']
+- [reference, '0', scale2, '0']
+- [same_delay, '0', variable, '0']
+- [scale1, '0', waves, '0']
+- [scale2, '0', waves, '1']
+- [subcarrier, '0', fm, '0']
+- [tone, '0', key, '0']
+- [variable, '0', meter, '0']
+- [variable, '0', scale1, '0']
+- [voice, '0', loudness, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

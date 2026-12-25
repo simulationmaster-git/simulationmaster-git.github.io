@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Seven GNU Radio projects for RTL-SDR | SDR Lab</title>
+  <meta name="description" content="Free GNU Radio flowgraphs for the RTL-SDR V3: FM radio text, VOR beacons, packets from the Space Station, meteor echoes, weather fax, hydrogen line and antenna SWR. With demos that need no dongle." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/sdr/gnuradio.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Seven GNU Radio projects for RTL-SDR | SDR Lab" />
+  <meta property="og:description" content="Free GNU Radio flowgraphs for the RTL-SDR V3: FM radio text, VOR beacons, packets from the Space Station, meteor echoes, weather fax, hydrogen line and antenna SWR. With demos that need no dongle." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/sdr/gnuradio.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="sdr.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap wide site-head">
+    <a class="logo" href="../index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="../index.html#designs">Designs</a>
+      <a href="../Software.html">Software</a>
+      <a href="../Calculators.html">Calculators</a>
+      <a href="index.html">SDR Lab</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap wide title">
+    <p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">SDR Lab</a> / GNU Radio</p>
+    <h1>GNU Radio projects</h1>
+    <p class="lead">Seven receivers to download, run and take apart.</p>
+    <nav class="tools" aria-label="SDR tools">
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html" aria-current="page">GNU Radio</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section id="start">
+    <div class="wrap wide columns">
+      <div>
+        <h2>Start here</h2>
+        <p>GNU Radio is a free program in which you build a radio by connecting blocks. These projects are ready to run. Every one has a demo with a simulated signal, so you can start without a dongle.</p>
+        <ol class="steps">
+          <li><strong>Install GNU Radio.</strong> On Windows and Mac, use the <a href="https://github.com/ryanvolz/radioconda">Radioconda</a> installer. On Ubuntu 24.04, Debian 13 and newer, type this:<pre><code>sudo apt install gnuradio gr-osmosdr</code></pre>The projects need version 3.10.6 or newer.</li>
+          <li><strong>Download the projects</strong> and unpack the zip file.</li>
+          <li><strong>Run a demo.</strong> Start GNU Radio Companion, open a file ending in <code>_demo.grc</code> and press the play button.</li>
+          <li><strong>Use your dongle.</strong> Open the file without <code>_demo</code>. Close the browser tab that uses the dongle first, because only one program can have it.</li>
+        </ol>
+        <div class="row" style="margin-top:1.5rem"><a class="button" href="gnuradio/gnuradio-projects.zip" download>Download all seven</a><span class="fine">Zip file, 90&nbsp;kB</span></div>
+      </div>
+      <div>
+        <h2>Pick a project</h2>
+        <table style="margin-top:0.6rem">
+          <thead><tr><th scope="col">Project</th><th scope="col">You need</th></tr></thead>
+          <tbody>
+            <tr><td><a href="#fm">FM stereo with radio text</a></td><td>Any antenna</td></tr>
+            <tr><td><a href="#beacon">Aircraft beacon compass</a></td><td>A dipole, and a beacon nearby</td></tr>
+            <tr><td><a href="#packet">Packets from the Space Station</a></td><td>A dipole outside</td></tr>
+            <tr><td><a href="#meteors">Meteor counter</a></td><td>A dipole outside, in Europe</td></tr>
+            <tr><td><a href="#weather">Weather charts from shortwave</a></td><td>An RTL-SDR V3 and a long wire</td></tr>
+            <tr><td><a href="#hydrogen">Hydrogen in the Milky Way</a></td><td>A dish or horn, and an amplifier</td></tr>
+            <tr><td><a href="#match">Antenna match</a></td><td>A noise source and a directional coupler</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section id="fm">
+    <div class="wrap wide project">
+      <div>
+        <h2>FM stereo with radio text</h2>
+        <p>An FM station sends more than sound. Above the music sit a pilot tone at 19&nbsp;kHz, the difference between left and right around 38&nbsp;kHz, and a slow data signal at 57&nbsp;kHz. This project plays the sound in stereo and reads the data: station name, song text and type of programme.</p>
+        <h3>You need</h3>
+        <p>Any antenna will do, so this is a good one to start with. In the Americas, set the variable <code>america</code> to <code>True</code>, because the list of programme types is different there.</p>
+        <h3>Try this</h3>
+        <p>Find the four parts of the signal in the spectrum. Then lower the gain and watch the two groups of data bits run into each other, until the text stops.</p>
+        <div class="row"><a class="button small" href="gnuradio/fm-radio-text/fm_radio_text.grc" download>Download</a><a class="button plain small" href="gnuradio/fm-radio-text/fm_radio_text_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/fm_radio_text_window.webp"><img src="img/fm_radio_text_window.webp" width="1100" height="640" loading="lazy" alt="GNU Radio window with station name, text, the spectrum inside an FM signal and two groups of data bits" /></a><figcaption>The demo, with a simulated station.</figcaption></figure>
+        <figure><a href="img/fm_radio_text_flowgraph.webp"><img src="img/fm_radio_text_flowgraph.webp" width="2714" height="984" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/fm_radio_text_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="beacon">
+    <div class="wrap wide project">
+      <div>
+        <h2>Aircraft beacon compass</h2>
+        <p>Aircraft find their way with beacons called VOR. Each one sends two 30&nbsp;Hz tones. One is the same in every direction. The other shifts as you go around the beacon, so the delay between them is your bearing from it. The project shows that on a compass and reads the name the beacon sends in Morse code.</p>
+        <h3>You need</h3>
+        <p>A dipole with arms of 63&nbsp;cm, laid flat, and a beacon within sight. Look one up on an aviation chart. They use 108 to 118&nbsp;MHz.</p>
+        <h3>Try this</h3>
+        <p>Compare the result with a map. The beacon counts from magnetic north, so it differs from the map by your local declination. If the bearing changes when you move the antenna a few metres, you are hearing reflections as well.</p>
+        <div class="row"><a class="button small" href="gnuradio/vor-bearing/vor_bearing.grc" download>Download</a><a class="button plain small" href="gnuradio/vor-bearing/vor_bearing_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/vor_bearing_window.webp"><img src="img/vor_bearing_window.webp" width="1240" height="620" loading="lazy" alt="GNU Radio window with a compass needle at 123 degrees, two shifted sine waves and a spectrum" /></a><figcaption>The demo, with a simulated beacon.</figcaption></figure>
+        <figure><a href="img/vor_bearing_flowgraph.webp"><img src="img/vor_bearing_flowgraph.webp" width="2402" height="1288" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/vor_bearing_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="packet">
+    <div class="wrap wide project">
+      <div>
+        <h2>Packets from the Space Station</h2>
+        <p>Radio amateurs send short texts and positions as bursts of two tones. The International Space Station repeats them for everyone below. The project finds the bursts, throws away the damaged ones and shows sender, position and text. It also keeps them in a file.</p>
+        <p>The channel list has the Space Station and the ground channels of Europe, the Americas and Australia. In December 2026 the Space Station used 437.825&nbsp;MHz, while its radio was still being tested. <a href="https://www.ariss.org/current-status-of-iss-stations.html">ARISS</a> posts the current state.</p>
+        <h3>You need</h3>
+        <p>An upright dipole outside, with arms of 16&nbsp;cm for 437&nbsp;MHz or 49&nbsp;cm for 145&nbsp;MHz.</p>
+        <h3>Try this</h3>
+        <p>Begin with a ground channel, where something passes by all day near most towns. For the Space Station, look up a pass that climbs above 30 degrees. As it flies over, the bursts slide from right to left through the picture: that is the Doppler effect.</p>
+        <div class="row"><a class="button small" href="gnuradio/packet-radio/packet_radio.grc" download>Download</a><a class="button plain small" href="gnuradio/packet-radio/packet_radio_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/packet_radio_window.webp"><img src="img/packet_radio_window.webp" width="1100" height="760" loading="lazy" alt="GNU Radio window with a waterfall full of short bursts and a list of decoded messages" /></a><figcaption>The demo, with invented stations.</figcaption></figure>
+        <figure><a href="img/packet_radio_flowgraph.webp"><img src="img/packet_radio_flowgraph.webp" width="2042" height="829" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/packet_radio_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="meteors">
+    <div class="wrap wide project">
+      <div>
+        <h2>Meteor counter</h2>
+        <p>A meteor leaves a trail that reflects radio waves. GRAVES, a French radar that watches objects in space, sends a steady signal on 143.050&nbsp;MHz. In most of Europe it is below the horizon, so you only hear it when something in the sky reflects it. A meteor sounds like a short ping. The project counts them and writes the time, length, strength and pitch of each echo to a CSV file.</p>
+        <h3>You need</h3>
+        <p>A dipole outside with arms of 50&nbsp;cm, or better a small Yagi, aimed at the sky over southern France. Outside Europe, type in another steady transmitter that is too far away to hear directly.</p>
+        <h3>Try this</h3>
+        <p>Leave it on overnight. Most meteors come between midnight and noon, when your side of the Earth faces forward. Echoes of more than eight seconds are listed as aircraft and not counted.</p>
+        <div class="row"><a class="button small" href="gnuradio/meteor-echoes/meteor_echoes.grc" download>Download</a><a class="button plain small" href="gnuradio/meteor-echoes/meteor_echoes_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/meteor_echoes_window.webp"><img src="img/meteor_echoes_window.webp" width="1100" height="760" loading="lazy" alt="GNU Radio window with a waterfall in which short bright marks are meteors and a long slanted line is an aircraft, above a list of echoes" /></a><figcaption>The demo, with simulated meteors. The long line at the top is an aircraft.</figcaption></figure>
+        <figure><a href="img/meteor_echoes_flowgraph.webp"><img src="img/meteor_echoes_flowgraph.webp" width="1898" height="829" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/meteor_echoes_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="weather">
+    <div class="wrap wide project">
+      <div>
+        <h2>Weather charts from shortwave</h2>
+        <p>Ships at sea can still get their weather charts by fax over shortwave. Black and white are two tones, and one chart takes ten minutes or more. The project waits for the start tone, finds the edge of the paper, draws the chart line by line and saves it as a picture.</p>
+        <table>
+          <thead><tr><th scope="col">Station</th><th scope="col">Frequencies in kHz</th></tr></thead>
+          <tbody>
+            <tr><td>Germany</td><td>3855, 7880, 13882.5</td></tr>
+            <tr><td>Japan</td><td>3622.5, 7795, 13988.5</td></tr>
+            <tr><td>Australia, east</td><td>5100, 11030, 13920</td></tr>
+          </tbody>
+        </table>
+        <p>The United States asked in 2026 for comments on ending its own broadcasts, so check before you look for those.</p>
+        <h3>You need</h3>
+        <p>The RTL-SDR Blog V3, which can receive shortwave directly, and a wire of five metres or more. Keep it outside and away from the computer.</p>
+        <h3>Try this</h3>
+        <p>Use the lower frequencies at night and the higher ones by day. If you tune in halfway through a chart, press the button to start now.</p>
+        <div class="row"><a class="button small" href="gnuradio/weather-maps/weather_maps.grc" download>Download</a><a class="button plain small" href="gnuradio/weather-maps/weather_maps_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/weather_maps_window.webp"><img src="img/weather_maps_window.webp" width="1100" height="800" loading="lazy" alt="GNU Radio window with a black and white weather chart with pressure lines, two lows and a high" /></a><figcaption>The demo, with an invented chart, ten times faster than real.</figcaption></figure>
+        <figure><a href="img/weather_maps_flowgraph.webp"><img src="img/weather_maps_flowgraph.webp" width="2114" height="664" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/weather_maps_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="hydrogen">
+    <div class="wrap wide project">
+      <div>
+        <h2>Hydrogen in the Milky Way</h2>
+        <p>The hydrogen between the stars sends a faint signal at 1420.4&nbsp;MHz. From clouds that move towards us it arrives slightly higher, from clouds that move away slightly lower. The project averages the signal, compares it with empty sky and shows how much hydrogen moves at each speed. It takes out the movement of the Earth and the Sun, so results from different days can be compared.</p>
+        <h3>You need</h3>
+        <p>A horn or a dish. A <a href="https://www.rtl-sdr.com/cheap-and-easy-hydrogen-line-radio-astronomy-with-a-rtl-sdr-wifi-parabolic-grid-dish-lna-and-sdrsharp/">Wi-Fi grid dish for 2.4&nbsp;GHz</a> is known to work. Right at the antenna you need a low-noise amplifier for 1420&nbsp;MHz.</p>
+        <p>This project puts 4.5&nbsp;V on the antenna cable to power that amplifier. If yours has its own supply, or there is none, delete <code>,bias=1</code> in the RTL-SDR block. Never leave it on with an antenna that is a short circuit for direct current, such as a loop.</p>
+        <h3>Try this</h3>
+        <p>Type in your position and where the antenna points. Take the reference far from the Milky Way: the window tells you when you are. To scan the sky, fix the antenna, tick the box to save a spectrum every five minutes and let the Earth turn.</p>
+        <div class="row"><a class="button small" href="gnuradio/hydrogen-line/hydrogen_line.grc" download>Download</a><a class="button plain small" href="gnuradio/hydrogen-line/hydrogen_line_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/hydrogen_line_window.webp"><img src="img/hydrogen_line_window.webp" width="1100" height="850" loading="lazy" alt="GNU Radio window with a curve of hydrogen against speed, with a high peak near zero and a lower one at minus 70 kilometres per second" /></a><figcaption>The demo, with a simple model of the Milky Way.</figcaption></figure>
+        <figure><a href="img/hydrogen_line_flowgraph.webp"><img src="img/hydrogen_line_flowgraph.webp" width="2010" height="968" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/hydrogen_line_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="match">
+    <div class="wrap wide project">
+      <div>
+        <h2>Antenna match</h2>
+        <p>A noise source makes all frequencies at once. A directional coupler passes on only what the antenna sends back. The project steps through a band and draws how much returns. The dip shows where the antenna takes the power, and the window gives the standing wave ratio (SWR) there.</p>
+        <h3>You need</h3>
+        <p>A wideband noise source, a directional coupler and short cables. The noise source goes on the port marked OUT, the dongle on the coupled port (CPL) and the antenna on the port marked IN.</p>
+        <h3>Try this</h3>
+        <p>Start with nothing on the antenna port. The first sweep is the reference. Then connect one of the <a href="../index.html#designs">antennas from this site</a> and compare the dip with its simulation. Below the red line the SWR is better than 2. If the window says the signal is too loud, lower the gain or add an attenuator.</p>
+        <div class="row"><a class="button small" href="gnuradio/antenna-match/antenna_match.grc" download>Download</a><a class="button plain small" href="gnuradio/antenna-match/antenna_match_demo.grc" download>Download the demo</a></div>
+      </div>
+      <div class="pictures">
+        <figure><a href="img/antenna_match_window.webp"><img src="img/antenna_match_window.webp" width="1100" height="640" loading="lazy" alt="GNU Radio window with a curve that dips to minus 16&nbsp;dB at 437&nbsp;MHz, below a red line for SWR 2" /></a><figcaption>The demo, with a simulated quarter wave antenna of 16.4&nbsp;cm.</figcaption></figure>
+        <figure><a href="img/antenna_match_flowgraph.webp"><img src="img/antenna_match_flowgraph.webp" width="1546" height="856" loading="lazy" alt="Diagram of connected GNU Radio blocks" /></a><figcaption>The flowgraph for the dongle. <a href="img/antenna_match_flowgraph.webp">Full size</a></figcaption></figure>
+      </div>
+    </div>
+  </section>
+  <section id="help">
+    <div class="wrap wide columns">
+      <div>
+        <h2>Good to know</h2>
+        <h3 style="margin-top:1rem">Where results are saved</h3>
+        <p>In a folder called <code>sdr-lab</code> in your home folder. To change it, open the block that saves and edit Folder.</p>
+        <h3 style="margin-top:1.5rem">Change it</h3>
+        <p>Double-click a block to see its settings. Blocks such as Meteor counter and Weather fax decoder are short Python programs. Open them in the editor to read how they work or to change them.</p>
+      </div>
+      <div>
+        <h2>If it does not work</h2>
+        <h3 style="margin-top:1rem">The dongle cannot be opened</h3>
+        <p>Another program or a browser tab may be using it. On Windows it needs the WinUSB driver, and on Linux the TV driver has to be blocked. Both are explained under <a href="index.html#setup">Set up your receiver</a>.</p>
+        <h3 style="margin-top:1.5rem">The letter O keeps appearing</h3>
+        <p>The computer cannot keep up and samples are lost. Close other programs, or try a faster computer.</p>
+        <h3 style="margin-top:1.5rem">Nothing but noise</h3>
+        <p>Run the demo first to see what a good signal looks like. Then check the antenna and try more or less gain, a few dB at a time.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wide">
+    <p>These tools only receive. Everything is decoded on your own device and nothing is uploaded. Some countries limit what you may listen to, so check your local rules. Do not use the results for navigation or safety.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">SDR Lab</a>
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+      <a href="../index.html">Antenna Lab</a>
+    </nav>
+  </div>
+</footer>
+
+
+</body>
+</html>

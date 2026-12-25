@@ -1,0 +1,629 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Reads text and positions sent by radio amateurs and the Space Station
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: packet_radio_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Packet radio (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: count
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,1,1,1
+    label: 'Packets read: '
+    type: string
+    value: '''0'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: packets
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 9,0,5,2
+    label: ' '
+    type: string
+    value: '''Nothing heard yet'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [136, 152.0]
+    rotation: 0
+    state: enabled
+- name: snr
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,1
+    label: Signal quality (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '30'
+    value: '20'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,1,1,1
+    label: Volume
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.02'
+    stop: '1'
+    value: '0.1'
+    widget: slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [504, 8.0]
+    rotation: 0
+    state: enabled
+- name: bits
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 608.0]
+    rotation: 0
+    state: enabled
+- name: centre
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Removes the Doppler shift
+    length: '480'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 408.0]
+    rotation: 0
+    state: enabled
+- name: changes
+  id: digital_diff_decoder_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    coding: digital.DIFF_NRZI
+    comment: A change of tone is a 0
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    modulus: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [944, 592.0]
+    rotation: 0
+    state: enabled
+- name: channel
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up radio channel with packets from the Space Station\
+      \ and a few invented amateurs.\"\"\"\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\nTRAFFIC = (\n    ('RS0ISS', 'CQ', [], '>ARISS - International Space\
+      \ Station'),\n    ('N0CALL-7', 'APRS', ['RS0ISS'], '=4806.50N/01134.20E-Greetings\
+      \ from the simulation'),\n    ('N0CALL-1', 'APRS', ['RS0ISS'], ':N0CALL-7 :Hello\
+      \ from the ground, 73'),\n    ('N0CALL-9', 'APRS', [], '!4812.10N/01122.40E>Driving\
+      \ home'),\n    ('RS0ISS', 'CQ', [], '=0000.00N/00000.00E-This is a demo, not\
+      \ the real station'),\n)\n\n\ndef address(call, last, used=False):\n    name,\
+      \ _, number = call.partition('-')\n    return bytes(ord(c) << 1 for c in name.ljust(6))\
+      \ + bytes([0x60 | int(number or 0) << 1 | last | (0x80 if used else 0)])\n\n\
+      \ndef frame(sender, to, via, text):                                    # AX.25:\
+      \ addresses, two control bytes, text, checksum\n    data = address(to, 0) +\
+      \ address(sender, int(not via))\n    for i, v in enumerate(via):\n        data\
+      \ += address(v, int(i == len(via) - 1), True)\n    data += b'\\x03\\xf0' + text.encode('ascii')\n\
+      \    crc = 0xFFFF\n    for byte in data:\n        crc ^= byte\n        for _\
+      \ in range(8):\n            crc = crc >> 1 ^ (0x8408 if crc & 1 else 0)\n  \
+      \  return data + (crc ^ 0xFFFF).to_bytes(2, 'little')\n\n\ndef tones(data, fs,\
+      \ lead=40):                                        # bits to a sound of 1200\
+      \ and 2200 Hz\n    flag, bits, ones = [0, 1, 1, 1, 1, 1, 1, 0], [], 0\n    for\
+      \ byte in data:\n        for i in range(8):\n            b = byte >> i & 1\n\
+      \            bits.append(b)\n            ones = ones + 1 if b else 0\n     \
+      \       if ones == 5:                                            # a zero after\
+      \ five ones, so text never looks like a flag\n                bits.append(0)\n\
+      \                ones = 0\n    bits = flag * lead + bits + flag * 3\n    level\
+      \ = np.cumsum(1 - np.array(bits)) % 2                        # a zero is sent\
+      \ as a change of tone\n    index = (np.arange(int(len(bits) * fs / 1200)) *\
+      \ 1200 / fs).astype(int)\n    return np.sin(2 * np.pi * np.cumsum(np.where(level[index],\
+      \ 2200.0, 1200.0)) / fs)\n\n\nclass blk(gr.sync_block):\n    def __init__(self,\
+      \ samp_rate=48000, snr_db=20.0, shift=2000.0):\n        gr.sync_block.__init__(self,\
+      \ name='Simulated packet channel', in_sig=None, out_sig=[np.complex64])\n  \
+      \      self.fs, self.snr_db, self.shift = samp_rate, snr_db, shift\n       \
+      \ self.sound, self.at, self.k, self.phase = np.zeros(int(samp_rate)), 0, 0,\
+      \ 0.0\n        self.keyed = False\n\n    def work(self, input_items, output_items):\n\
+      \        out = output_items[0]\n        if self.at >= len(self.sound):     \
+      \                          # a packet, then a pause, and so on\n           \
+      \ self.keyed = not self.keyed\n            if self.keyed:\n                self.sound\
+      \ = tones(frame(*TRAFFIC[self.k % len(TRAFFIC)]), self.fs)\n               \
+      \ self.k += 1\n            else:\n                self.sound = np.zeros(int(self.fs\
+      \ * (1.0 + 1.5 * np.random.rand())))\n            self.at = 0\n        n = min(len(out),\
+      \ len(self.sound) - self.at, 8192)\n        x = self.sound[self.at:self.at +\
+      \ n]\n        self.at += n\n        angle = self.phase + np.cumsum(2 * np.pi\
+      \ * (3000 * x + self.shift) / self.fs)\n        self.phase = float(angle[-1]\
+      \ % (2 * np.pi))\n        noise = 0.2 * 10 ** (-self.snr_db / 20) / np.sqrt(2)\n\
+      \        out[:n] = 0.2 * np.exp(1j * angle) * self.keyed + noise * (np.random.standard_normal(n)\
+      \ + 1j * np.random.standard_normal(n))\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '48000'
+    shift: '2000'
+    snr_db: snr
+  states:
+    _io_cache: ('Simulated packet channel', 'blk', [('samp_rate', '48000'), ('snr_db',
+      '20.0'), ('shift', '2000.0')], [], [('0', 'complex', 1)], '', ['shift', 'snr_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [208, 408.0]
+    rotation: 0
+    state: enabled
+- name: clip
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Cuts off noise clicks
+    hi: '3'
+    lo: '-3'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 408.0]
+    rotation: 0
+    state: enabled
+- name: clock
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 1200 bits a second
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.06'
+    max_dev: '0.2'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: '10'
+    ted_gain: '1.0'
+    ted_type: digital.TED_ZERO_CROSSING
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [472, 528.0]
+    rotation: 0
+    state: enabled
+- name: fm
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 48e3/(2*math.pi*3e3)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [480, 424.0]
+    rotation: 0
+    state: enabled
+- name: frames
+  id: digital_hdlc_deframer_bp
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Cuts out packets, checks the checksum
+    max: '400'
+    maxoutbuf: '0'
+    min: '16'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1216, 576.0]
+    rotation: 0
+    state: enabled
+- name: loudness
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: volume
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [936, 296.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: a simulated channel with invented stations, no dongle needed.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 8.0]
+    rotation: 0
+    state: enabled
+- name: reader
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Reads amateur packet radio (AX.25) and the position reports\
+      \ many stations send with it (APRS).\"\"\"\nimport os\nimport re\nimport time\n\
+      import pmt\nfrom gnuradio import gr\n\n\ndef callsign(b):\n    name = ''.join(chr(c\
+      \ >> 1) for c in b[:6]).strip()\n    number = b[6] >> 1 & 15\n    return name\
+      \ + ('-%d' % number if number else '')\n\n\ndef degrees(lat, lon):\n    return\
+      \ '%.4f %s, %.4f %s' % (abs(lat), 'N' if lat >= 0 else 'S', abs(lon), 'E' if\
+      \ lon >= 0 else 'W')\n\n\ndef mic_e(to, info):\n    \"\"\"The short position\
+      \ format of many handheld and car radios. Half of it is hidden in the destination\
+      \ callsign.\"\"\"\n    digits = ''\n    for c in to[:6]:\n        n = ord(c)\n\
+      \        digits += chr(n) if 48 <= n <= 57 else chr(n - 17) if 65 <= n <= 74\
+      \ else chr(n - 32) if 80 <= n <= 89 else '0'\n    lat = int(digits[:2]) + int(digits[2:])\
+      \ / 6000\n    lon = info[1] - 28 + (100 if to[4] >= 'P' else 0)\n    lon = lon\
+      \ - 80 if 180 <= lon <= 189 else lon - 190 if 190 <= lon <= 199 else lon\n \
+      \   lon += (info[2] - 28) % 60 / 60 + (info[3] - 28) / 6000\n    speed = (info[4]\
+      \ - 28) * 10 + (info[5] - 28) // 10\n    course = (info[5] - 28) % 10 * 100\
+      \ + info[6] - 28\n    where = degrees(lat if to[3] >= 'P' else -lat, -lon if\
+      \ to[5] >= 'P' else lon)\n    text = ''.join(chr(c) for c in info[9:] if 32\
+      \ <= c < 127).strip('`\\'\"]>= ')\n    return '%s, %d km/h towards %d degrees%s'\
+      \ % (where, round((speed % 800) * 1.852), course % 400, ', ' + text if text\
+      \ else '')\n\n\ndef explain(to, info):\n    text = ''.join(chr(c) if 32 <= c\
+      \ < 127 else ' ' for c in info).strip()\n    try:\n        if info[:1] in (b'`',\
+      \ b\"'\") and len(info) > 8 and len(to) >= 6:\n            return mic_e(to,\
+      \ info)\n        m = re.search(r'(\\d\\d)([\\d ]{2}\\.[\\d ]{2})([NS]).(\\d{3})([\\\
+      d ]{2}\\.[\\d ]{2})([EW]).(.*)', text)\n        if m and text[0] in '!=/@;)':\n\
+      \            lat = int(m[1]) + float(m[2].replace(' ', '0')) / 60\n        \
+      \    lon = int(m[4]) + float(m[5].replace(' ', '0')) / 60\n            where\
+      \ = degrees(lat if m[3] == 'N' else -lat, lon if m[6] == 'E' else -lon)\n  \
+      \          name = text[1:10].strip() + ' at ' if text[0] == ';' else ''\n  \
+      \          return name + where + (', ' + m[7].strip() if m[7].strip() else '')\n\
+      \        m = re.match(r'(?:[!=]|[/@]\\d{6}[zh/])[/\\\\]([!-{]{4})([!-{]{4}).[\
+      \ -{]{3}(.*)', text)\n        if m:                                        \
+      \                # the compressed format, in base 91\n            y, x = (sum((ord(c)\
+      \ - 33) * 91 ** (3 - i) for i, c in enumerate(part)) for part in (m[1], m[2]))\n\
+      \            return degrees(90 - y / 380926, x / 190463 - 180) + (', ' + m[3].strip()\
+      \ if m[3].strip() else '')\n        if text[:1] == ':' and len(text) > 10 and\
+      \ text[10] == ':':\n            return 'message to %s: %s' % (text[1:10].strip(),\
+      \ text[11:])\n        if text[:1] == '>':\n            return text[1:]\n   \
+      \ except (ValueError, IndexError):\n        pass\n    return text\n\n\nclass\
+      \ blk(gr.basic_block):\n    def __init__(self, folder='', lines=12):\n     \
+      \   gr.basic_block.__init__(self, name='Packet reader', in_sig=None, out_sig=None)\n\
+      \        self.folder, self.lines, self.shown, self.count = folder, lines, [],\
+      \ 0\n        self.message_port_register_in(pmt.intern('in'))\n        self.set_msg_handler(pmt.intern('in'),\
+      \ self.take)\n        for port in ('packets', 'count'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def take(self, msg):\n        b = bytes(pmt.u8vector_elements(pmt.cdr(msg)))\n\
+      \        names, k = [], 0\n        while k + 7 <= len(b) and k < 70:\n     \
+      \       names.append((callsign(b[k:k + 7]), b[k + 6] >> 7))\n            k +=\
+      \ 7\n            if b[k - 1] & 1:\n                break\n        if len(names)\
+      \ < 2 or k + 1 >= len(b) or not all(re.match(r'^[A-Z0-9]{1,6}(-\\d+)?$', n)\
+      \ for n, _ in names):\n            return\n        info = b[k + 2:] if b[k]\
+      \ & 0xEF == 3 else b''                # text only comes in \"unnumbered information\"\
+      \ frames\n        to, sender = names[0][0], names[1][0]\n        via = [n for\
+      \ n, used in names[2:] if used]                   # the relays it has passed\
+      \ so far\n        line = '%s  %s%s: %s' % (time.strftime('%H:%M:%S'), sender,\
+      \ ' via ' + ', '.join(via) if via else '',\n                               \
+      \  explain(to, info) if info else 'connection control')\n        print(line)\n\
+      \        self.count += 1\n        self.shown = (self.shown + [line[:110]])[-self.lines:]\n\
+      \        self.say('packets', '\\n'.join(self.shown))\n        self.say('count',\
+      \ str(self.count))\n        if self.folder:\n            path = os.path.expanduser(self.folder)\n\
+      \            os.makedirs(path, exist_ok=True)\n            with open(os.path.join(path,\
+      \ time.strftime('packets_%Y-%m-%d.txt')), 'a', encoding='utf-8') as f:\n   \
+      \             f.write(line + '\\n')\n\n    def say(self, port, text):\n    \
+      \    self.message_port_pub(pmt.intern(port), pmt.cons(pmt.intern(port), pmt.intern(text)))\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    folder: '''~/sdr-lab'''
+    lines: '10'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Packet reader', 'blk', [('folder', "''"), ('lines', '12')], [('in',
+      'message', 1)], [('count', 'message', 1), ('packets', 'message', 1)], '', ['folder',
+      'lines'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1488, 592.0]
+    rotation: 0
+    state: enabled
+- name: set_count
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''count'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1744, 656.0]
+    rotation: 0
+    state: enabled
+- name: set_packets
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''packets'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1728, 536.0]
+    rotation: 0
+    state: enabled
+- name: smooth
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: '750'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 12e3
+    type: fir_filter_fff
+    width: '375'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 552.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1208, 296.0]
+    rotation: 0
+    state: enabled
+- name: tone_in
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tone
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 600.0]
+    rotation: 0
+    state: enabled
+- name: tone_out
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tone
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1760, 424.0]
+    rotation: 0
+    state: enabled
+- name: tones
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '1700'
+    comment: The two tones, 1200 and 2200 Hz
+    decim: '4'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: firdes.low_pass(1, 48e3, 1000, 600)
+    type: fcf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1136, 392.0]
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: 48e3
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 2,0,7,2
+    int_max: '-20'
+    int_min: '-100'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"The channel"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [488, 272.0]
+    rotation: 0
+    state: enabled
+- name: which_tone
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 12e3/(2*math.pi*500)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1464, 424.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [bits, '0', changes, '0']
+- [centre, '0', clip, '0']
+- [centre, '0', loudness, '0']
+- [changes, '0', frames, '0']
+- [channel, '0', fm, '0']
+- [channel, '0', waterfall, '0']
+- [clip, '0', tones, '0']
+- [clock, '0', bits, '0']
+- [fm, '0', centre, '0']
+- [frames, out, reader, in]
+- [loudness, '0', speaker, '0']
+- [reader, count, set_count, inpair]
+- [reader, packets, set_packets, inpair]
+- [smooth, '0', clock, '0']
+- [tone_in, '0', smooth, '0']
+- [tones, '0', which_tone, '0']
+- [which_tone, '0', tone_out, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

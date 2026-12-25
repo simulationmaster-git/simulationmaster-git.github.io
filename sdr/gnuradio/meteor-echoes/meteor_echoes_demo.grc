@@ -1,0 +1,558 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Hears and counts meteors by the radio waves they reflect
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: meteor_echoes_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Meteor echoes (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: count
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,0,1,1
+    label: 'Counted: '
+    type: string
+    value: '''starting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: echoes
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 10,0,4,2
+    label: ' '
+    type: string
+    value: '''No echoes yet'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 152.0]
+    rotation: 0
+    state: enabled
+- name: hiss
+  id: variable
+  parameters:
+    comment: Loudness of the noise, measured by the counter
+    value: '1.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [792, 8.0]
+    rotation: 0
+    state: enabled
+- name: per_minute
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,1
+    label: Meteors a minute
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '1'
+    step: '1'
+    stop: '30'
+    value: '8'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: tone
+  id: variable
+  parameters:
+    comment: The echoes sound at 1000 Hz
+    value: '1000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 8.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,1,1,1
+    label: Volume
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.02'
+    stop: '1'
+    value: '0.5'
+    widget: slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [664, 8.0]
+    rotation: 0
+    state: enabled
+- name: around_tone
+  id: band_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Less hiss
+    decim: '1'
+    gain: '1'
+    high_cutoff_freq: tone + 300
+    interp: '1'
+    low_cutoff_freq: tone - 300
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    type: fir_filter_fff
+    width: '200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [584, 528.0]
+    rotation: 0
+    state: enabled
+- name: channel
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up quiet radio channel with meteors, and now and then\
+      \ an aircraft.\"\"\"\nimport numpy as np\nfrom gnuradio import gr\n\n\ndef meteor(rng,\
+      \ fs):\n    \"\"\"One echo as a complex signal: a trail that fades, sometimes\
+      \ with the fast whistle of the meteor itself in front\"\"\"\n    big = rng.random()\
+      \ < 0.2\n    life = rng.uniform(0.6, 1.8) if big else rng.uniform(0.08, 0.35)\n\
+      \    t = np.arange(int(fs * life * 5)) / fs\n    wind = rng.normal(0, 35)\n\
+      \    shape = np.exp(-t / life) * np.minimum(1, t / 0.02)\n    if big:      \
+      \                                                    # a wide trail twists and\
+      \ fades in and out\n        shape = shape * (0.6 + 0.4 * np.cos(2 * np.pi *\
+      \ rng.uniform(1, 3) * t + rng.uniform(0, 6)))\n    x = shape * np.exp(2j * np.pi\
+      \ * (wind * t + rng.normal(0, 4) * t ** 2))\n    if rng.random() < 0.35:\n \
+      \       h = np.arange(int(fs * 0.25)) / fs\n        start = rng.uniform(700,\
+      \ 1500)\n        head = 0.5 * np.exp(2j * np.pi * (start * h - (start - wind)\
+      \ / 0.5 * h ** 2))\n        x = np.concatenate([head, x])\n    return x.astype(np.complex64)\n\
+      \n\nclass blk(gr.sync_block):\n    def __init__(self, samp_rate=48000, tone=1000.0,\
+      \ meteors_per_minute=8.0, seed=0):\n        gr.sync_block.__init__(self, name='Simulated\
+      \ meteors', in_sig=None, out_sig=[np.complex64])\n        self.fs, self.tone,\
+      \ self.meteors_per_minute = samp_rate, tone, meteors_per_minute\n        self.rng\
+      \ = np.random.default_rng(seed or None)\n        self.at, self.echoes, self.next_meteor,\
+      \ self.next_plane = 0, [], int(5 * samp_rate), int(25 * samp_rate)\n       \
+      \ self.log = []                                                # when, how strong,\
+      \ what: for checking the counter\n\n    def work(self, input_items, output_items):\n\
+      \        out = output_items[0]\n        n = min(len(out), 8192)\n        rng,\
+      \ fs = self.rng, self.fs\n        while self.next_meteor < self.at + n:\n  \
+      \          level = rng.pareto(1.2) + 0.6                            # many weak\
+      \ ones, a few strong ones\n            self.echoes.append((self.next_meteor,\
+      \ min(level, 12) * meteor(rng, fs)))\n            self.log.append((self.next_meteor\
+      \ / fs, min(level, 12), 'meteor'))\n            self.next_meteor += int(fs *\
+      \ rng.exponential(60 / self.meteors_per_minute)) + 1\n        if self.next_plane\
+      \ < self.at + n:\n            t = np.arange(int(fs * 25)) / fs\n           \
+      \ x = 0.45 * np.sin(np.pi * t / 25) * np.exp(2j * np.pi * (rng.uniform(40, 120)\
+      \ * t - rng.uniform(2, 4) * t ** 2 / 2))\n            self.echoes.append((self.next_plane,\
+      \ x.astype(np.complex64)))\n            self.log.append((self.next_plane / fs,\
+      \ 0.45, 'plane'))\n            self.next_plane += int(fs * rng.uniform(80, 160))\n\
+      \        x = np.zeros(n, np.complex64)\n        for start, e in self.echoes:\n\
+      \            a, b = max(start, self.at), min(start + len(e), self.at + n)\n\
+      \            if b > a:\n                x[a - self.at:b - self.at] += e[a -\
+      \ start:b - start]\n        self.echoes = [(s, e) for s, e in self.echoes if\
+      \ s + len(e) > self.at + n]\n        turn = np.exp(2j * np.pi * self.tone *\
+      \ ((self.at + np.arange(n)) % int(fs)) / fs)\n        noise = rng.standard_normal(2\
+      \ * n, np.float32).view(np.complex64)\n        out[:n] = 0.001 * x * turn +\
+      \ 0.0025 * noise\n        self.at += n\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    meteors_per_minute: per_minute
+    minoutbuf: '0'
+    samp_rate: '48000'
+    seed: '0'
+    tone: tone
+  states:
+    _io_cache: ('Simulated meteors', 'blk', [('samp_rate', '48000'), ('tone', '1000.0'),
+      ('meteors_per_minute', '8.0'), ('seed', '0')], [], [('0', 'complex', 1)], '',
+      ['meteors_per_minute', 'tone'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 400.0]
+    rotation: 0
+    state: enabled
+- name: counter
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Finds meteor echoes: short bursts on a frequency that is\
+      \ normally silent.\"\"\"\nimport os\nimport time\nimport numpy as np\nimport\
+      \ pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    def __init__(self,\
+      \ samp_rate=4000.0, threshold_db=13.0, lines=8, folder='~/sdr-lab'):\n     \
+      \   gr.sync_block.__init__(self, name='Meteor counter', in_sig=[np.complex64],\
+      \ out_sig=None)\n        self.fs, self.threshold_db, self.lines, self.folder\
+      \ = samp_rate, threshold_db, lines, folder\n        self.size, self.hop = 256,\
+      \ 128                               # 64 ms pieces, a new one every 32 ms\n\
+      \        self.window = np.hanning(self.size).astype(np.float32)\n        self.freq\
+      \ = np.fft.fftshift(np.fft.fftfreq(self.size, 1 / samp_rate))\n        self.keep\
+      \ = np.abs(self.freq) < 0.42 * samp_rate\n        self.freq = self.freq[self.keep]\n\
+      \        self.rest = np.zeros(0, np.complex64)\n        self.first, self.background\
+      \ = [], None                       # what each frequency sounds like without\
+      \ a meteor\n        self.echoes, self.before = [], None                    \
+      \      # echoes being followed: lists of (time, Hz, strength)\n        self.times,\
+      \ self.shown, self.pieces = [], [], 0\n        for port in ('count', 'echoes',\
+      \ 'hiss'):\n            self.message_port_register_out(pmt.intern(port))\n\n\
+      \    def say(self, port, text):\n        self.message_port_pub(pmt.intern(port),\
+      \ pmt.cons(pmt.intern(port), pmt.intern(text)))\n\n    def work(self, input_items,\
+      \ output_items):\n        x = np.concatenate([self.rest, input_items[0]])\n\
+      \        count = max(0, (len(x) - self.size) // self.hop + 1)\n        now =\
+      \ time.time()\n        for i in range(count):\n            piece = x[i * self.hop:i\
+      \ * self.hop + self.size]\n            p = np.abs(np.fft.fftshift(np.fft.fft(piece\
+      \ * self.window))[self.keep]) ** 2\n            self.look(p, now - (len(x) -\
+      \ i * self.hop - self.size / 2) / self.fs)\n        self.rest = x[count * self.hop:].copy()\n\
+      \        return len(input_items[0])\n\n    def look(self, p, t):\n        if\
+      \ self.background is None:\n            self.first.append(p)\n            if\
+      \ len(self.first) == 90:                                # the first three seconds\n\
+      \                self.background = np.median(self.first, axis=0) / 0.693\n \
+      \               self.say('count', 'listening')\n            return\n       \
+      \ self.pieces += 1\n        if self.pieces % 31 == 1:                      \
+      \              # once a second: how loud the noise is, in a 600 Hz sound\n \
+      \           hiss = np.sqrt(600 / self.fs * self.background.mean() / np.sum(self.window\
+      \ ** 2))\n            self.message_port_pub(pmt.intern('hiss'), pmt.cons(pmt.intern('hiss'),\
+      \ pmt.from_double(max(float(hiss), 1e-9))))\n        snr = p / self.background\n\
+      \        self.background += self.hop / self.fs / 30 * (np.minimum(p, 6 * self.background)\
+      \ - self.background)\n        high, low = 10 ** (self.threshold_db / 10), 10\
+      \ ** (self.threshold_db / 10 - 0.4)\n        taken = np.zeros(len(snr), bool)\n\
+      \        for e in list(self.echoes):                                  # follow\
+      \ the ones we know, also when they get weaker\n            gap = t - e[-1][0]\n\
+      \            near = ~taken & (np.abs(self.freq - e[-1][1]) < (100 if gap < 0.35\
+      \ else 30))\n            j = int(np.argmax(np.where(near, snr, 0)))\n      \
+      \      if snr[j] > (low if gap < 0.35 else high):\n                e.append((t,\
+      \ self.freq[j], snr[j]))\n                taken |= np.abs(self.freq - self.freq[j])\
+      \ < 70\n            elif gap > (2.5 if e[-1][0] - e[0][0] > 1 else 0.5):   \
+      \  # long ones may fade for a moment\n                self.finish(np.array(e))\n\
+      \                self.echoes.remove(e)\n        k = int(np.argmax(np.where(taken,\
+      \ 0, snr)))                  # anything new?\n        found = (t, self.freq[k],\
+      \ snr[k]) if snr[k] > high and not taken[k] else None\n        if found and\
+      \ self.before and abs(found[1] - self.before[1]) < 200:                 # two\
+      \ pieces in a row\n            young = [e for e in self.echoes if t - e[0][0]\
+      \ < 0.4]\n            if young:                                            \
+      \    # the meteor itself, then its trail\n                young[0].append(found)\n\
+      \            else:\n                self.echoes.append([self.before, found])\n\
+      \        self.before = found\n\n    def finish(self, e):\n        seconds =\
+      \ e[-1, 0] - e[0, 0] + self.hop / self.fs\n        doppler = float(np.average(e[:,\
+      \ 1], weights=e[:, 2]))\n        drift = float(np.polyfit(e[:, 0] - e[0, 0],\
+      \ e[:, 1], 1)[0]) if seconds > 1 else 0.0\n        level = 10 * np.log10(e[:,\
+      \ 2].max())\n        kind = 'meteor' if seconds < 8 else 'long, probably an\
+      \ aircraft'\n        utc = time.gmtime(e[0, 0])\n        if kind == 'meteor':\n\
+      \            self.times.append(e[0, 0])\n        line = '%s  %5.1f s  %+5.0f\
+      \ Hz  %2.0f dB  %s' % (time.strftime('%H:%M:%S', utc), seconds, doppler, level,\
+      \ kind)\n        print(line)\n        self.shown = (self.shown + [line])[-self.lines:]\n\
+      \        hour = sum(1 for t in self.times if t > time.time() - 3600)\n     \
+      \   self.say('echoes', '\\n'.join(self.shown))\n        self.say('count', '%d\
+      \ meteors in the last hour, %d since the start' % (hour, len(self.times)))\n\
+      \        if self.folder:\n            folder = os.path.expanduser(self.folder)\n\
+      \            os.makedirs(folder, exist_ok=True)\n            path = os.path.join(folder,\
+      \ time.strftime('meteors_%Y-%m-%d.csv', utc))\n            new = not os.path.exists(path)\n\
+      \            with open(path, 'a', encoding='utf-8') as f:\n                if\
+      \ new:\n                    f.write('time_utc,seconds,doppler_hz,drift_hz_per_s,snr_db,kind\\\
+      n')\n                f.write('%s,%.2f,%.0f,%.1f,%.1f,%s\\n' % (time.strftime('%Y-%m-%d\
+      \ %H:%M:%S', utc), seconds, doppler, drift, level, kind))\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    folder: '''~/sdr-lab'''
+    lines: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '4000'
+    threshold_db: '13'
+  states:
+    _io_cache: ('Meteor counter', 'blk', [('samp_rate', '4000.0'), ('threshold_db',
+      '13.0'), ('lines', '8'), ('folder', "'~/sdr-lab'")], [('0', 'complex', 1)],
+      [('hiss', 'message', 1), ('echoes', 'message', 1), ('count', 'message', 1)],
+      '', ['folder', 'lines', 'threshold_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [624, 400.0]
+    rotation: 0
+    state: enabled
+- name: evened
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Noise at 0 dB
+    const: 14/hiss
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 288.0]
+    rotation: 0
+    state: enabled
+- name: limit
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    hi: '0.7'
+    lo: '-0.7'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1232, 592.0]
+    rotation: 0
+    state: enabled
+- name: loudness
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Same hiss at any gain
+    const: volume*0.05/hiss
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [928, 592.0]
+    rotation: 0
+    state: enabled
+- name: narrow
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: tone
+    comment: Only 4 kHz wide
+    decim: '12'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: firdes.low_pass(1, 48e3, 1700, 500)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [256, 392.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: simulated meteors and a passing aircraft, no dongle needed.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 8.0]
+    rotation: 0
+    state: enabled
+- name: set_count
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''count'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [960, 392.0]
+    rotation: 0
+    state: enabled
+- name: set_echoes
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''echoes'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [944, 456.0]
+    rotation: 0
+    state: enabled
+- name: set_hiss
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''hiss'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [960, 512.0]
+    rotation: 0
+    state: enabled
+- name: sound
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 608.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1424, 600.0]
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: '4000'
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '512'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 2,0,8,2
+    int_max: '30'
+    int_min: '-5'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Every short mark is a meteor"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.1'
+    wintype: window.WIN_HANN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [880, 272.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [around_tone, '0', loudness, '0']
+- [channel, '0', narrow, '0']
+- [channel, '0', sound, '0']
+- [counter, count, set_count, inpair]
+- [counter, echoes, set_echoes, inpair]
+- [counter, hiss, set_hiss, inpair]
+- [evened, '0', waterfall, '0']
+- [limit, '0', speaker, '0']
+- [loudness, '0', limit, '0']
+- [narrow, '0', counter, '0']
+- [narrow, '0', evened, '0']
+- [sound, '0', around_tone, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

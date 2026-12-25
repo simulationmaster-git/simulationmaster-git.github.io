@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Spectrum analyser for RTL-SDR | SDR Lab</title>
+  <meta name="description" content="A free spectrum analyser that runs in the browser with an RTL-SDR dongle: live spectrum, waterfall, wide sweeps, markers, peak hold and CSV export." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/sdr/spectrum.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Spectrum analyser for RTL-SDR | SDR Lab" />
+  <meta property="og:description" content="A free spectrum analyser that runs in the browser with an RTL-SDR dongle: live spectrum, waterfall, wide sweeps, markers, peak hold and CSV export." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/sdr/spectrum.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="sdr.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap wide site-head">
+    <a class="logo" href="../index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="../index.html#designs">Designs</a>
+      <a href="../Software.html">Software</a>
+      <a href="../Calculators.html">Calculators</a>
+      <a href="index.html">SDR Lab</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap wide title">
+    <p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">SDR Lab</a> / Spectrum</p>
+    <h1>Spectrum analyser</h1>
+    <p class="lead">See every signal from 0.5 to 1766 MHz.</p>
+    <nav class="tools" aria-label="SDR tools">
+      <a href="spectrum.html" aria-current="page">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="desk">
+    <div class="wrap wide">
+      <div id="rx"></div>
+      <div class="panel">
+        <div class="field"><span class="name">View</span><div class="chips" id="mode"><button type="button" value="live">Live</button><button type="button" value="sweep">Sweep</button></div></div>
+        <div class="field two" data-mode="live"><label for="centre">Centre (MHz)</label><div class="tune"><button type="button" id="down" aria-label="Move down half a screen">&minus;</button><input id="centre" type="text" inputmode="decimal" autocomplete="off" /><button type="button" id="up" aria-label="Move up half a screen">+</button></div></div>
+        <div class="field" data-mode="live"><label for="span">Width shown</label><select id="span"><option value="2400000">2.4 MHz</option><option value="2000000">2 MHz</option><option value="1000000">1 MHz</option><option value="500000">500 kHz</option><option value="250000">250 kHz</option><option value="100000">100 kHz</option><option value="50000">50 kHz</option></select></div>
+        <div class="field" data-mode="sweep"><label for="start">From (MHz)</label><input id="start" type="text" inputmode="decimal" autocomplete="off" /></div>
+        <div class="field" data-mode="sweep"><label for="stop">To (MHz)</label><input id="stop" type="text" inputmode="decimal" autocomplete="off" /></div>
+        <div class="field"><label for="average">Averaging</label><select id="average"><option value="1">None</option><option value="0.35" selected>Some</option><option value="0.08">A lot</option></select></div>
+        <div class="field"><label for="band">Go to a band</label><select id="band"><option value="">Choose</option></select></div>
+        <label class="check"><input type="checkbox" id="hold" />Hold the peaks</label>
+      </div>
+      <div id="scope"></div>
+      <p class="readout" id="read" role="status"></p>
+      <div class="row"><button class="button plain small" id="png" type="button">Save as picture</button><button class="button plain small" id="csv" type="button">Save as CSV</button><span class="fine"><span id="rbw"></span> <span id="sweeptime" data-mode="sweep"></span></span></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap wide">
+      <h2>Strongest signals</h2>
+      <div class="scroll"><table style="margin-top:1rem">
+        <thead><tr><th scope="col">Frequency</th><th scope="col" class="num">Level</th><th scope="col" class="num">Above noise</th><th scope="col">Usually found here</th><th scope="col"><span class="sr">Listen</span></th></tr></thead>
+        <tbody id="signals"></tbody>
+      </table></div>
+      <p class="empty" id="nosignals">Signals appear here once the receiver runs.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap wide columns">
+      <div>
+        <h2>Reading the display</h2>
+        <p>The brass line is the signal level now. The waterfall below it shows the past few seconds, newest at the top, with strong signals in brass and white.</p>
+        <p>Click the display to place marker A on a peak, and again to place B. The line below shows the difference between them.</p>
+        <p>A live view covers up to 2.4 MHz at once. A sweep hops across a wider range, so it can miss short bursts.</p>
+      </div>
+      <div>
+        <h2>What the levels mean</h2>
+        <p>Levels are in dB below the strongest signal the receiver can handle, not in dBm. Differences between two signals are meaningful. Absolute power is not, unless you compare with a known source at the same gain.</p>
+        <p>For comparisons, set the gain by hand and leave it alone. With too much gain, strong stations create false signals: if lowering the gain by 3 dB makes a signal drop by far more, it is not real.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wide">
+    <p>These tools only receive. Everything is decoded on your own device and nothing is uploaded. Some countries limit what you may listen to, so check your local rules. Do not use the results for navigation or safety.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">SDR Lab</a>
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+      <a href="../index.html">Antenna Lab</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/dsp.js"></script>
+<script src="js/demo.js"></script>
+<script src="vendor/webrtlsdr.js"></script>
+<script src="js/receiver.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/bands.js"></script>
+<script src="js/spectrum.js"></script>
+</body>
+</html>

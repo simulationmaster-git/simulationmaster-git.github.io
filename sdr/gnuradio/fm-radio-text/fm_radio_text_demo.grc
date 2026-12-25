@@ -1,0 +1,862 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Plays FM in stereo and reads the station name and text hidden in
+      the signal
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: fm_radio_text_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: FM stereo with radio text (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: kind
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 3,0,1,1
+    label: 'Programme: '
+    type: string
+    value: ''''''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 152.0]
+    rotation: 0
+    state: enabled
+- name: mpx_rate
+  id: variable
+  parameters:
+    comment: After the first filter
+    value: 228e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [632, 8.0]
+    rotation: 0
+    state: enabled
+- name: quality
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 3,1,1,1
+    label: 'RDS: '
+    type: string
+    value: '''waiting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [440, 152.0]
+    rotation: 0
+    state: enabled
+- name: snr
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,2
+    label: Signal quality (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '40'
+    value: '35'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: station
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,0,1,1
+    label: 'Station: '
+    type: string
+    value: '''listening'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: text
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 2,0,1,2
+    label: 'Text: '
+    type: string
+    value: ''''''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [200, 152.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,1,1,1
+    label: Volume
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.05'
+    stop: '1'
+    value: '0.4'
+    widget: slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [504, 8.0]
+    rotation: 0
+    state: enabled
+- name: agc
+  id: analog_agc_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: '20'
+    max_gain: '65536'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    rate: 2e-3
+    reference: '1.0'
+    type: complex
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1168, 544.0]
+    rotation: 0
+    state: enabled
+- name: clock
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 2375 half bits a second
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.008'
+    max_dev: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: '8'
+    ted_gain: '1.0'
+    ted_type: digital.TED_GARDNER
+    type: cc
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1360, 496.0]
+    rotation: 0
+    state: enabled
+- name: dots
+  id: qtgui_const_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    axislabels: 'True'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: 4,1,7,1
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    marker1: '0'
+    marker10: '0'
+    marker2: '0'
+    marker3: '0'
+    marker4: '0'
+    marker5: '0'
+    marker6: '0'
+    marker7: '0'
+    marker8: '0'
+    marker9: '0'
+    name: '"RDS bits"'
+    nconnections: '1'
+    size: '256'
+    style1: '0'
+    style10: '0'
+    style2: '0'
+    style3: '0'
+    style4: '0'
+    style5: '0'
+    style6: '0'
+    style7: '0'
+    style8: '0'
+    style9: '0'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_slope: qtgui.TRIG_SLOPE_POS
+    tr_tag: '""'
+    type: complex
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    xmax: '2'
+    xmin: '-2'
+    ymax: '2'
+    ymin: '-2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1840, 752.0]
+    rotation: 0
+    state: enabled
+- name: fm
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Everything the station sends
+    gain: mpx_rate/(2*math.pi*75e3)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [336, 560.0]
+    rotation: 0
+    state: enabled
+- name: fm_station
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up FM station in stereo with RDS text, so the receiver\
+      \ can be tried without a dongle.\"\"\"\nimport numpy as np\nfrom gnuradio import\
+      \ gr\n\nOFFSETS = (0x0FC, 0x198, 0x168, 0x1B4)\n\n\ndef block(data, offset):\
+      \                                             # 16 data bits plus 10 check bits\n\
+      \    word = data << 10\n    for i in range(25, 9, -1):\n        if word >> i\
+      \ & 1:\n            word ^= 0x5B9 << (i - 10)\n    return data << 10 | word\
+      \ ^ offset\n\n\nclass blk(gr.sync_block):\n    def __init__(self, station='ANTENNA',\
+      \ text='This text hides in the FM signal, 57 kHz above the music.', snr_db=35.0):\n\
+      \        gr.sync_block.__init__(self, name='Simulated FM station', in_sig=None,\
+      \ out_sig=[np.complex64])\n        self.station, self.text, self.snr_db = station,\
+      \ text, snr_db\n        self.t, self.phase, self.rds = 0, 0.0, None\n\n    def\
+      \ make_rds(self):                                              # the whole RDS\
+      \ message as a waveform at 228 kHz\n        name = self.station.ljust(8)[:8].encode('latin-1')\n\
+      \        text = (self.text[:63] + '\\r').encode('latin-1')\n        text +=\
+      \ b' ' * (-len(text) % 4)\n        groups, pi = [], 0xD3C2\n        for k in\
+      \ range(len(text) // 4):\n            i = k % 4\n            groups.append((pi,\
+      \ 0x0508 | i, 0xE0CD, name[2 * i] << 8 | name[2 * i + 1]))\n            groups.append((pi,\
+      \ 0x2500 | k, text[4 * k] << 8 | text[4 * k + 1], text[4 * k + 2] << 8 | text[4\
+      \ * k + 3]))\n        bits = [block(d, o) >> i & 1 for g in groups for d, o\
+      \ in zip(g, OFFSETS) for i in range(25, -1, -1)]\n        if sum(bits) % 2:\n\
+      \            bits = bits * 2\n        level = np.cumsum(bits) % 2 * 2.0 - 1\
+      \                        # sent as changes from bit to bit\n        pulses =\
+      \ np.zeros(192 * len(bits))\n        pulses[::192] = level\n        pulses[96::192]\
+      \ = -level\n        f = np.fft.rfftfreq(len(pulses), 1 / 228e3)\n        shape\
+      \ = np.where(f < 2375, np.cos(np.pi * f / 4750), 0)\n        wave = np.fft.irfft(np.fft.rfft(pulses)\
+      \ * shape, len(pulses))\n        self.rds = (wave / np.abs(wave).max()).astype(np.float32)\n\
+      \n    def tune(self, t, notes):                                        # a small\
+      \ arpeggio\n        beat = np.floor(t * 4).astype(int)\n        f = 220 * 2\
+      \ ** (np.array(notes)[beat % len(notes)] / 12)\n        return np.exp(-3 * (t\
+      \ * 4 % 1)) * (np.sin(2 * np.pi * f * t) + 0.3 * np.sin(4 * np.pi * f * t))\n\
+      \n    def work(self, input_items, output_items):\n        if self.rds is None:\n\
+      \            self.make_rds()\n        out = output_items[0]\n        n = min(len(out),\
+      \ 16384)\n        k = self.t + np.arange(n)\n        t = (k % (228000 * 60))\
+      \ / 228e3\n        left = 0.6 * self.tune(t, [0, 7, 12, 16, 12, 7, 5, 12])\n\
+      \        right = 0.6 * self.tune(t, [0, 4, 7, 12, 7, 4, -7, 5])\n        pilot\
+      \ = 2 * np.pi * 19e3 * t\n        mpx = 0.4 * (left + right) + 0.4 * (left -\
+      \ right) * np.sin(2 * pilot) + 0.09 * np.sin(pilot)\n        mpx += 0.05 * self.rds[k\
+      \ % len(self.rds)] * np.cos(3 * pilot)\n        angle = self.phase + np.cumsum(mpx)\
+      \ * (2 * np.pi * 75e3 / 228e3)\n        self.phase = float(angle[-1] % (2 *\
+      \ np.pi))\n        noise = 10 ** (-self.snr_db / 20) / np.sqrt(2)\n        out[:n]\
+      \ = 0.3 * (np.exp(1j * angle) + noise * (np.random.standard_normal(n) + 1j *\
+      \ np.random.standard_normal(n)))\n        self.t += n\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    snr_db: snr
+    station: '''ANTENNA'''
+    text: '''This text hides in the FM signal, 57 kHz above the music.'''
+  states:
+    _io_cache: ('Simulated FM station', 'blk', [('station', "'ANTENNA'"), ('text',
+      "'This text hides in the FM signal, 57 kHz above the music.'"), ('snr_db', '35.0')],
+      [], [('0', 'complex', 1)], '', ['snr_db', 'station', 'text'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 400.0]
+    rotation: 0
+    state: enabled
+- name: left
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '19'
+    fbw: '0'
+    interp: '20'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 216.0]
+    rotation: 0
+    state: enabled
+- name: matched
+  id: root_raised_cosine_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha: '1.0'
+    comment: Shape of the pulses
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    ntaps: '101'
+    samp_rate: '19000'
+    sym_rate: '2375'
+    type: fir_filter_ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [944, 512.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: a simulated station, no dongle needed.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 8.0]
+    rotation: 0
+    state: enabled
+- name: phase
+  id: digital_costas_loop_cc
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    order: '2'
+    use_snr: 'False'
+    w: '0.02'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1648, 528.0]
+    rotation: 0
+    state: enabled
+- name: rds
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Reads the text that FM stations hide next to the music (RDS,\
+      \ the Radio Data System).\n\nInput: half bits, 2375 a second. Every bit is sent\
+      \ twice, the second time upside down, and what\ncounts is whether a bit differs\
+      \ from the one before. Bits come in blocks of 26: 16 data bits and\n10 check\
+      \ bits. Four blocks make a group, and each group carries a few letters of the\
+      \ station name\nor of the scrolling text.\n\"\"\"\nimport numpy as np\nimport\
+      \ pmt\nfrom gnuradio import gr\n\nOFFSET = {0x0FC: 0, 0x198: 1, 0x168: 2, 0x350:\
+      \ 2, 0x1B4: 3}          # which block this is: A, B, C or C', D\nEUROPE = ('Not\
+      \ given', 'News', 'Current affairs', 'Information', 'Sport', 'Education', 'Drama',\
+      \ 'Culture', 'Science', 'Varied', 'Pop', 'Rock',\n          'Easy listening',\
+      \ 'Light classical', 'Serious classical', 'Other music', 'Weather', 'Finance',\
+      \ \"Children's\", 'Social affairs', 'Religion',\n          'Phone in', 'Travel',\
+      \ 'Leisure', 'Jazz', 'Country', 'National music', 'Oldies', 'Folk', 'Documentary',\
+      \ 'Alarm test', 'Alarm')\nAMERICA = ('Not given', 'News', 'Information', 'Sports',\
+      \ 'Talk', 'Rock', 'Classic rock', 'Adult hits', 'Soft rock', 'Top 40', 'Country',\
+      \ 'Oldies', 'Soft',\n           'Nostalgia', 'Jazz', 'Classical', 'Rhythm and\
+      \ blues', 'Soft rhythm and blues', 'Language', 'Religious music', 'Religious\
+      \ talk',\n           'Personality', 'Public', 'College', 'Spanish talk', 'Spanish\
+      \ music', 'Hip hop', '', '', 'Weather', 'Emergency test', 'Emergency')\nUPPER\
+      \ = ('\xE1\xE0\xE9\xE8\xED\xEC\xF3\xF2\xFA\xF9\xD1\xC7\u015E\xDF\xA1\u0132'\
+      \ '\xE2\xE4\xEA\xEB\xEE\xEF\xF4\xF6\xFB\xFC\xF1\xE7\u015F\u01E7\u0131\u0133\
+      ' '\xAA\u03B1\xA9\u2030\u01E6\u011B\u0148\u0151\u03C0\u20AC\xA3$\u2190\u2191\
+      \u2192\u2193' '\xBA\xB9\xB2\xB3\xB1\u0130\u0144\u0171\xB5\xBF\xF7\xB0\xBC\xBD\
+      \xBE\xA7' '\xC1\xC0\xC9\xC8\xCD\xCC\xD3\xD2\xDA\xD9\u0158\u010C\u0160\u017D\xD0\
+      \u013F' '\xC2\xC4\xCA\xCB\xCE\xCF\xD4\xD6\xDB\xDC\u0159\u010D\u0161\u017E\u0111\
+      \u0140' '\xC3\xC5\xC6\u0152\u0177\xDD\xD5\xD8\xDE\u014A\u0154\u0106\u015A\u0179\
+      \u0166\xF0' '\xE3\xE5\xE6\u0153\u0175\xFD\xF5\xF8\xFE\u014B\u0155\u0107\u015B\
+      \u017A\u0167 ')\n\n\ndef letter(c):\n    if c >= 0x80:\n        return UPPER[c\
+      \ - 0x80]\n    return {0x24: '\xA4', 0x5E: '\u2015', 0x60: '\u2016', 0x7E: '\xAF\
+      '}.get(c, chr(c) if 32 <= c < 127 else ' ')\n\n\ndef syndrome(word):       \
+      \                                           # remainder after dividing by the\
+      \ generator polynomial\n    for i in range(25, 9, -1):\n        if word >> i\
+      \ & 1:\n            word ^= 0x5B9 << (i - 10)\n    return word\n\n\nFIX = {}\
+      \                                                             # wrong bits that\
+      \ can be repaired: one, or two side by side\nfor i in range(26):\n    FIX[syndrome(1\
+      \ << i)] = 1 << i\nfor i in range(25):\n    FIX[syndrome(3 << i)] = 3 << i\n\
+      \n\nclass blk(gr.sync_block):\n    def __init__(self, america=False):\n    \
+      \    gr.sync_block.__init__(self, name='RDS decoder', in_sig=[np.float32], out_sig=None)\n\
+      \        self.kinds = AMERICA if america else EUROPE\n        self.halves, self.first,\
+      \ self.last, self.power = np.zeros(0), 0, 0, [0.0, 0.0]\n        self.reg, self.count,\
+      \ self.synced, self.block, self.wait, self.bad = 0, 0, False, 0, 0, 0\n    \
+      \    self.seen, self.group, self.good, self.total = {}, [None] * 4, 0, 0\n \
+      \       self.shown = {}\n        self.forget()\n        for port in ('station',\
+      \ 'text', 'kind', 'quality'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def forget(self):\n        self.pi, self.letters, self.text, self.flag\
+      \ = None, [None] * 4, {}, None\n\n    def say(self, port, text):\n        if\
+      \ self.shown.get(port) != text:\n            self.shown[port] = text\n     \
+      \       self.message_port_pub(pmt.intern(port), pmt.cons(pmt.intern(port), pmt.intern(text)))\n\
+      \n    def work(self, input_items, output_items):\n        x = np.append(self.halves,\
+      \ input_items[0])\n        n = (len(x) - 1) // 2\n        for k in range(n):\n\
+      \            pairs = x[2 * k] - x[2 * k + 1], x[2 * k + 1] - x[2 * k + 2]  \
+      \   # the two ways to pair up the halves\n            for i in (0, 1):\n   \
+      \             self.power[i] = 0.97 * self.power[i] + abs(pairs[i])\n       \
+      \     if self.power[1 - self.first] > 1.3 * self.power[self.first]:    # true\
+      \ pairs always differ, wrong ones only sometimes\n                self.first\
+      \ = 1 - self.first\n            level = int(pairs[self.first] > 0)\n       \
+      \     self.bit(level ^ self.last)\n            self.last = level\n        self.halves\
+      \ = x[2 * n:]\n        return len(input_items[0])\n\n    def bit(self, bit):\n\
+      \        self.reg = (self.reg << 1 | bit) & 0x3FFFFFF\n        self.count +=\
+      \ 1\n        if not self.synced:\n            self.search()\n            return\n\
+      \        self.wait -= 1\n        if self.wait == 0:\n            self.take()\n\
+      \n    def search(self):                                                # three\
+      \ matching blocks at the right distances\n        kind = OFFSET.get(syndrome(self.reg))\n\
+      \        if kind is None:\n            return\n        at, other, hits = self.seen.get(self.count\
+      \ % 26, (-9999, 0, 0))\n        gap = self.count - at\n        hits = hits +\
+      \ 1 if gap <= 26 * 6 and (other + gap // 26) % 4 == kind else 1\n        self.seen[self.count\
+      \ % 26] = (self.count, kind, hits)\n        if hits == 3:\n            self.synced,\
+      \ self.block, self.wait, self.bad, self.seen = True, (kind + 1) % 4, 26, 0,\
+      \ {}\n            self.group = [None] * 4\n\n    def take(self):\n        s,\
+      \ word, want = syndrome(self.reg), self.reg, self.block\n        expected =\
+      \ {0: (0x0FC,), 1: (0x198,), 2: (0x168, 0x350), 3: (0x1B4,)}[want]\n       \
+      \ data = None\n        for e in expected:\n            if s == e:\n        \
+      \        data = word >> 10\n        if data is None and self.bad < 3:      \
+      \                      # repairs are only safe while the signal is good\n  \
+      \          for e in expected:\n                if s ^ e in FIX:\n          \
+      \          data = (word ^ FIX[s ^ e]) >> 10\n        self.total += 1\n     \
+      \   self.good += data is not None\n        self.bad = max(0, self.bad - 1) if\
+      \ data is not None else self.bad + 1\n        self.group[want] = data\n    \
+      \    self.block, self.wait = (want + 1) % 4, 26\n        if want == 3:\n   \
+      \         self.read(self.group)\n            self.group = [None] * 4\n     \
+      \   if self.total == 40:\n            self.say('quality', '%d%% of the data\
+      \ arrives' % round(100 * self.good / self.total))\n            self.good = self.total\
+      \ = 0\n        if self.bad > 12:\n            self.synced, self.seen = False,\
+      \ {}\n            self.say('quality', 'No RDS data')\n\n    def read(self, g):\n\
+      \        a, b, c, d = g\n        if a is not None and a != self.pi:        \
+      \                   # another station\n            if self.pi is not None and\
+      \ getattr(self, 'next_pi', None) != a:\n                self.next_pi = a\n \
+      \           else:\n                self.forget()\n                self.pi =\
+      \ a\n        if b is None:\n            return\n        kind, version = b >>\
+      \ 12, b >> 11 & 1\n        programme = self.kinds[b >> 5 & 31]\n        if self.pi\
+      \ is not None:\n            self.say('kind', programme)\n        if kind ==\
+      \ 0 and d is not None:                              # station name, two letters\
+      \ at a time\n            i = b & 3\n            pair = letter(d >> 8) + letter(d\
+      \ & 255)\n            if self.letters[i] is not None and self.letters[i] !=\
+      \ pair:\n                self.letters = [None] * 4\n            self.letters[i]\
+      \ = pair\n            if None not in self.letters:\n                self.say('station',\
+      \ ''.join(self.letters).strip())\n        elif kind == 2:                  \
+      \                            # scrolling text, up to 64 letters\n          \
+      \  if b >> 4 & 1 != self.flag:\n                self.flag, self.text = b >>\
+      \ 4 & 1, {}\n            i = b & 15\n            words = [(4 * i, c), (4 * i\
+      \ + 2, d)] if version == 0 else [(2 * i, d)]\n            for at, w in words:\n\
+      \                if w is not None:\n                    self.text[at], self.text[at\
+      \ + 1] = w >> 8, w & 255\n            end = min([k for k, v in self.text.items()\
+      \ if v == 13] + [64 if version == 0 else 32])\n            if all(k in self.text\
+      \ for k in range(end)):\n                self.say('text', ''.join(letter(self.text[k])\
+      \ for k in range(end)).strip())\n"
+    affinity: ''
+    alias: ''
+    america: 'False'
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('RDS decoder', 'blk', [('america', 'False')], [('0', 'float', 1)],
+      [('quality', 'message', 1), ('kind', 'message', 1), ('text', 'message', 1),
+      ('station', 'message', 1)], '', [])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2072, 528.0]
+    rotation: 0
+    state: enabled
+- name: real
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1872, 576.0]
+    rotation: 0
+    state: enabled
+- name: right
+  id: rational_resampler_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    decim: '19'
+    fbw: '0'
+    interp: '20'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    taps: '[]'
+    type: fff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 328.0]
+    rotation: 0
+    state: enabled
+- name: set_kind
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''kind'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2240, 672.0]
+    rotation: 0
+    state: enabled
+- name: set_quality
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''quality'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2240, 760.0]
+    rotation: 0
+    state: enabled
+- name: set_station
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''station'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2240, 416.0]
+    rotation: 0
+    state: enabled
+- name: set_text
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''text'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2240, 488.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '2'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1168, 288.0]
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.1'
+    axislabels: 'True'
+    bw: mpx_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '4096'
+    freqhalf: 'False'
+    grid: 'True'
+    gui_hint: 4,0,7,1
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Inside the FM signal"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: float
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '-10'
+    ymin: '-110'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [616, 736.0]
+    rotation: 0
+    state: enabled
+- name: stereo
+  id: analog_wfm_rcv_pll
+  parameters:
+    affinity: ''
+    alias: ''
+    audio_decimation: '5'
+    comment: Sound, left and right
+    deemph_tau: 50e-6
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    quad_rate: mpx_rate
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 272.0]
+    rotation: 0
+    state: enabled
+- name: subcarrier
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: 57e3
+    comment: RDS at 57 kHz, down to 19 kHz
+    decim: '12'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: mpx_rate
+    taps: firdes.low_pass(1, mpx_rate, 2.6e3, 1.5e3)
+    type: fcf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [616, 528.0]
+    rotation: 0
+    state: enabled
+- name: volume_left
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: volume
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 240.0]
+    rotation: 0
+    state: enabled
+- name: volume_right
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: volume
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [952, 352.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [agc, '0', clock, '0']
+- [clock, '0', phase, '0']
+- [fm, '0', spectrum, '0']
+- [fm, '0', subcarrier, '0']
+- [fm_station, '0', fm, '0']
+- [fm_station, '0', stereo, '0']
+- [left, '0', volume_left, '0']
+- [matched, '0', agc, '0']
+- [phase, '0', dots, '0']
+- [phase, '0', real, '0']
+- [rds, kind, set_kind, inpair]
+- [rds, quality, set_quality, inpair]
+- [rds, station, set_station, inpair]
+- [rds, text, set_text, inpair]
+- [real, '0', rds, '0']
+- [right, '0', volume_right, '0']
+- [stereo, '0', left, '0']
+- [stereo, '1', right, '0']
+- [subcarrier, '0', matched, '0']
+- [volume_left, '0', speaker, '0']
+- [volume_right, '0', speaker, '1']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

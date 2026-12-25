@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SDR Lab: use an RTL-SDR in your browser | Antenna Lab</title>
+  <meta name="description" content="Free tools for an RTL-SDR dongle that run in the browser: spectrum analyser, radio, aircraft map, weather satellite pictures and antenna pattern recorder. Plus seven GNU Radio projects." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/sdr/" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="SDR Lab: use an RTL-SDR in your browser | Antenna Lab" />
+  <meta property="og:description" content="Free tools for an RTL-SDR dongle that run in the browser: spectrum analyser, radio, aircraft map, weather satellite pictures and antenna pattern recorder. Plus seven GNU Radio projects." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/sdr/" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="sdr.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="../index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="../index.html#designs">Designs</a>
+      <a href="../Software.html">Software</a>
+      <a href="../Calculators.html">Calculators</a>
+      <a href="index.html" aria-current="page">SDR Lab</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="../index.html">Home</a> / SDR Lab</p>
+      <h1>Receive radio in your browser</h1>
+      <p class="lead">Plug in an RTL-SDR and use it straight from this page. Watch the spectrum, follow aircraft, download weather pictures from orbit and measure your own antennas.</p>
+      <div class="actions">
+        <a class="button" href="#tools">See the tools</a>
+        <a class="button quiet" href="#setup">Set up your receiver</a>
+      </div>
+    </div>
+    <figure>
+      <div id="hero"></div>
+      <figcaption style="margin-top:0.7rem"><span style="background:var(--blue-deep);padding:0.2em 0.5em;box-decoration-break:clone;-webkit-box-decoration-break:clone">A simulated FM band, drawn by the same code that draws yours.</span></figcaption>
+    </figure>
+  </div>
+</header>
+
+<main id="main">
+  <section id="tools">
+    <div class="wrap">
+      <h2>Tools</h2>
+      <ul class="toolset">
+        <li><a href="spectrum.html">Spectrum analyser</a><div><p>See every signal from 0.5 to 1766 MHz with a live spectrum and waterfall, or sweep across a whole band. Has markers, peak hold and CSV export.</p></div></li>
+        <li><a href="radio.html">Radio</a><div><p>Tune in and listen to FM broadcast, aircraft voice, ships, amateur radio and shortwave. Click a signal to hear it, and record it as a WAV file.</p></div></li>
+        <li><a href="aircraft.html">Aircraft map</a><div><p>Decodes the position, height, speed and callsign that aircraft send on 1090 MHz and puts them on a map. It also draws how far your antenna reaches in each direction.</p></div></li>
+        <li><a href="satellites.html">Weather satellite pictures</a><div><p>Lists the next passes over your location, then turns the signal of a Meteor-M satellite into pictures of the Earth as it flies by. It can start by itself and save the result.</p><p class="fine">The NOAA satellites were switched off in 2025. Old NOAA recordings can still be decoded here.</p></div></li>
+        <li><a href="pattern.html">Antenna pattern recorder</a><div><p>Turn an antenna while the receiver watches a steady signal, and get its measured pattern, beamwidth and front-to-back ratio. Made for checking the <a href="../index.html#designs" style="font:inherit">antennas on this site</a>.</p></div></li>
+        <li><a href="gnuradio.html">GNU Radio projects</a><div><p>Seven receivers to download, run and take apart: hidden text in FM radio, aircraft beacons, packets from the Space Station, meteor echoes, weather charts from shortwave, hydrogen in the Milky Way and the match of your own antennas.</p><p class="fine">These run in the free program GNU Radio instead of the browser. Each one has a demo that needs no dongle.</p></div></li>
+      </ul>
+    </div>
+  </section>
+
+  <section id="setup">
+    <div class="wrap">
+      <h2>Set up your receiver</h2>
+      <p class="intro">You need an RTL-SDR dongle, such as the RTL-SDR Blog V3, and Chrome, Edge or Opera. Without a dongle you can still run the demos and open recordings, in any browser.</p>
+      <div class="columns" style="margin-top:2rem">
+        <div>
+          <h3>Mac and ChromeOS</h3>
+          <p>Nothing to install. Plug in the dongle.</p>
+        </div>
+        <div>
+          <h3>Android</h3>
+          <p>Connect the dongle with a USB OTG adapter and open this page in Chrome. Browsers on an iPhone or iPad cannot use USB devices.</p>
+        </div>
+        <div>
+          <h3>Windows</h3>
+          <p>The dongle needs the WinUSB driver, the same one SDR# uses. If you have not installed it yet:</p>
+          <ol class="steps">
+            <li>Download <a href="https://zadig.akeo.ie/">Zadig</a> and run it.</li>
+            <li>In the Options menu, choose List All Devices.</li>
+            <li>Pick <strong>Bulk-In, Interface (Interface 0)</strong>. Check the name carefully, because replacing the driver of another device stops that device working.</li>
+            <li>Choose WinUSB and press Replace Driver.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>Linux</h3>
+          <p>Linux may claim the dongle as a TV receiver. Block that driver, allow access to the device, then unplug the dongle and plug it back in.</p>
+<pre><code>echo 'blacklist dvb_usb_rtl28xxu' | sudo tee /etc/modprobe.d/rtl-sdr.conf
+echo 'SUBSYSTEM=="usb", ATTRS{idVendor}=="0bda", ATTRS{idProduct}=="2838", MODE="0666"' | sudo tee /etc/udev/rules.d/20-rtl-sdr.rules
+sudo udevadm control --reload
+sudo modprobe -r dvb_usb_rtl28xxu</code></pre>
+        </div>
+      </div>
+      <div class="row" style="margin-top:2rem"><button class="button" id="check" type="button">Check my receiver</button><p id="result" role="status"></p></div>
+    </div>
+  </section>
+
+  <section id="antennas">
+    <div class="wrap">
+      <h2>Which antenna for what</h2>
+      <p class="intro">The telescopic dipole that comes with the V3 kit covers all of these. Set the length of each arm like this.</p>
+      <div class="scroll"><table style="margin-top:1.5rem">
+        <thead><tr><th scope="col">To receive</th><th scope="col">Frequency</th><th scope="col" class="tight">Each arm</th><th scope="col">How to place it</th></tr></thead>
+        <tbody>
+          <tr><td>FM broadcast</td><td class="tight">88 to 108 MHz</td><td class="tight">73 cm</td><td>Try it flat and upright. Stations differ.</td></tr>
+          <tr><td>Aircraft voice</td><td class="tight">118 to 137 MHz</td><td class="tight">56 cm</td><td>Upright, near a window or outside.</td></tr>
+          <tr><td>Weather satellites</td><td class="tight">137.9 MHz</td><td class="tight">53 cm</td><td>Flat, arms opened to a 120° V, pointing north or south. Outside, with a clear view of the sky.</td></tr>
+          <tr><td>Remote controls, amateur 70&nbsp;cm</td><td class="tight">430 to 440 MHz</td><td class="tight">16 cm</td><td>Upright.</td></tr>
+          <tr><td>Aircraft positions</td><td class="tight">1090 MHz</td><td class="tight">6.5 cm</td><td>Upright, as high up as you can get it.</td></tr>
+        </tbody>
+      </table></div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>These tools only receive. Everything is decoded on your own device and nothing is uploaded. Some countries limit what you may listen to, so check your local rules. Do not use the results for navigation or safety.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">SDR Lab</a>
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+      <a href="../index.html">Antenna Lab</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/dsp.js"></script>
+<script src="js/demo.js"></script>
+<script src="vendor/webrtlsdr.js"></script>
+<script src="js/receiver.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/start.js"></script>
+</body>
+</html>

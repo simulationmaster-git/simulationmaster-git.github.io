@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Live aircraft map for RTL-SDR (ADS-B decoder) | SDR Lab</title>
+  <meta name="description" content="Decode ADS-B and Mode S signals on 1090 MHz in the browser with an RTL-SDR dongle: live aircraft map, table, message log, coverage plot and CSV export." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/sdr/aircraft.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Live aircraft map for RTL-SDR (ADS-B decoder) | SDR Lab" />
+  <meta property="og:description" content="Decode ADS-B and Mode S signals on 1090 MHz in the browser with an RTL-SDR dongle: live aircraft map, table, message log, coverage plot and CSV export." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/sdr/aircraft.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="vendor/leaflet/leaflet.css" />
+  <link rel="stylesheet" href="sdr.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap wide site-head">
+    <a class="logo" href="../index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="../index.html#designs">Designs</a>
+      <a href="../Software.html">Software</a>
+      <a href="../Calculators.html">Calculators</a>
+      <a href="index.html">SDR Lab</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap wide title">
+    <p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">SDR Lab</a> / Aircraft</p>
+    <h1>Aircraft map</h1>
+    <p class="lead">Aircraft announce where they are on 1090 MHz. Your antenna hears them, this page decodes them.</p>
+    <nav class="tools" aria-label="SDR tools">
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html" aria-current="page">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="desk">
+    <div class="wrap wide">
+      <div id="rx"></div>
+      <dl class="facts">
+        <div><dt>Aircraft</dt><dd id="count">0</dd></div>
+        <div><dt>With position</dt><dd id="placed">0</dd></div>
+        <div><dt>Messages a second</dt><dd id="persec">0</dd></div>
+        <div><dt>Messages in total</dt><dd id="total">0</dd></div>
+        <div><dt>Farthest</dt><dd id="far">0</dd></div>
+      </dl>
+      <div class="map" id="map" role="region" aria-label="Map of aircraft. The table below lists the same aircraft."></div>
+      <div class="panel">
+        <div class="field"><label for="lat">Your latitude</label><input id="lat" type="text" inputmode="text" autocomplete="off" placeholder="48.1372" /></div>
+        <div class="field"><label for="lon">Your longitude</label><input id="lon" type="text" inputmode="text" autocomplete="off" placeholder="11.5755" /></div>
+        <div class="field"><button class="button plain" id="locate" type="button">Use my location</button></div>
+        <div class="field"><span class="name">Units</span><div class="chips" id="units"><button type="button" value="aviation">Feet, knots</button><button type="button" value="metric">Metric</button></div></div>
+      </div>
+      <p class="fine"><span id="where" role="status"></span> Your location stays in this browser. It adds distances, the range rings and the shaded area your antenna has reached so far.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap wide">
+      <div class="row" style="justify-content:space-between;margin:0 0 1rem"><h2>Aircraft in range</h2><button class="button plain small" id="csv" type="button">Save as CSV</button></div>
+      <div class="scroll"><table class="planes"><thead><tr id="head"></tr></thead><tbody id="rows"></tbody></table></div>
+      <p class="empty" id="none">Not listening.</p>
+      <details class="more" id="logbox"><summary>Show the raw messages</summary><div class="log" id="log" tabindex="0" aria-label="Decoded messages"></div></details>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap wide columns">
+      <div>
+        <h2>Hearing more aircraft</h2>
+        <p>Height matters most. 1090 MHz travels in straight lines, so a window facing a wall hears almost nothing, while the same antenna on a roof can reach 200 km or more.</p>
+        <p>Set each arm of the dipole to 6.5 cm and stand it upright. Start with full gain. If you are close to an airport and few messages come through, lower it.</p>
+      </div>
+      <div>
+        <h2>Why some have no position</h2>
+        <p>Every airliner answers radar, and those answers give a height or squawk code. Only aircraft with ADS-B also send their position, so the others appear in the table but not on the map.</p>
+        <p>A name in letters and numbers such as 4D2023 is the aircraft's fixed address. It is replaced by the callsign once that arrives.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wide">
+    <p>These tools only receive. Everything is decoded on your own device and nothing is uploaded. Some countries limit what you may listen to, so check your local rules. Do not use the results for navigation or safety.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">SDR Lab</a>
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+      <a href="../index.html">Antenna Lab</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="vendor/webrtlsdr.js"></script>
+<script src="js/receiver.js"></script>
+<script src="js/place.js"></script>
+<script src="vendor/leaflet/leaflet.js"></script>
+<script src="js/aircraft.js"></script>
+</body>
+</html>

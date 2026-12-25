@@ -1,0 +1,603 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Receives the weather charts that are sent to ships by radio
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: weather_maps_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Weather maps from shortwave (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: shift
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,2,1,2
+    label: Move the picture sideways (%)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-50'
+    step: '1'
+    stop: '50'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [672, 8.0]
+    rotation: 0
+    state: enabled
+- name: snr
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,2,1,2
+    label: Signal quality (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '40'
+    value: '22'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [520, 8.0]
+    rotation: 0
+    state: enabled
+- name: speed
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,2
+    label: Times faster than real
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '1'
+    step: '1'
+    stop: '20'
+    value: '10'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: status
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 2,0,1,4
+    label: 'Now: '
+    type: string
+    value: '''starting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [848, 8.0]
+    rotation: 0
+    state: enabled
+- name: channel
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: 12000*speed
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [208, 336.0]
+    rotation: 0
+    state: enabled
+- name: chart
+  id: qtgui_time_raster_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'False'
+    color1: '1'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    grid: 'False'
+    gui_hint: 3,0,9,4
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    mult: '[]'
+    name: '"The chart"'
+    ncols: '905'
+    nconnections: '1'
+    nrows: '500'
+    offset: '[]'
+    samp_rate: '905'
+    type: float
+    update_time: '0.01'
+    x_end_value: '0.0'
+    x_label: '""'
+    x_start_value: '0.0'
+    y_end_value: '0.0'
+    y_label: '""'
+    y_start_value: '0.0'
+    zmax: '1'
+    zmin: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1568, 320.0]
+    rotation: 0
+    state: enabled
+- name: decoder
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Turns a weather fax into a picture: waits for the start tone,\
+      \ finds the edge of the paper, draws line by line.\"\"\"\nimport os\nimport\
+      \ struct\nimport time\nimport zlib\nimport numpy as np\nimport pmt\nfrom gnuradio\
+      \ import gr\n\n\ndef png(path, picture):                                   \
+      \           # rows of grey values from 0 to 255\n    h, w = picture.shape\n\
+      \    chunk = lambda name, data: struct.pack('>I', len(data)) + name + data +\
+      \ struct.pack('>I', zlib.crc32(name + data))\n    rows = np.hstack([np.zeros((h,\
+      \ 1), np.uint8), picture]).tobytes()\n    with open(path, 'wb') as f:\n    \
+      \    f.write(b'\\x89PNG\\r\\n\\x1a\\n' + chunk(b'IHDR', struct.pack('>IIBBBBB',\
+      \ w, h, 8, 0, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(rows, 6)) + chunk(b'IEND',\
+      \ b''))\n\n\nclass blk(gr.basic_block):\n    def __init__(self, samp_rate=12000,\
+      \ lines_per_minute=120, width=1810, view=905, shift=0.0, folder='~/sdr-lab'):\n\
+      \        gr.basic_block.__init__(self, name='Weather fax decoder', in_sig=[np.float32],\
+      \ out_sig=[np.float32])\n        self.fs, self.width, self.view, self.shift,\
+      \ self.folder = samp_rate, width, view, shift, folder\n        self.line = int(round(samp_rate\
+      \ * 60 / lines_per_minute))    # samples in a line\n        self.step = int(samp_rate\
+      \ // 4)\n        self.recent = np.zeros(2 * self.step, np.float32)         \
+      \   # the last half second, for the tones\n        self.state, self.picture,\
+      \ self.pixels = 'waiting', [], np.zeros(0, np.float32)\n        self.data, self.fold,\
+      \ self.folded, self.need = np.zeros(0, np.float32), None, 0, 12\n        self.starts\
+      \ = self.stops = 0\n        self.message_port_register_in(pmt.intern('button'))\n\
+      \        self.set_msg_handler(pmt.intern('button'), self.press)\n        self.message_port_register_out(pmt.intern('status'))\n\
+      \        self.said = None\n\n    def forecast(self, noutput_items, ninputs):\n\
+      \        return [1] * ninputs\n\n    def say(self, text):\n        if text !=\
+      \ self.said:\n            self.said = text\n            self.message_port_pub(pmt.intern('status'),\
+      \ pmt.cons(pmt.intern('status'), pmt.intern(text)))\n\n    def press(self, msg):\n\
+      \        name = pmt.to_python(pmt.car(msg))\n        if name == 'start':   \
+      \                                       # by hand, in the middle of a chart\n\
+      \            self.save()\n            self.picture = []\n            self.look_for_edge(30)\n\
+      \        elif name == 'save':\n            self.save()\n            self.state\
+      \ = 'waiting'\n\n    def tone(self, hz):                                   \
+      \           # stations are not exact, so look a little to both sides\n     \
+      \   spectrum = np.abs(np.fft.rfft(self.recent - self.recent.mean())) ** 2\n\
+      \        k = hz // 2 - 10 + int(np.argmax(spectrum[hz // 2 - 10:hz // 2 + 11]))\
+      \               # 2 Hz per point\n        return spectrum[k - 1:k + 2].sum()\
+      \ / (spectrum.sum() + 1e-9)                         # 1 for a pure tone\n\n\
+      \    def listen(self, piece):\n        \"\"\"Looks for the start tone (300 changes\
+      \ a second) and the stop tone (450)\"\"\"\n        self.recent = np.concatenate([self.recent[len(piece):],\
+      \ piece])\n        self.starts = self.starts + 1 if self.tone(300) > 0.35 else\
+      \ 0\n        self.stops = self.stops + 1 if self.tone(450) > 0.35 else 0\n \
+      \       if self.starts >= 6:\n            if self.state != 'tone':\n       \
+      \         self.save()\n                self.picture = []\n            self.state\
+      \ = 'tone'\n        elif self.state == 'tone' and self.starts == 0:\n      \
+      \      self.look_for_edge(12)\n        elif self.state == 'picture' and self.stops\
+      \ >= 6 or len(self.picture) > 3000:\n            self.save()\n            self.state\
+      \ = 'waiting'\n\n    def look_for_edge(self, lines):\n        self.state, self.fold,\
+      \ self.folded, self.need = 'edge', np.zeros(self.line), 0, lines\n        self.data\
+      \ = np.zeros(0, np.float32)\n\n    def find_edge(self):\n        \"\"\"Before\
+      \ a chart come black lines with one short white mark (or the other way round)\
+      \ at the edge of the paper\"\"\"\n        self.fold += np.clip(self.data[self.folded\
+      \ * self.line:][:self.line], -1, 1)\n        self.folded += 1\n        mean\
+      \ = self.fold / self.folded\n        if self.folded < self.need:\n         \
+      \   return\n        n = self.line // 20\n        smooth = np.convolve(np.concatenate([mean[-n:],\
+      \ mean, mean[:n]]), np.ones(n) / n, 'same')[n:-n]\n        rest = np.median(smooth)\n\
+      \        k = int(np.argmax(np.abs(smooth - rest)))\n        if abs(smooth[k]\
+      \ - rest) > 0.7 or self.folded > 70:\n            self.data = self.data[k:]\
+      \                                # from now on a line starts in the middle of\
+      \ the mark\n            self.state = 'picture'\n\n    def draw(self):\n    \
+      \    row, self.data = self.data[:self.line], self.data[self.line:]\n       \
+      \ total = np.concatenate([[0], np.cumsum((np.clip(row, -1, 1) + 1) / 2)])\n\
+      \        edges = np.interp(np.linspace(0, self.line, self.width + 1), np.arange(self.line\
+      \ + 1), total)\n        self.picture.append((np.diff(edges) * self.width / self.line\
+      \ * 255).astype(np.uint8))\n        if len(self.picture) % 2 == 0:         \
+      \                      # half size on the screen\n            two = np.add(self.picture[-1],\
+      \ self.picture[-2], dtype=np.float32) / 510\n            two = np.roll(two,\
+      \ int(round(self.shift / 100 * self.width)))\n            self.pixels = np.append(self.pixels,\
+      \ two.reshape(self.view, -1).mean(axis=1).astype(np.float32))\n\n    def general_work(self,\
+      \ input_items, output_items):\n        if len(input_items[0]) >= self.step:\
+      \                         # a quarter of a second at a time\n            x =\
+      \ input_items[0][:self.step]\n            self.consume(0, self.step)\n     \
+      \       self.listen(np.array(x))\n            if self.state in ('edge', 'picture'):\n\
+      \                self.data = np.concatenate([self.data, x])\n            while\
+      \ self.state == 'edge' and len(self.data) >= (self.folded + 1) * self.line:\n\
+      \                self.find_edge()\n            while self.state == 'picture'\
+      \ and len(self.data) >= self.line:\n                self.draw()\n          \
+      \  self.say({'waiting': 'waiting for the start tone of the next chart', 'tone':\
+      \ 'start tone heard', 'edge': 'looking for the edge of the paper',\n       \
+      \               'picture': 'drawing line %d' % (len(self.picture) // 10 * 10)}[self.state])\n\
+      \        n = min(len(self.pixels), len(output_items[0]))\n        output_items[0][:n]\
+      \ = self.pixels[:n]\n        self.pixels = self.pixels[n:]\n        return n\n\
+      \n    def save(self):\n        if len(self.picture) < 40:\n            return\n\
+      \        folder = os.path.expanduser(self.folder)\n        os.makedirs(folder,\
+      \ exist_ok=True)\n        path = os.path.join(folder, time.strftime('weather_map_%Y-%m-%d_%H%M%S.png',\
+      \ time.gmtime()))\n        png(path, np.roll(np.array(self.picture), int(round(self.shift\
+      \ / 100 * self.width)), axis=1))\n        print('Saved', path.encode('ascii',\
+      \ 'replace').decode())\n        self.picture = []\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    folder: '''~/sdr-lab'''
+    lines_per_minute: '120'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '12000'
+    shift: shift
+    view: '905'
+    width: '1810'
+  states:
+    _io_cache: ('Weather fax decoder', 'blk', [('samp_rate', '12000'), ('lines_per_minute',
+      '120'), ('width', '1810'), ('view', '905'), ('shift', '0.0'), ('folder', "'~/sdr-lab'")],
+      [('0', 'float', 1), ('button', 'message', 1)], [('0', 'float', 1), ('status',
+      'message', 1)], '', ['folder', 'shift', 'view', 'width'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1336, 304.0]
+    rotation: 0
+    state: enabled
+- name: grey
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: -1 is black, 1 is white
+    gain: 12e3/(2*math.pi*400)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [504, 336.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: an invented chart, no dongle needed. A real chart takes ten minutes
+      or more, so this runs faster.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 8.0]
+    rotation: 0
+    state: enabled
+- name: save
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 1,1,1,1
+    label: Save now
+    msgName: save
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 176.0]
+    rotation: 0
+    state: enabled
+- name: set_status
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''status'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1584, 200.0]
+    rotation: 0
+    state: enabled
+- name: smooth
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: '1500'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 12e3
+    type: fir_filter_fff
+    width: '800'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [816, 296.0]
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.1'
+    axislabels: 'True'
+    bw: 12e3
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: 12,0,4,4
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"The signal: black at -400 Hz, white at +400 Hz"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '-10'
+    ymin: '-110'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [464, 176.0]
+    rotation: 0
+    state: enabled
+- name: start_now
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 1,0,1,1
+    label: Start now, in the middle of a chart
+    msgName: start
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [848, 176.0]
+    rotation: 0
+    state: enabled
+- name: station
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up weather chart, sent the way a weather fax station\
+      \ does it: start tone, edge marks, picture, stop tone.\"\"\"\nimport numpy as\
+      \ np\nfrom gnuradio import gr\n\nLETTERS = {  # five columns of seven dots for\
+      \ each letter\n    '0': '3E5149453E', '1': '00427F4000', '2': '4261514946',\
+      \ '3': '2141454B31', '4': '1814127F10', '5': '2745454539', '6': '3C4A494930',\
+      \ '7': '0171090503',\n    '8': '3649494936', '9': '064949291E', 'A': '7E1111117E',\
+      \ 'C': '3E41414122', 'D': '7F4141413E', 'E': '7F49494941', 'F': '7F09090901',\
+      \ 'H': '7F0808087F',\n    'I': '00417F4100', 'L': '7F40404040', 'M': '7F020C027F',\
+      \ 'N': '7F0408107F', 'O': '3E4141413E', 'R': '7F09192946', 'S': '4649494931',\
+      \ 'T': '01017F0101', ' ': '0000000000'}\n\n\ndef write(chart, text, x, y, size):\n\
+      \    for c in text:\n        dots = np.array([[b >> r & 1 for b in bytes.fromhex(LETTERS[c])]\
+      \ for r in range(7)], bool)\n        big = np.kron(dots, np.ones((size, size),\
+      \ bool))\n        part = chart[y:y + 7 * size, x:x + 5 * size]\n        part[big[:part.shape[0],\
+      \ :part.shape[1]]] = False\n        x += 6 * size\n\n\ndef weather_chart(w=1810,\
+      \ h=760, seed=None):\n    \"\"\"An invented coast with an invented high and\
+      \ low, as black (False) and white (True) dots\"\"\"\n    rng = np.random.default_rng(seed)\n\
+      \    y, x = np.mgrid[0:h, 0:w].astype(np.float32)\n    pressure = 1013 + (x\
+      \ - w / 2) * 0.004\n    centres = [('L', 0.27, 0.42, -46, 260), ('H', 0.72,\
+      \ 0.62, 30, 330), ('L', 0.88, 0.2, -24, 150)]\n    centres = [(n, (fx + rng.uniform(-.05,\
+      \ .05)) * w, (fy + rng.uniform(-.08, .08)) * h, a * rng.uniform(.85, 1.1), s)\
+      \ for n, fx, fy, a, s in centres]\n    for _, cx, cy, a, s in centres:\n   \
+      \     pressure += a * np.exp(-((x - cx) ** 2 / 1.5 + (y - cy) ** 2) / (2 * s\
+      \ * s))\n    coast = np.zeros((h, w), np.float32)\n    for k in range(1, 9):\n\
+      \        a, b, p = rng.normal(0, 1), rng.normal(0, 1), rng.uniform(0, 6.3)\n\
+      \        coast += np.cos((a * x + b * y) * k * 0.0024 + p) / k ** 0.9\n    land\
+      \ = coast > np.percentile(coast, 66)\n\n    def outline(zone, thick):      \
+      \                                  # where neighbours differ\n        edge =\
+      \ np.zeros((h, w), bool)\n        edge[:, 1:] |= zone[:, 1:] != zone[:, :-1]\n\
+      \        edge[1:] |= zone[1:] != zone[:-1]\n        for _ in range(thick - 1):\n\
+      \            edge[:, 1:] |= edge[:, :-1].copy()\n            edge[1:] |= edge[:-1].copy()\n\
+      \        return edge\n    black = outline(land, 2) | outline(np.floor(pressure\
+      \ / 4), 3)\n    black |= land & (x.astype(int) % 14 == 0) & (y.astype(int) %\
+      \ 14 == 0)\n    r, turn = np.hypot(x - w / 2, y + 1500), np.arctan2(x - w /\
+      \ 2, y + 1500)\n    dashes = (r + turn * 1500) % 24 < 12\n    black |= outline(np.floor(r\
+      \ / 260), 1) & dashes | outline(np.floor(turn * 9), 1) & dashes\n    black[:,\
+      \ :70] = black[:, -70:] = False\n    black[:24] = black[-24:] = False\n    black[:,\
+      \ 70:73] = black[:, -73:-70] = True\n    black[24:27, 70:-70] = black[-27:-24,\
+      \ 70:-70] = True\n    chart = ~black\n    for n, cx, cy, _, _ in centres:\n\
+      \        top, left = max(60, int(cy) - 130), max(130, int(cx) - 200)\n     \
+      \   near = pressure[top:min(h - 160, int(cy) + 130), left:min(w - 130, int(cx)\
+      \ + 200)] * (1 if n == 'H' else -1)\n        cy, cx = np.array(np.unravel_index(np.argmax(near),\
+      \ near.shape)) + (top, left)       # where it really is highest or lowest\n\
+      \        value = '%.0f' % pressure[min(h - 1, int(cy)), min(w - 1, int(cx))]\n\
+      \        chart[int(cy) - 42:int(cy) + 76, int(cx) - 54:int(cx) + 54] |= True\n\
+      \        write(chart, n, int(cx) - 30, int(cy) - 36, 11)\n        write(chart,\
+      \ value, int(cx) - 12 * len(value), int(cy) + 48, 4)\n    chart[h - 118:h -\
+      \ 30, 78:930] = True\n    write(chart, 'DEMO CHART', 96, h - 106, 7)\n    write(chart,\
+      \ 'NOT A REAL FORECAST', 540, h - 92, 3)\n    return chart\n\n\nclass blk(gr.sync_block):\n\
+      \    def __init__(self, samp_rate=12000, snr_db=25.0, fading=0.5):\n       \
+      \ gr.sync_block.__init__(self, name='Simulated weather fax', in_sig=None, out_sig=[np.complex64])\n\
+      \        self.fs, self.snr_db, self.fading = samp_rate, snr_db, fading\n   \
+      \     self.rng = np.random.default_rng()\n        self.plan, self.at, self.angle\
+      \ = [], 0, 0.0\n        self.set_output_multiple(1200)\n\n    def next_chart(self):\n\
+      \        line = self.fs // 2                                          # 120\
+      \ lines a minute\n        t = np.arange(self.fs * 5) / self.fs\n        yield\
+      \ np.sign(np.sin(2 * np.pi * 300 * t + 0.1))             # start tone\n    \
+      \    mark = np.full(line, -1.0)\n        mark[:line // 40] = mark[-line // 40:]\
+      \ = 1\n        for _ in range(40):\n            yield mark\n        column =\
+      \ np.arange(line) * 1810 // line\n        for row in weather_chart():\n    \
+      \        yield row[column] * 2.0 - 1\n        yield np.sign(np.sin(2 * np.pi\
+      \ * 450 * t + 0.1))             # stop tone\n        yield np.full(self.fs *\
+      \ 4, -1.0)\n\n    def work(self, input_items, output_items):\n        out =\
+      \ output_items[0]\n        n = 1200\n        while sum(map(len, self.plan))\
+      \ < n + 1:\n            try:\n                self.plan.append(next(self.source))\n\
+      \            except (AttributeError, StopIteration):\n                self.source\
+      \ = self.next_chart()\n        x = np.concatenate(self.plan)\n        self.plan\
+      \ = [x[n:]]\n        angle = self.angle + np.cumsum(2 * np.pi * 400 / self.fs\
+      \ * x[:n])\n        self.angle = float(angle[-1] % (2 * np.pi))\n        t =\
+      \ (self.at + np.arange(n)) / self.fs                       # two paths through\
+      \ the sky, sometimes against each other\n        path = 1 + self.fading * np.exp(1j\
+      \ * (0.9 * t + 2 * np.sin(0.13 * t)))\n        self.at += n\n        noise =\
+      \ 10 ** (-self.snr_db / 20) / np.sqrt(2) * (self.rng.standard_normal(n) + 1j\
+      \ * self.rng.standard_normal(n))\n        out[:n] = 0.1 * (np.exp(1j * angle)\
+      \ * path / (1 + self.fading) + noise)\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    fading: '0.5'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '12000'
+    snr_db: snr
+  states:
+    _io_cache: ('Simulated weather fax', 'blk', [('samp_rate', '12000'), ('snr_db',
+      '25.0'), ('fading', '0.5')], [], [('0', 'complex', 1)], '', ['fading', 'snr_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 328.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [channel, '0', grey, '0']
+- [channel, '0', spectrum, '0']
+- [decoder, '0', chart, '0']
+- [decoder, status, set_status, inpair]
+- [grey, '0', smooth, '0']
+- [save, pressed, decoder, button]
+- [smooth, '0', decoder, '0']
+- [start_now, pressed, decoder, button]
+- [station, '0', channel, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

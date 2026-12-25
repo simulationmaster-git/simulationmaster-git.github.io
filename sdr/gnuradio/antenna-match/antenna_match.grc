@@ -1,0 +1,845 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Finds the frequency an antenna is best at, with a noise source and
+      a directional coupler
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: antenna_match
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Antenna match
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: best
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 4,0,1,2
+    label: 'Best match: '
+    type: string
+    value: ''''''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 152.0]
+    rotation: 0
+    state: enabled
+- name: from_mhz
+  id: variable_qtgui_entry
+  parameters:
+    comment: ''
+    entry_signal: editingFinished
+    gui_hint: 1,0,1,1
+    label: From (MHz)
+    type: real
+    value: '300'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [576, 8.0]
+    rotation: 0
+    state: enabled
+- name: gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,2
+    label: Gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '49'
+    value: '20'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [464, 8.0]
+    rotation: 0
+    state: enabled
+- name: points
+  id: variable
+  parameters:
+    comment: Steps in a sweep
+    value: '128'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [816, 8.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Samples a second
+    value: 1.2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 8.0]
+    rotation: 0
+    state: enabled
+- name: status
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 3,0,1,2
+    label: 'Now: '
+    type: string
+    value: '''starting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: to_mhz
+  id: variable_qtgui_entry
+  parameters:
+    comment: ''
+    entry_signal: editingFinished
+    gui_hint: 1,1,1,1
+    label: To (MHz)
+    type: real
+    value: '600'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [696, 8.0]
+    rotation: 0
+    state: enabled
+- name: tune
+  id: variable
+  parameters:
+    comment: Set by the sweep block
+    value: 300e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 8.0]
+    rotation: 0
+    state: enabled
+- name: add_up
+  id: blocks_integrate_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: A thousand values a second
+    decim: int(samp_rate/1000)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 528.0]
+    rotation: 0
+    state: enabled
+- name: average
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: 1000/samp_rate
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [752, 536.0]
+    rotation: 0
+    state: enabled
+- name: chart
+  id: qtgui_vector_sink_f
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '1.0'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: 5,0,10,2
+    label1: Reflected
+    label10: ''
+    label2: SWR 2
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"What comes back from the antenna"'
+    nconnections: '2'
+    ref_level: '0'
+    showports: 'False'
+    update_time: '0.1'
+    vlen: points
+    width1: '2'
+    width10: '1'
+    width2: '2'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    x_axis_label: '"MHz"'
+    x_start: from_mhz
+    x_step: (to_mhz - from_mhz)/(points - 1)
+    x_units: '""'
+    y_axis_label: '"dB (lower is better)"'
+    y_units: '""'
+    ymax: '5'
+    ymin: '-35'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1248, 424.0]
+    rotation: 0
+    state: enabled
+- name: dongle
+  id: rtlsdr_source
+  parameters:
+    affinity: ''
+    alias: ''
+    ant0: ''
+    ant1: ''
+    ant10: ''
+    ant11: ''
+    ant12: ''
+    ant13: ''
+    ant14: ''
+    ant15: ''
+    ant16: ''
+    ant17: ''
+    ant18: ''
+    ant19: ''
+    ant2: ''
+    ant20: ''
+    ant21: ''
+    ant22: ''
+    ant23: ''
+    ant24: ''
+    ant25: ''
+    ant26: ''
+    ant27: ''
+    ant28: ''
+    ant29: ''
+    ant3: ''
+    ant30: ''
+    ant31: ''
+    ant4: ''
+    ant5: ''
+    ant6: ''
+    ant7: ''
+    ant8: ''
+    ant9: ''
+    args: '"rtl=0,buflen=16384,buffers=32"'
+    bb_gain0: '20'
+    bb_gain1: '20'
+    bb_gain10: '20'
+    bb_gain11: '20'
+    bb_gain12: '20'
+    bb_gain13: '20'
+    bb_gain14: '20'
+    bb_gain15: '20'
+    bb_gain16: '20'
+    bb_gain17: '20'
+    bb_gain18: '20'
+    bb_gain19: '20'
+    bb_gain2: '20'
+    bb_gain20: '20'
+    bb_gain21: '20'
+    bb_gain22: '20'
+    bb_gain23: '20'
+    bb_gain24: '20'
+    bb_gain25: '20'
+    bb_gain26: '20'
+    bb_gain27: '20'
+    bb_gain28: '20'
+    bb_gain29: '20'
+    bb_gain3: '20'
+    bb_gain30: '20'
+    bb_gain31: '20'
+    bb_gain4: '20'
+    bb_gain5: '20'
+    bb_gain6: '20'
+    bb_gain7: '20'
+    bb_gain8: '20'
+    bb_gain9: '20'
+    bw0: '0'
+    bw1: '0'
+    bw10: '0'
+    bw11: '0'
+    bw12: '0'
+    bw13: '0'
+    bw14: '0'
+    bw15: '0'
+    bw16: '0'
+    bw17: '0'
+    bw18: '0'
+    bw19: '0'
+    bw2: '0'
+    bw20: '0'
+    bw21: '0'
+    bw22: '0'
+    bw23: '0'
+    bw24: '0'
+    bw25: '0'
+    bw26: '0'
+    bw27: '0'
+    bw28: '0'
+    bw29: '0'
+    bw3: '0'
+    bw30: '0'
+    bw31: '0'
+    bw4: '0'
+    bw5: '0'
+    bw6: '0'
+    bw7: '0'
+    bw8: '0'
+    bw9: '0'
+    clock_source0: ''
+    clock_source1: ''
+    clock_source2: ''
+    clock_source3: ''
+    clock_source4: ''
+    clock_source5: ''
+    clock_source6: ''
+    clock_source7: ''
+    comment: Small buffers, so a new frequency arrives fast
+    corr0: '0'
+    corr1: '0'
+    corr10: '0'
+    corr11: '0'
+    corr12: '0'
+    corr13: '0'
+    corr14: '0'
+    corr15: '0'
+    corr16: '0'
+    corr17: '0'
+    corr18: '0'
+    corr19: '0'
+    corr2: '0'
+    corr20: '0'
+    corr21: '0'
+    corr22: '0'
+    corr23: '0'
+    corr24: '0'
+    corr25: '0'
+    corr26: '0'
+    corr27: '0'
+    corr28: '0'
+    corr29: '0'
+    corr3: '0'
+    corr30: '0'
+    corr31: '0'
+    corr4: '0'
+    corr5: '0'
+    corr6: '0'
+    corr7: '0'
+    corr8: '0'
+    corr9: '0'
+    dc_offset_mode0: '0'
+    dc_offset_mode1: '0'
+    dc_offset_mode10: '0'
+    dc_offset_mode11: '0'
+    dc_offset_mode12: '0'
+    dc_offset_mode13: '0'
+    dc_offset_mode14: '0'
+    dc_offset_mode15: '0'
+    dc_offset_mode16: '0'
+    dc_offset_mode17: '0'
+    dc_offset_mode18: '0'
+    dc_offset_mode19: '0'
+    dc_offset_mode2: '0'
+    dc_offset_mode20: '0'
+    dc_offset_mode21: '0'
+    dc_offset_mode22: '0'
+    dc_offset_mode23: '0'
+    dc_offset_mode24: '0'
+    dc_offset_mode25: '0'
+    dc_offset_mode26: '0'
+    dc_offset_mode27: '0'
+    dc_offset_mode28: '0'
+    dc_offset_mode29: '0'
+    dc_offset_mode3: '0'
+    dc_offset_mode30: '0'
+    dc_offset_mode31: '0'
+    dc_offset_mode4: '0'
+    dc_offset_mode5: '0'
+    dc_offset_mode6: '0'
+    dc_offset_mode7: '0'
+    dc_offset_mode8: '0'
+    dc_offset_mode9: '0'
+    freq0: tune
+    freq1: 100e6
+    freq10: 100e6
+    freq11: 100e6
+    freq12: 100e6
+    freq13: 100e6
+    freq14: 100e6
+    freq15: 100e6
+    freq16: 100e6
+    freq17: 100e6
+    freq18: 100e6
+    freq19: 100e6
+    freq2: 100e6
+    freq20: 100e6
+    freq21: 100e6
+    freq22: 100e6
+    freq23: 100e6
+    freq24: 100e6
+    freq25: 100e6
+    freq26: 100e6
+    freq27: 100e6
+    freq28: 100e6
+    freq29: 100e6
+    freq3: 100e6
+    freq30: 100e6
+    freq31: 100e6
+    freq4: 100e6
+    freq5: 100e6
+    freq6: 100e6
+    freq7: 100e6
+    freq8: 100e6
+    freq9: 100e6
+    gain0: gain
+    gain1: '10'
+    gain10: '10'
+    gain11: '10'
+    gain12: '10'
+    gain13: '10'
+    gain14: '10'
+    gain15: '10'
+    gain16: '10'
+    gain17: '10'
+    gain18: '10'
+    gain19: '10'
+    gain2: '10'
+    gain20: '10'
+    gain21: '10'
+    gain22: '10'
+    gain23: '10'
+    gain24: '10'
+    gain25: '10'
+    gain26: '10'
+    gain27: '10'
+    gain28: '10'
+    gain29: '10'
+    gain3: '10'
+    gain30: '10'
+    gain31: '10'
+    gain4: '10'
+    gain5: '10'
+    gain6: '10'
+    gain7: '10'
+    gain8: '10'
+    gain9: '10'
+    gain_mode0: 'False'
+    gain_mode1: 'False'
+    gain_mode10: 'False'
+    gain_mode11: 'False'
+    gain_mode12: 'False'
+    gain_mode13: 'False'
+    gain_mode14: 'False'
+    gain_mode15: 'False'
+    gain_mode16: 'False'
+    gain_mode17: 'False'
+    gain_mode18: 'False'
+    gain_mode19: 'False'
+    gain_mode2: 'False'
+    gain_mode20: 'False'
+    gain_mode21: 'False'
+    gain_mode22: 'False'
+    gain_mode23: 'False'
+    gain_mode24: 'False'
+    gain_mode25: 'False'
+    gain_mode26: 'False'
+    gain_mode27: 'False'
+    gain_mode28: 'False'
+    gain_mode29: 'False'
+    gain_mode3: 'False'
+    gain_mode30: 'False'
+    gain_mode31: 'False'
+    gain_mode4: 'False'
+    gain_mode5: 'False'
+    gain_mode6: 'False'
+    gain_mode7: 'False'
+    gain_mode8: 'False'
+    gain_mode9: 'False'
+    if_gain0: '20'
+    if_gain1: '20'
+    if_gain10: '20'
+    if_gain11: '20'
+    if_gain12: '20'
+    if_gain13: '20'
+    if_gain14: '20'
+    if_gain15: '20'
+    if_gain16: '20'
+    if_gain17: '20'
+    if_gain18: '20'
+    if_gain19: '20'
+    if_gain2: '20'
+    if_gain20: '20'
+    if_gain21: '20'
+    if_gain22: '20'
+    if_gain23: '20'
+    if_gain24: '20'
+    if_gain25: '20'
+    if_gain26: '20'
+    if_gain27: '20'
+    if_gain28: '20'
+    if_gain29: '20'
+    if_gain3: '20'
+    if_gain30: '20'
+    if_gain31: '20'
+    if_gain4: '20'
+    if_gain5: '20'
+    if_gain6: '20'
+    if_gain7: '20'
+    if_gain8: '20'
+    if_gain9: '20'
+    iq_balance_mode0: '0'
+    iq_balance_mode1: '0'
+    iq_balance_mode10: '0'
+    iq_balance_mode11: '0'
+    iq_balance_mode12: '0'
+    iq_balance_mode13: '0'
+    iq_balance_mode14: '0'
+    iq_balance_mode15: '0'
+    iq_balance_mode16: '0'
+    iq_balance_mode17: '0'
+    iq_balance_mode18: '0'
+    iq_balance_mode19: '0'
+    iq_balance_mode2: '0'
+    iq_balance_mode20: '0'
+    iq_balance_mode21: '0'
+    iq_balance_mode22: '0'
+    iq_balance_mode23: '0'
+    iq_balance_mode24: '0'
+    iq_balance_mode25: '0'
+    iq_balance_mode26: '0'
+    iq_balance_mode27: '0'
+    iq_balance_mode28: '0'
+    iq_balance_mode29: '0'
+    iq_balance_mode3: '0'
+    iq_balance_mode30: '0'
+    iq_balance_mode31: '0'
+    iq_balance_mode4: '0'
+    iq_balance_mode5: '0'
+    iq_balance_mode6: '0'
+    iq_balance_mode7: '0'
+    iq_balance_mode8: '0'
+    iq_balance_mode9: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nchan: '1'
+    num_mboards: '1'
+    sample_rate: samp_rate
+    sync: sync
+    time_source0: ''
+    time_source1: ''
+    time_source2: ''
+    time_source3: ''
+    time_source4: ''
+    time_source5: ''
+    time_source6: ''
+    time_source7: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 440.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Noise source on the OUT port of a directional coupler, dongle on the coupled
+      port (CPL), antenna on the IN port. Start without the antenna and connect it
+      after the first sweep.
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 8.0]
+    rotation: 0
+    state: enabled
+- name: power
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 544.0]
+    rotation: 0
+    state: enabled
+- name: save
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 2,1,1,1
+    label: Save as CSV
+    msgName: save
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [768, 704.0]
+    rotation: 0
+    state: enabled
+- name: set_best
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''best'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 800.0]
+    rotation: 0
+    state: enabled
+- name: set_status
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''status'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 736.0]
+    rotation: 0
+    state: enabled
+- name: set_tune
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''tune'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1328, 320.0]
+    rotation: 0
+    state: enabled
+- name: sweep
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Steps the receiver through a range of frequencies and compares\
+      \ what comes back from the antenna with a reference.\"\"\"\nimport os\nimport\
+      \ time\nimport numpy as np\nimport pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.basic_block):\n\
+      \    def __init__(self, points=128, from_mhz=300.0, to_mhz=600.0, rate=1000.0,\
+      \ settle=0.1, dwell=0.03, folder='~/sdr-lab'):\n        gr.basic_block.__init__(self,\
+      \ name='Antenna sweep', in_sig=[np.float32], out_sig=[(np.float32, points),\
+      \ (np.float32, points)])\n        self.points, self.from_mhz, self.to_mhz, self.folder\
+      \ = points, from_mhz, to_mhz, folder\n        self.skip, self.count = max(1,\
+      \ int(settle * rate)), max(1, int(dwell * rate))\n        self.raw, self.reference\
+      \ = np.full(points, np.nan), None\n        self.take_reference, self.i, self.values,\
+      \ self.wait, self.asked = True, 0, [], self.skip, False\n        self.range,\
+      \ self.fresh = None, False\n        self.set_output_multiple(2)\n        self.message_port_register_in(pmt.intern('button'))\n\
+      \        self.set_msg_handler(pmt.intern('button'), self.press)\n        for\
+      \ port in ('tune', 'status', 'best'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def forecast(self, noutput_items, ninputs):\n        return [1] * ninputs\n\
+      \n    def say(self, port, value):\n        value = pmt.from_double(value) if\
+      \ isinstance(value, float) else pmt.intern(value)\n        self.message_port_pub(pmt.intern(port),\
+      \ pmt.cons(pmt.intern(port), value))\n\n    def press(self, msg):\n        name\
+      \ = pmt.to_python(pmt.car(msg))\n        if name == 'reference':\n         \
+      \   self.restart()\n        elif name == 'save':\n            self.save()\n\n\
+      \    def restart(self):\n        self.take_reference, self.reference, self.raw\
+      \ = True, None, np.full(self.points, np.nan)\n        self.i, self.asked = 0,\
+      \ False\n\n    def mhz(self):\n        return np.linspace(self.range[0], self.range[1],\
+      \ self.points)\n\n    def step(self, x):                                   \
+      \            # x: received power, a thousand values a second\n        if self.range\
+      \ != (self.from_mhz, self.to_mhz):            # a new range needs a new reference\n\
+      \            self.range = (self.from_mhz, self.to_mhz)\n            self.restart()\n\
+      \        if not self.asked:\n            self.say('tune', float(self.mhz()[self.i]\
+      \ * 1e6))\n            self.asked, self.wait, self.values = True, self.skip,\
+      \ []\n        k = min(self.wait, len(x))                                   #\
+      \ what is still on its way from the old frequency\n        self.wait -= k\n\
+      \        self.values += list(x[k:k + self.count - len(self.values)])\n     \
+      \   if len(self.values) < self.count:\n            return\n        self.raw[self.i]\
+      \ = np.mean(self.values)\n        self.asked, self.fresh = False, True\n   \
+      \     self.i += 1\n        if self.i == self.points:\n            self.i = 0\n\
+      \            if self.take_reference:\n                self.reference, self.take_reference\
+      \ = self.raw.copy(), False\n                self.raw = np.full(self.points,\
+      \ np.nan)\n        self.tell()\n\n    def result(self):\n        \"\"\"How much\
+      \ comes back, in dB. 0 is everything, -20 is one percent\"\"\"\n        if self.reference\
+      \ is None:\n            return np.zeros(self.points)\n        return np.minimum(10\
+      \ * np.log10(np.maximum(self.raw, 1e-15) / np.maximum(self.reference, 1e-15)),\
+      \ 1.0)\n\n    def tell(self):\n        if self.reference is None:\n        \
+      \    self.say('status', 'first sweep with nothing connected, %d %%' % (100 *\
+      \ self.i / self.points))\n            self.say('best', '')\n            return\n\
+      \        loud = np.nanmax(self.reference) > 0.12\n        self.say('status',\
+      \ 'too loud, lower the gain and take a new reference' if loud else 'connect\
+      \ the antenna. Sweeping, %d %%' % (100 * self.i / self.points))\n        db\
+      \ = self.result()\n        if np.all(np.isnan(db)):\n            return\n  \
+      \      k = int(np.nanargmin(db))\n        size = 10 ** (min(db[k], -0.05) /\
+      \ 20)\n        text = '%.1f MHz, SWR %.2f' % (self.mhz()[k], (1 + size) / (1\
+      \ - size))\n        good = np.where(db < -9.54)[0]                         \
+      \      # SWR below 2\n        if len(good):\n            text += '. SWR below\
+      \ 2 from %.1f to %.1f MHz' % (self.mhz()[good[0]], self.mhz()[good[-1]])\n \
+      \       self.say('best', text)\n\n    def general_work(self, input_items, output_items):\n\
+      \        n = min(len(input_items[0]), 10)\n        if n:\n            self.step(input_items[0][:n])\n\
+      \            self.consume(0, n)\n        if self.fresh and len(output_items[0])\
+      \ > 1:\n            self.fresh = False\n            db = self.result()\n   \
+      \         output_items[0][:2] = np.where(np.isnan(db), 0, db)      # twice,\
+      \ because the plot in GNU Radio 3.10.9 shows the second one\n            output_items[1][:2]\
+      \ = -9.54\n            return 2\n        return 0\n\n    def save(self):\n \
+      \       if self.reference is None or np.any(np.isnan(self.raw)):\n         \
+      \   return\n        folder = os.path.expanduser(self.folder)\n        os.makedirs(folder,\
+      \ exist_ok=True)\n        path = os.path.join(folder, time.strftime('antenna_match_%Y-%m-%d_%H%M%S.csv'))\n\
+      \        with open(path, 'w', encoding='utf-8') as f:\n            f.write('frequency_MHz,reflected_dB,swr\\\
+      n')\n            for mhz, db in zip(self.mhz(), self.result()):\n          \
+      \      size = 10 ** (min(db, -0.05) / 20)\n                f.write('%.4f,%.2f,%.3f\\\
+      n' % (mhz, db, (1 + size) / (1 - size)))\n        print('Saved', path.encode('ascii',\
+      \ 'replace').decode())\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    dwell: '0.03'
+    folder: '''~/sdr-lab'''
+    from_mhz: from_mhz
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    points: points
+    rate: '1000'
+    settle: '0.1'
+    to_mhz: to_mhz
+  states:
+    _io_cache: ('Antenna sweep', 'blk', [('points', '128'), ('from_mhz', '300.0'),
+      ('to_mhz', '600.0'), ('rate', '1000.0'), ('settle', '0.1'), ('dwell', '0.03'),
+      ('folder', "'~/sdr-lab'")], [('0', 'float', 1), ('button', 'message', 1)], [('0',
+      'float', 128), ('1', 'float', 128), ('best', 'message', 1), ('status', 'message',
+      1), ('tune', 'message', 1)], '', ['folder', 'from_mhz', 'points', 'to_mhz'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1016, 480.0]
+    rotation: 0
+    state: enabled
+- name: take_reference
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 2,0,1,1
+    label: New reference (disconnect the antenna first)
+    msgName: reference
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [760, 296.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [add_up, '0', average, '0']
+- [average, '0', sweep, '0']
+- [dongle, '0', power, '0']
+- [power, '0', add_up, '0']
+- [save, pressed, sweep, button]
+- [sweep, '0', chart, '0']
+- [sweep, '1', chart, '1']
+- [sweep, best, set_best, inpair]
+- [sweep, status, set_status, inpair]
+- [sweep, tune, set_tune, inpair]
+- [take_reference, pressed, sweep, button]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Antenna pattern recorder for RTL-SDR | SDR Lab</title>
+  <meta name="description" content="Measure the radiation pattern of an antenna with an RTL-SDR dongle and a steady signal: polar plot, beamwidth, front-to-back ratio and CSV export, in the browser." />
+  <link rel="canonical" href="https://simulationmaster-git.github.io/sdr/pattern.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Antenna pattern recorder for RTL-SDR | SDR Lab" />
+  <meta property="og:description" content="Measure the radiation pattern of an antenna with an RTL-SDR dongle and a steady signal: polar plot, beamwidth, front-to-back ratio and CSV export, in the browser." />
+  <meta property="og:url" content="https://simulationmaster-git.github.io/sdr/pattern.html" />
+  <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="sdr.css" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap wide site-head">
+    <a class="logo" href="../index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="../index.html#designs">Designs</a>
+      <a href="../Software.html">Software</a>
+      <a href="../Calculators.html">Calculators</a>
+      <a href="index.html">SDR Lab</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap wide title">
+    <p class="crumb"><a href="../index.html">Home</a> / <a href="index.html">SDR Lab</a> / Antenna pattern</p>
+    <h1>Antenna pattern recorder</h1>
+    <p class="lead">Turn your antenna, record the level at each angle and get its pattern.</p>
+    <nav class="tools" aria-label="SDR tools">
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html" aria-current="page">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <section class="desk">
+    <div class="wrap wide">
+      <div id="rx"></div>
+      <div class="panel">
+        <div class="field two"><label for="freq">Test signal (MHz)</label><input id="freq" type="text" inputmode="decimal" autocomplete="off" /></div>
+        <div class="field"><label for="width">Measured width</label><select id="width"><option value="5000">5 kHz</option><option value="12500">12.5 kHz</option><option value="25000">25 kHz</option><option value="200000">200 kHz</option></select></div>
+        <div class="field two"><span class="name">Method</span><div class="chips" id="way"><button type="button" value="step" aria-pressed="true">Step by step</button><button type="button" value="turn" aria-pressed="false">Steady turn</button></div></div>
+      </div>
+      <div class="side even">
+        <div>
+          <p class="big"><span id="level">&ndash;</span> <small>dB</small></p>
+          <div class="meter"><i id="meter"></i></div>
+          <p class="fine" id="above" style="margin:0.6rem 0 1rem;min-height:1.6em"></p>
+          <div id="scope" class="short"></div>
+          <div id="bystep" class="panel">
+            <div class="field"><label for="angle">Angle now (&deg;)</label><input id="angle" type="text" inputmode="decimal" autocomplete="off" /></div>
+            <div class="field"><label for="step">Step</label><select id="step"><option value="5">5&deg;</option><option value="10" selected>10&deg;</option><option value="15">15&deg;</option><option value="22.5">22.5&deg;</option><option value="30">30&deg;</option></select></div>
+            <div class="field two"><button class="button" id="take" type="button" style="width:100%">Record 0&deg;</button></div>
+          </div>
+          <div id="byturn" class="panel" hidden>
+            <div class="field"><label for="seconds">Seconds per turn</label><input id="seconds" type="text" inputmode="decimal" value="60" autocomplete="off" /></div>
+            <div class="field two"><button class="button" id="spin" type="button" style="width:100%">Start the turn</button></div>
+          </div>
+          <p id="note" role="status" style="min-height:1.6em"></p>
+        </div>
+        <figure>
+          <svg class="polar" id="polar" viewBox="0 0 400 400" role="img"></svg>
+          <dl class="facts">
+            <div><dt>Strongest at</dt><dd id="peak"></dd></div>
+            <div><dt>Beamwidth, &minus;3 dB</dt><dd id="beam"></dd></div>
+            <div><dt>Front to back</dt><dd id="back"></dd></div>
+            <div><dt>Readings</dt><dd id="count">0</dd></div>
+          </dl>
+          <div class="row" style="margin-top:0"><div class="field"><label for="depth" class="sr">Depth of the chart</label><select id="depth"><option value="20">Show 20 dB</option><option value="30" selected>Show 30 dB</option><option value="40">Show 40 dB</option></select></div><button class="button plain small" id="csv" type="button">Save as CSV</button><button class="button plain small" id="clear" type="button">Clear</button></div>
+          <details class="more"><summary>Show the readings</summary><div class="scroll" style="max-height:20rem"><table><thead><tr><th scope="col">Angle</th><th scope="col" class="num">Level</th><th scope="col" class="num">Below the strongest</th></tr></thead><tbody id="readings"></tbody></table></div></details>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="wrap wide columns">
+      <div>
+        <h2>How to measure</h2>
+        <ol class="steps">
+          <li>Find a steady signal to measure: a signal generator with a small antenna, or a beacon or broadcast station a few kilometres away. Never transmit without a licence where one is needed.</li>
+          <li>Put the source in the far field. The distance should be at least 2D&sup2;/&lambda; and ten wavelengths, where D is the largest size of your antenna.</li>
+          <li>Mount your antenna on something that turns, clear of walls and people, and point it at the source.</li>
+          <li>Set the gain so the level reads between &minus;40 and &minus;15 dB with the antenna pointing at the source. Then do not touch the gain again.</li>
+          <li>Record, turn by one step, stand clear, and repeat until the circle is closed.</li>
+        </ol>
+      </div>
+      <div>
+        <h2>How far to trust it</h2>
+        <p>Without an anechoic chamber, reflections from the ground and buildings add ripple of a few dB, and nulls look shallower than they are. The main lobe and beamwidth usually come out well. Deep side lobes do not.</p>
+        <p>For a steady turn, start the motor and the recording at the same moment, and enter the time of one full turn.</p>
+        <p>The RTL-SDR stops at 1766 MHz. For the 2.4 GHz patch or the X-band horn on this site you need a downconverter in front of it.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap wide">
+    <p>These tools only receive. Everything is decoded on your own device and nothing is uploaded. Some countries limit what you may listen to, so check your local rules. Do not use the results for navigation or safety.</p>
+    <nav aria-label="Footer">
+      <a href="index.html">SDR Lab</a>
+      <a href="spectrum.html">Spectrum</a>
+      <a href="radio.html">Radio</a>
+      <a href="aircraft.html">Aircraft</a>
+      <a href="satellites.html">Weather satellites</a>
+      <a href="pattern.html">Antenna pattern</a>
+      <a href="gnuradio.html">GNU Radio</a>
+      <a href="../index.html">Antenna Lab</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="js/dsp.js"></script>
+<script src="vendor/webrtlsdr.js"></script>
+<script src="js/receiver.js"></script>
+<script src="js/scope.js"></script>
+<script src="js/pattern.js"></script>
+</body>
+</html>

@@ -1,0 +1,703 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Measures how fast the hydrogen in the Milky Way moves
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: hydrogen_line_demo
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Hydrogen line radio telescope (demo)
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: drift
+  id: variable_qtgui_check_box
+  parameters:
+    comment: ''
+    'false': 'False'
+    gui_hint: 2,3,1,1
+    label: Save a spectrum every 5 minutes
+    'true': 'True'
+    type: bool
+    value: 'False'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 280.0]
+    rotation: 0
+    state: enabled
+- name: galactic_latitude
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,2,1,2
+    label: Galactic latitude
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '-90'
+    step: '1'
+    stop: '90'
+    value: '0'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [152, 136.0]
+    rotation: 0
+    state: enabled
+- name: galactic_longitude
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,2
+    label: Galactic longitude
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '359'
+    value: '120'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 136.0]
+    rotation: 0
+    state: enabled
+- name: line
+  id: variable
+  parameters:
+    comment: Hydrogen at rest
+    value: 1420.405752e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [464, 8.0]
+    rotation: 0
+    state: enabled
+- name: peak
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 5,0,1,4
+    label: 'Strongest: '
+    type: string
+    value: ''''''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [360, 280.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Samples a second
+    value: 2.4e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [344, 8.0]
+    rotation: 0
+    state: enabled
+- name: size
+  id: variable
+  parameters:
+    comment: Points in a spectrum
+    value: '1024'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [648, 8.0]
+    rotation: 0
+    state: enabled
+- name: status
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 4,0,1,4
+    label: 'Measurement: '
+    type: string
+    value: '''starting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 280.0]
+    rotation: 0
+    state: enabled
+- name: cut
+  id: blocks_stream_to_vector
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    num_items: size
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [584, 624.0]
+    rotation: 0
+    state: enabled
+- name: half_second
+  id: blocks_integrate_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Adds up half a second
+    decim: int(samp_rate/size/2)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: size
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1440, 600.0]
+    rotation: 0
+    state: enabled
+- name: hydrogen
+  id: qtgui_vector_sink_f
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '1.0'
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    grid: 'True'
+    gui_hint: 6,0,8,4
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Hydrogen, by speed"'
+    nconnections: '1'
+    ref_level: '0'
+    showports: 'False'
+    update_time: '0.2'
+    vlen: size
+    width1: '2'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    x_axis_label: '"Speed, km/s (minus: towards us)"'
+    x_start: '-200'
+    x_step: 400/size
+    x_units: '""'
+    y_axis_label: '"Kelvin"'
+    y_units: '""'
+    ymax: '100'
+    ymin: '-10'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2000, 568.0]
+    rotation: 0
+    state: enabled
+- name: meter
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Averages spectra around the hydrogen line, compares them\
+      \ with a reference and turns frequency into speed.\"\"\"\nimport os\nimport\
+      \ time\nimport numpy as np\nimport pmt\nfrom gnuradio import gr\n\nLINE = 1420.405752e6\
+      \                                                 # Hz, where hydrogen at rest\
+      \ is heard\nC = 299792.458                                                 \
+      \      # km/s\n\n\nclass blk(gr.interp_block):\n    def __init__(self, size=1024,\
+      \ samp_rate=2.4e6, centre=LINE, seconds=0.5, receiver_noise=150.0, correction=0.0,\n\
+      \                 place='', drift_minutes=0.0, folder='~/sdr-lab'):\n      \
+      \  gr.interp_block.__init__(self, name='Hydrogen spectrometer', in_sig=[(np.float32,\
+      \ size)], out_sig=[(np.float32, size)], interp=2)\n        self.size, self.seconds,\
+      \ self.receiver_noise = size, seconds, receiver_noise\n        self.correction,\
+      \ self.place, self.drift_minutes, self.folder = correction, place, drift_minutes,\
+      \ folder\n        self.freq = centre + (size / 2 - 1 - np.arange(size)) * samp_rate\
+      \ / size            # high to low: low is moving away\n        self.speed =\
+      \ C * (LINE - self.freq) / LINE\n        self.axis = -200 + np.arange(size)\
+      \ * 400 / size              # the plot: -200 to 200 km/s\n        self.sum,\
+      \ self.n, self.reference = np.zeros(size), 0, None\n        self.message_port_register_in(pmt.intern('button'))\n\
+      \        self.set_msg_handler(pmt.intern('button'), self.press)\n        for\
+      \ port in ('status', 'peak'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def say(self, port, text):\n        self.message_port_pub(pmt.intern(port),\
+      \ pmt.cons(pmt.intern(port), pmt.intern(text)))\n\n    def press(self, msg):\n\
+      \        name = pmt.to_python(pmt.car(msg))\n        if name == 'reference'\
+      \ and self.n:\n            self.reference = self.sum / self.n\n        if name\
+      \ == 'save' and self.n:\n            self.save()\n        else:\n          \
+      \  self.sum, self.n = np.zeros(self.size), 0\n\n    def temperature(self):\n\
+      \        \"\"\"Extra noise in kelvin compared with the reference, and what is\
+      \ left of the noise\"\"\"\n        ratio = self.sum / self.n / (np.median(self.sum)\
+      \ / self.n if self.reference is None else self.reference)\n        t = np.convolve(np.pad(self.receiver_noise\
+      \ * (ratio - 1), 1, 'edge'), np.ones(3) / 3, 'valid')\n        if self.reference\
+      \ is None:\n            return t, 0.0\n        edge = np.r_[self.size // 50:self.size\
+      \ // 8, self.size - self.size // 8:self.size - self.size // 50]\n        x =\
+      \ np.arange(self.size)                                     # no hydrogen moves\
+      \ this fast, so the edges are the zero line\n        t = t - np.polyval(np.polyfit(edge,\
+      \ t[edge], 1), x)\n        return t, float(np.std(t[edge]))\n\n    def work(self,\
+      \ input_items, output_items):\n        for i, spectrum in enumerate(input_items[0]):\n\
+      \            s = spectrum[::-1].astype(float)\n            c = self.size //\
+      \ 2 - 1\n            s[c - 1:c + 2] = np.linspace(s[c - 2], s[c + 2], 5)[1:4]\
+      \  # the dongle's own spike in the middle\n            self.sum += s\n     \
+      \       self.n += 1\n            t, noise = self.temperature()\n           \
+      \ output_items[0][2 * i:2 * i + 2] = np.interp(self.axis, self.speed + self.correction,\
+      \ t)  # twice, because the plot in GNU Radio 3.10.9 shows the second one\n \
+      \           seconds = self.n * self.seconds\n            if self.reference is\
+      \ None:\n                self.say('status', '%.0f s. Point at empty sky, wait\
+      \ a minute, press Take reference' % seconds)\n                self.say('peak',\
+      \ 'needs a reference first')\n            else:\n                k = int(np.argmax(t))\n\
+      \                self.say('status', 'averaged %.0f s, noise %.1f K' % (seconds,\
+      \ noise))\n                self.say('peak', '%.0f K at %+.0f km/s' % (t[k],\
+      \ self.speed[k] + self.correction) if t[k] > 5 * noise else 'nothing above the\
+      \ noise yet')\n                if self.drift_minutes and seconds >= 60 * self.drift_minutes:\n\
+      \                    self.add_row(t)\n                    self.sum, self.n =\
+      \ np.zeros(self.size), 0\n        return 2 * len(input_items[0])\n\n    def\
+      \ path(self, name):\n        folder = os.path.expanduser(self.folder)\n    \
+      \    os.makedirs(folder, exist_ok=True)\n        return os.path.join(folder,\
+      \ time.strftime(name, time.gmtime()))\n\n    def save(self):\n        t, noise\
+      \ = self.temperature()\n        path = self.path('hydrogen_%Y-%m-%d_%H%M%S.csv')\n\
+      \        ref = np.ones(self.size) if self.reference is None else self.reference\n\
+      \        with open(path, 'w', encoding='utf-8') as f:\n            f.write('#\
+      \ %s UTC, %s, averaged %.0f s, noise %.2f K\\n' % (time.strftime('%Y-%m-%d %H:%M:%S',\
+      \ time.gmtime()), self.place, self.n * self.seconds, noise))\n            f.write('speed_km_s,frequency_MHz,temperature_K,power,reference\\\
+      n')\n            for row in zip(self.speed + self.correction, self.freq / 1e6,\
+      \ t, self.sum / self.n, ref):\n                f.write('%.2f,%.6f,%.3f,%.6g,%.6g\\\
+      n' % row)\n        print('Saved', path.encode('ascii', 'replace').decode())\n\
+      \n    def add_row(self, t):                                            # one\
+      \ line per spectrum while the sky turns past the antenna\n        grid = np.arange(-200,\
+      \ 201)\n        path = self.path('hydrogen_drift_%Y-%m-%d.csv')\n        new\
+      \ = not os.path.exists(path)\n        with open(path, 'a', encoding='utf-8')\
+      \ as f:\n            if new:\n                f.write('time_utc,direction,'\
+      \ + ','.join('%d km/s' % v for v in grid) + '\\n')\n            values = np.interp(grid,\
+      \ self.speed + self.correction, t)\n            f.write(time.strftime('%Y-%m-%d\
+      \ %H:%M:%S', time.gmtime()) + ',\"%s\",' % self.place + ','.join('%.2f' % v\
+      \ for v in values) + '\\n')\n        print('Added a row to', path.encode('ascii',\
+      \ 'replace').decode())\n"
+    affinity: ''
+    alias: ''
+    centre: line
+    comment: ''
+    correction: '0.0'
+    drift_minutes: 5 if drift else 0
+    folder: '''~/sdr-lab'''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    place: '''simulation, galactic longitude %d, latitude %d'' % (galactic_longitude,
+      galactic_latitude)'
+    receiver_noise: '150'
+    samp_rate: samp_rate
+    seconds: '0.5'
+    size: size
+  states:
+    _io_cache: ('Hydrogen spectrometer', 'blk', [('size', '1024'), ('samp_rate', '2400000.0'),
+      ('centre', '1420405752.0'), ('seconds', '0.5'), ('receiver_noise', '150.0'),
+      ('correction', '0.0'), ('place', "''"), ('drift_minutes', '0.0'), ('folder',
+      "'~/sdr-lab'")], [('0', 'float', 1024), ('button', 'message', 1)], [('0', 'float',
+      1024), ('peak', 'message', 1), ('status', 'message', 1)], '', ['correction',
+      'drift_minutes', 'folder', 'place', 'receiver_noise', 'seconds', 'size'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1688, 552.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: 'Demo: a simple model of the Milky Way, no dongle needed. It starts on empty
+      sky to take the reference, then follows the sliders.'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [184, 8.0]
+    rotation: 0
+    state: enabled
+- name: pace
+  id: blocks_throttle2
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    ignoretag: 'True'
+    limit: auto
+    maximum: '0.1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samples_per_second: samp_rate
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [256, 608.0]
+    rotation: 0
+    state: enabled
+- name: power
+  id: blocks_complex_to_mag_squared
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: size
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1208, 616.0]
+    rotation: 0
+    state: enabled
+- name: raw
+  id: qtgui_freq_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    autoscale: 'False'
+    average: '0.05'
+    axislabels: 'True'
+    bw: samp_rate
+    color1: '"blue"'
+    color10: '"dark blue"'
+    color2: '"red"'
+    color3: '"green"'
+    color4: '"black"'
+    color5: '"cyan"'
+    color6: '"magenta"'
+    color7: '"yellow"'
+    color8: '"dark red"'
+    color9: '"dark green"'
+    comment: ''
+    ctrlpanel: 'False'
+    fc: line
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'True'
+    gui_hint: 14,0,5,4
+    label: Relative Gain
+    label1: ''
+    label10: ''''''
+    label2: ''''''
+    label3: ''''''
+    label4: ''''''
+    label5: ''''''
+    label6: ''''''
+    label7: ''''''
+    label8: ''''''
+    label9: ''''''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"What the receiver hears"'
+    nconnections: '1'
+    norm_window: 'False'
+    showports: 'False'
+    tr_chan: '0'
+    tr_level: '0.0'
+    tr_mode: qtgui.TRIG_MODE_FREE
+    tr_tag: '""'
+    type: complex
+    units: dB
+    update_time: '0.10'
+    width1: '1'
+    width10: '1'
+    width2: '1'
+    width3: '1'
+    width4: '1'
+    width5: '1'
+    width6: '1'
+    width7: '1'
+    width8: '1'
+    width9: '1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+    ymax: '-20'
+    ymin: '-80'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [496, 432.0]
+    rotation: 0
+    state: enabled
+- name: save
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 2,2,1,1
+    label: Save as CSV
+    msgName: save
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1440, 432.0]
+    rotation: 0
+    state: enabled
+- name: set_peak
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''peak'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2072, 792.0]
+    rotation: 0
+    state: enabled
+- name: set_status
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''status'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [2064, 752.0]
+    rotation: 0
+    state: enabled
+- name: sky
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"A made-up hydrogen sky: a simple Milky Way seen by a horn\
+      \ antenna and a noisy receiver.\"\"\"\nimport numpy as np\nimport pmt\nfrom\
+      \ gnuradio import gr\n\n\ndef milky_way(longitude, latitude, speeds, beam=18.0):\n\
+      \    \"\"\"Brightness in kelvin at each speed. Gas circles the centre at 220\
+      \ km/s, in four spiral arms.\"\"\"\n    s = np.arange(0.1, 25, 0.1)        \
+      \                              # distance from us in kpc\n    total, weights,\
+      \ home = np.zeros(len(speeds)), 0.0, 8.2\n    for off in np.linspace(-beam,\
+      \ beam, 9):                          # the antenna sees a wide patch of sky\n\
+      \        l, b = np.radians(longitude), np.radians(latitude + off)\n        x,\
+      \ y, z = home - s * np.cos(b) * np.cos(l), s * np.cos(b) * np.sin(l), s * np.sin(b)\n\
+      \        r = np.maximum(np.hypot(x, y), 0.3)\n        arms = 1 + 0.75 * np.cos(4\
+      \ * (np.arctan2(y, x) - np.log(r / home) / np.tan(np.radians(12.5))) + 0.6)\n\
+      \        thick = 0.14 * np.maximum(1, np.exp((r - home) / 7))\n        gas =\
+      \ 0.45 * arms * np.exp(-np.maximum(0, r - 12) / 3) * np.clip((r - 2) / 2, 0.1,\
+      \ 1) * np.exp(-z * z / (2 * thick ** 2))\n        v = home * np.sin(l) * np.cos(b)\
+      \ * (220 * np.minimum(1, r / 1.5) / r - 220 / home)\n        lines = np.exp(-(speeds[:,\
+      \ None] - v) ** 2 / (2 * 8.0 ** 2)) / (8.0 * np.sqrt(2 * np.pi))\n        column\
+      \ = lines @ gas * 0.1 * 3.086e21                        # atoms per cm2 at each\
+      \ speed\n        weight = np.exp(-4 * np.log(2) * (off / beam) ** 2)\n     \
+      \   total += weight * 130 * (1 - np.exp(-column / (1.823e18 * 130)))\n     \
+      \   weights += weight\n    return total / weights\n\n\nclass blk(gr.sync_block):\n\
+      \    def __init__(self, samp_rate=2.4e6, galactic_longitude=120.0, galactic_latitude=0.0,\
+      \ receiver_noise=150.0, reference_seconds=8.0):\n        gr.sync_block.__init__(self,\
+      \ name='Simulated hydrogen sky', in_sig=None, out_sig=[np.complex64])\n    \
+      \    self.fs, self.receiver_noise, self.reference_seconds = samp_rate, receiver_noise,\
+      \ reference_seconds\n        self.galactic_longitude, self.galactic_latitude\
+      \ = galactic_longitude, galactic_latitude\n        self.rng, self.made, self.key,\
+      \ self.shape = np.random.default_rng(), 0, None, None\n        self.block, self.at\
+      \ = np.zeros(0, np.complex64), 0\n        self.message_port_register_out(pmt.intern('cue'))\n\
+      \        self.set_output_multiple(4096)\n\n    def refresh(self):\n        empty\
+      \ = self.made < self.reference_seconds * self.fs         # starts on empty sky,\
+      \ so there is a reference\n        key = 'empty' if empty else (self.galactic_longitude,\
+      \ self.galactic_latitude)\n        if key == self.key:\n            return\n\
+      \        if self.key == 'empty':\n            self.message_port_pub(pmt.intern('cue'),\
+      \ pmt.cons(pmt.intern('reference'), pmt.from_long(1)))\n        self.key = key\n\
+      \        f = np.fft.fftfreq(8192, 1 / self.fs)\n        speeds = np.arange(-300.0,\
+      \ 301.0, 1.0)\n        line = np.zeros(len(speeds)) if empty else milky_way(key[0],\
+      \ key[1], speeds)\n        t = self.receiver_noise + np.interp(-f / 1420.405752e6\
+      \ * 299792.458, speeds, line)\n        filters = (1 + 0.12 * np.cos(f / 3.1e5\
+      \ + 1)) / (1 + (f / 1.12e6) ** 16)              # no receiver is equally loud\
+      \ everywhere\n        self.shape = (0.08 * np.sqrt(t / self.receiver_noise *\
+      \ filters * 8192 / 2)).astype(np.float32)\n\n    def work(self, input_items,\
+      \ output_items):\n        out = output_items[0]\n        n = 0\n        while\
+      \ n < len(out):\n            if self.at >= len(self.block):\n              \
+      \  self.refresh()\n                z = self.rng.standard_normal(16384, np.float32).view(np.complex64)\n\
+      \                self.block, self.at = np.fft.ifft(z * self.shape).astype(np.complex64),\
+      \ 0\n            k = min(len(out) - n, len(self.block) - self.at)\n        \
+      \    out[n:n + k] = self.block[self.at:self.at + k]\n            self.at +=\
+      \ k\n            self.made += k\n            n += k\n        return n\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    galactic_latitude: galactic_latitude
+    galactic_longitude: galactic_longitude
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    receiver_noise: '150'
+    reference_seconds: '8'
+    samp_rate: samp_rate
+  states:
+    _io_cache: ('Simulated hydrogen sky', 'blk', [('samp_rate', '2400000.0'), ('galactic_longitude',
+      '120.0'), ('galactic_latitude', '0.0'), ('receiver_noise', '150.0'), ('reference_seconds',
+      '8.0')], [], [('0', 'complex', 1), ('cue', 'message', 1)], '', ['galactic_latitude',
+      'galactic_longitude', 'receiver_noise', 'reference_seconds'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 584.0]
+    rotation: 0
+    state: enabled
+- name: spectrum
+  id: fft_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    fft_size: size
+    forward: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nthreads: '1'
+    shift: 'True'
+    type: complex
+    window: window.blackmanharris(size)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [848, 584.0]
+    rotation: 0
+    state: enabled
+- name: start_again
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 2,1,1,1
+    label: Start again
+    msgName: restart
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1200, 432.0]
+    rotation: 0
+    state: enabled
+- name: take_reference
+  id: variable_qtgui_msg_push_button
+  parameters:
+    comment: ''
+    gui_hint: 2,0,1,1
+    label: Take reference
+    msgName: reference
+    relBackgroundColor: default
+    relFontColor: default
+    type: int
+    value: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [904, 432.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [cut, '0', spectrum, '0']
+- [half_second, '0', meter, '0']
+- [meter, '0', hydrogen, '0']
+- [meter, peak, set_peak, inpair]
+- [meter, status, set_status, inpair]
+- [pace, '0', cut, '0']
+- [pace, '0', raw, '0']
+- [power, '0', half_second, '0']
+- [save, pressed, meter, button]
+- [sky, '0', pace, '0']
+- [sky, cue, meter, button]
+- [spectrum, '0', power, '0']
+- [start_again, pressed, meter, button]
+- [take_reference, pressed, meter, button]
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

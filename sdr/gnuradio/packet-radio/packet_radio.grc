@@ -1,0 +1,1011 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Reads text and positions sent by radio amateurs and the Space Station
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: packet_radio
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Packet radio
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: count
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,1,1,1
+    label: 'Packets read: '
+    type: string
+    value: '''0'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,0,1,1
+    label: Gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '49'
+    value: '40'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 8.0]
+    rotation: 0
+    state: enabled
+- name: mhz
+  id: variable_qtgui_chooser
+  parameters:
+    comment: ''
+    gui_hint: 0,0,1,1
+    label: Channel
+    label0: ''
+    label1: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    labels: '[''Space Station, 437.825 MHz'', ''Space Station and others, 145.825
+      MHz'', ''Ground stations, Europe, 144.800 MHz'', ''Ground stations, Americas,
+      144.390 MHz'', ''Ground stations, Australia, 145.175 MHz'']'
+    num_opts: '0'
+    option0: '0'
+    option1: '1'
+    option2: '2'
+    option3: '3'
+    option4: '4'
+    options: '[437.825, 145.825, 144.8, 144.39, 145.175]'
+    orient: Qt.QVBoxLayout
+    type: real
+    value: '437.825'
+    widget: combo_box
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 8.0]
+    rotation: 0
+    state: enabled
+- name: offset
+  id: variable
+  parameters:
+    comment: Tune beside the channel
+    value: 200e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [472, 8.0]
+    rotation: 0
+    state: enabled
+- name: packets
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 9,0,5,2
+    label: ' '
+    type: string
+    value: '''Nothing heard yet'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [136, 152.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Samples a second
+    value: 1.2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [352, 8.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,1,1,1
+    label: Volume
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.02'
+    stop: '1'
+    value: '0.1'
+    widget: slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1208, 8.0]
+    rotation: 0
+    state: enabled
+- name: width
+  id: variable
+  parameters:
+    comment: Wider on 437 MHz, where a satellite shifts by up to 10 kHz
+    value: 16e3 if mhz > 400 else 8e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [608, 8.0]
+    rotation: 0
+    state: enabled
+- name: bits
+  id: digital_binary_slicer_fb
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [928, 712.0]
+    rotation: 0
+    state: enabled
+- name: centre
+  id: dc_blocker_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Removes the Doppler shift
+    length: '480'
+    long_form: 'True'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [920, 464.0]
+    rotation: 0
+    state: enabled
+- name: changes
+  id: digital_diff_decoder_bb
+  parameters:
+    affinity: ''
+    alias: ''
+    coding: digital.DIFF_NRZI
+    comment: A change of tone is a 0
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    modulus: '2'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1096, 696.0]
+    rotation: 0
+    state: enabled
+- name: channel
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: offset
+    comment: Pick the channel, down to 48 kHz
+    decim: '25'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1, samp_rate, width, 5e3)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [304, 448.0]
+    rotation: 0
+    state: enabled
+- name: clip
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Cuts off noise clicks
+    hi: '3'
+    lo: '-3'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1104, 464.0]
+    rotation: 0
+    state: enabled
+- name: clock
+  id: digital_symbol_sync_xx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: 1200 bits a second
+    constellation: digital.constellation_bpsk().base()
+    damping: '1.0'
+    loop_bw: '0.06'
+    max_dev: '0.2'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nfilters: '128'
+    osps: '1'
+    pfb_mf_taps: '[]'
+    resamp_type: digital.IR_MMSE_8TAP
+    sps: '10'
+    ted_gain: '1.0'
+    ted_type: digital.TED_ZERO_CROSSING
+    type: ff
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [624, 640.0]
+    rotation: 0
+    state: enabled
+- name: dongle
+  id: rtlsdr_source
+  parameters:
+    affinity: ''
+    alias: ''
+    ant0: ''
+    ant1: ''
+    ant10: ''
+    ant11: ''
+    ant12: ''
+    ant13: ''
+    ant14: ''
+    ant15: ''
+    ant16: ''
+    ant17: ''
+    ant18: ''
+    ant19: ''
+    ant2: ''
+    ant20: ''
+    ant21: ''
+    ant22: ''
+    ant23: ''
+    ant24: ''
+    ant25: ''
+    ant26: ''
+    ant27: ''
+    ant28: ''
+    ant29: ''
+    ant3: ''
+    ant30: ''
+    ant31: ''
+    ant4: ''
+    ant5: ''
+    ant6: ''
+    ant7: ''
+    ant8: ''
+    ant9: ''
+    args: '"rtl=0"'
+    bb_gain0: '20'
+    bb_gain1: '20'
+    bb_gain10: '20'
+    bb_gain11: '20'
+    bb_gain12: '20'
+    bb_gain13: '20'
+    bb_gain14: '20'
+    bb_gain15: '20'
+    bb_gain16: '20'
+    bb_gain17: '20'
+    bb_gain18: '20'
+    bb_gain19: '20'
+    bb_gain2: '20'
+    bb_gain20: '20'
+    bb_gain21: '20'
+    bb_gain22: '20'
+    bb_gain23: '20'
+    bb_gain24: '20'
+    bb_gain25: '20'
+    bb_gain26: '20'
+    bb_gain27: '20'
+    bb_gain28: '20'
+    bb_gain29: '20'
+    bb_gain3: '20'
+    bb_gain30: '20'
+    bb_gain31: '20'
+    bb_gain4: '20'
+    bb_gain5: '20'
+    bb_gain6: '20'
+    bb_gain7: '20'
+    bb_gain8: '20'
+    bb_gain9: '20'
+    bw0: '0'
+    bw1: '0'
+    bw10: '0'
+    bw11: '0'
+    bw12: '0'
+    bw13: '0'
+    bw14: '0'
+    bw15: '0'
+    bw16: '0'
+    bw17: '0'
+    bw18: '0'
+    bw19: '0'
+    bw2: '0'
+    bw20: '0'
+    bw21: '0'
+    bw22: '0'
+    bw23: '0'
+    bw24: '0'
+    bw25: '0'
+    bw26: '0'
+    bw27: '0'
+    bw28: '0'
+    bw29: '0'
+    bw3: '0'
+    bw30: '0'
+    bw31: '0'
+    bw4: '0'
+    bw5: '0'
+    bw6: '0'
+    bw7: '0'
+    bw8: '0'
+    bw9: '0'
+    clock_source0: ''
+    clock_source1: ''
+    clock_source2: ''
+    clock_source3: ''
+    clock_source4: ''
+    clock_source5: ''
+    clock_source6: ''
+    clock_source7: ''
+    comment: ''
+    corr0: '0'
+    corr1: '0'
+    corr10: '0'
+    corr11: '0'
+    corr12: '0'
+    corr13: '0'
+    corr14: '0'
+    corr15: '0'
+    corr16: '0'
+    corr17: '0'
+    corr18: '0'
+    corr19: '0'
+    corr2: '0'
+    corr20: '0'
+    corr21: '0'
+    corr22: '0'
+    corr23: '0'
+    corr24: '0'
+    corr25: '0'
+    corr26: '0'
+    corr27: '0'
+    corr28: '0'
+    corr29: '0'
+    corr3: '0'
+    corr30: '0'
+    corr31: '0'
+    corr4: '0'
+    corr5: '0'
+    corr6: '0'
+    corr7: '0'
+    corr8: '0'
+    corr9: '0'
+    dc_offset_mode0: '0'
+    dc_offset_mode1: '0'
+    dc_offset_mode10: '0'
+    dc_offset_mode11: '0'
+    dc_offset_mode12: '0'
+    dc_offset_mode13: '0'
+    dc_offset_mode14: '0'
+    dc_offset_mode15: '0'
+    dc_offset_mode16: '0'
+    dc_offset_mode17: '0'
+    dc_offset_mode18: '0'
+    dc_offset_mode19: '0'
+    dc_offset_mode2: '0'
+    dc_offset_mode20: '0'
+    dc_offset_mode21: '0'
+    dc_offset_mode22: '0'
+    dc_offset_mode23: '0'
+    dc_offset_mode24: '0'
+    dc_offset_mode25: '0'
+    dc_offset_mode26: '0'
+    dc_offset_mode27: '0'
+    dc_offset_mode28: '0'
+    dc_offset_mode29: '0'
+    dc_offset_mode3: '0'
+    dc_offset_mode30: '0'
+    dc_offset_mode31: '0'
+    dc_offset_mode4: '0'
+    dc_offset_mode5: '0'
+    dc_offset_mode6: '0'
+    dc_offset_mode7: '0'
+    dc_offset_mode8: '0'
+    dc_offset_mode9: '0'
+    freq0: mhz*1e6 - offset
+    freq1: 100e6
+    freq10: 100e6
+    freq11: 100e6
+    freq12: 100e6
+    freq13: 100e6
+    freq14: 100e6
+    freq15: 100e6
+    freq16: 100e6
+    freq17: 100e6
+    freq18: 100e6
+    freq19: 100e6
+    freq2: 100e6
+    freq20: 100e6
+    freq21: 100e6
+    freq22: 100e6
+    freq23: 100e6
+    freq24: 100e6
+    freq25: 100e6
+    freq26: 100e6
+    freq27: 100e6
+    freq28: 100e6
+    freq29: 100e6
+    freq3: 100e6
+    freq30: 100e6
+    freq31: 100e6
+    freq4: 100e6
+    freq5: 100e6
+    freq6: 100e6
+    freq7: 100e6
+    freq8: 100e6
+    freq9: 100e6
+    gain0: gain
+    gain1: '10'
+    gain10: '10'
+    gain11: '10'
+    gain12: '10'
+    gain13: '10'
+    gain14: '10'
+    gain15: '10'
+    gain16: '10'
+    gain17: '10'
+    gain18: '10'
+    gain19: '10'
+    gain2: '10'
+    gain20: '10'
+    gain21: '10'
+    gain22: '10'
+    gain23: '10'
+    gain24: '10'
+    gain25: '10'
+    gain26: '10'
+    gain27: '10'
+    gain28: '10'
+    gain29: '10'
+    gain3: '10'
+    gain30: '10'
+    gain31: '10'
+    gain4: '10'
+    gain5: '10'
+    gain6: '10'
+    gain7: '10'
+    gain8: '10'
+    gain9: '10'
+    gain_mode0: 'False'
+    gain_mode1: 'False'
+    gain_mode10: 'False'
+    gain_mode11: 'False'
+    gain_mode12: 'False'
+    gain_mode13: 'False'
+    gain_mode14: 'False'
+    gain_mode15: 'False'
+    gain_mode16: 'False'
+    gain_mode17: 'False'
+    gain_mode18: 'False'
+    gain_mode19: 'False'
+    gain_mode2: 'False'
+    gain_mode20: 'False'
+    gain_mode21: 'False'
+    gain_mode22: 'False'
+    gain_mode23: 'False'
+    gain_mode24: 'False'
+    gain_mode25: 'False'
+    gain_mode26: 'False'
+    gain_mode27: 'False'
+    gain_mode28: 'False'
+    gain_mode29: 'False'
+    gain_mode3: 'False'
+    gain_mode30: 'False'
+    gain_mode31: 'False'
+    gain_mode4: 'False'
+    gain_mode5: 'False'
+    gain_mode6: 'False'
+    gain_mode7: 'False'
+    gain_mode8: 'False'
+    gain_mode9: 'False'
+    if_gain0: '20'
+    if_gain1: '20'
+    if_gain10: '20'
+    if_gain11: '20'
+    if_gain12: '20'
+    if_gain13: '20'
+    if_gain14: '20'
+    if_gain15: '20'
+    if_gain16: '20'
+    if_gain17: '20'
+    if_gain18: '20'
+    if_gain19: '20'
+    if_gain2: '20'
+    if_gain20: '20'
+    if_gain21: '20'
+    if_gain22: '20'
+    if_gain23: '20'
+    if_gain24: '20'
+    if_gain25: '20'
+    if_gain26: '20'
+    if_gain27: '20'
+    if_gain28: '20'
+    if_gain29: '20'
+    if_gain3: '20'
+    if_gain30: '20'
+    if_gain31: '20'
+    if_gain4: '20'
+    if_gain5: '20'
+    if_gain6: '20'
+    if_gain7: '20'
+    if_gain8: '20'
+    if_gain9: '20'
+    iq_balance_mode0: '0'
+    iq_balance_mode1: '0'
+    iq_balance_mode10: '0'
+    iq_balance_mode11: '0'
+    iq_balance_mode12: '0'
+    iq_balance_mode13: '0'
+    iq_balance_mode14: '0'
+    iq_balance_mode15: '0'
+    iq_balance_mode16: '0'
+    iq_balance_mode17: '0'
+    iq_balance_mode18: '0'
+    iq_balance_mode19: '0'
+    iq_balance_mode2: '0'
+    iq_balance_mode20: '0'
+    iq_balance_mode21: '0'
+    iq_balance_mode22: '0'
+    iq_balance_mode23: '0'
+    iq_balance_mode24: '0'
+    iq_balance_mode25: '0'
+    iq_balance_mode26: '0'
+    iq_balance_mode27: '0'
+    iq_balance_mode28: '0'
+    iq_balance_mode29: '0'
+    iq_balance_mode3: '0'
+    iq_balance_mode30: '0'
+    iq_balance_mode31: '0'
+    iq_balance_mode4: '0'
+    iq_balance_mode5: '0'
+    iq_balance_mode6: '0'
+    iq_balance_mode7: '0'
+    iq_balance_mode8: '0'
+    iq_balance_mode9: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nchan: '1'
+    num_mboards: '1'
+    sample_rate: samp_rate
+    sync: sync
+    time_source0: ''
+    time_source1: ''
+    time_source2: ''
+    time_source3: ''
+    time_source4: ''
+    time_source5: ''
+    time_source6: ''
+    time_source7: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 392.0]
+    rotation: 0
+    state: enabled
+- name: fm
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 48e3/(2*math.pi*3e3)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 480.0]
+    rotation: 0
+    state: enabled
+- name: frames
+  id: digital_hdlc_deframer_bp
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Cuts out packets, checks the checksum
+    max: '400'
+    maxoutbuf: '0'
+    min: '16'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1368, 688.0]
+    rotation: 0
+    state: enabled
+- name: loudness
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    const: volume
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1088, 296.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Choose a channel and wait. The Space Station only sends while it passes
+      over you. Ground stations are heard all day near towns.
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [176, 8.0]
+    rotation: 0
+    state: enabled
+- name: reader
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Reads amateur packet radio (AX.25) and the position reports\
+      \ many stations send with it (APRS).\"\"\"\nimport os\nimport re\nimport time\n\
+      import pmt\nfrom gnuradio import gr\n\n\ndef callsign(b):\n    name = ''.join(chr(c\
+      \ >> 1) for c in b[:6]).strip()\n    number = b[6] >> 1 & 15\n    return name\
+      \ + ('-%d' % number if number else '')\n\n\ndef degrees(lat, lon):\n    return\
+      \ '%.4f %s, %.4f %s' % (abs(lat), 'N' if lat >= 0 else 'S', abs(lon), 'E' if\
+      \ lon >= 0 else 'W')\n\n\ndef mic_e(to, info):\n    \"\"\"The short position\
+      \ format of many handheld and car radios. Half of it is hidden in the destination\
+      \ callsign.\"\"\"\n    digits = ''\n    for c in to[:6]:\n        n = ord(c)\n\
+      \        digits += chr(n) if 48 <= n <= 57 else chr(n - 17) if 65 <= n <= 74\
+      \ else chr(n - 32) if 80 <= n <= 89 else '0'\n    lat = int(digits[:2]) + int(digits[2:])\
+      \ / 6000\n    lon = info[1] - 28 + (100 if to[4] >= 'P' else 0)\n    lon = lon\
+      \ - 80 if 180 <= lon <= 189 else lon - 190 if 190 <= lon <= 199 else lon\n \
+      \   lon += (info[2] - 28) % 60 / 60 + (info[3] - 28) / 6000\n    speed = (info[4]\
+      \ - 28) * 10 + (info[5] - 28) // 10\n    course = (info[5] - 28) % 10 * 100\
+      \ + info[6] - 28\n    where = degrees(lat if to[3] >= 'P' else -lat, -lon if\
+      \ to[5] >= 'P' else lon)\n    text = ''.join(chr(c) for c in info[9:] if 32\
+      \ <= c < 127).strip('`\\'\"]>= ')\n    return '%s, %d km/h towards %d degrees%s'\
+      \ % (where, round((speed % 800) * 1.852), course % 400, ', ' + text if text\
+      \ else '')\n\n\ndef explain(to, info):\n    text = ''.join(chr(c) if 32 <= c\
+      \ < 127 else ' ' for c in info).strip()\n    try:\n        if info[:1] in (b'`',\
+      \ b\"'\") and len(info) > 8 and len(to) >= 6:\n            return mic_e(to,\
+      \ info)\n        m = re.search(r'(\\d\\d)([\\d ]{2}\\.[\\d ]{2})([NS]).(\\d{3})([\\\
+      d ]{2}\\.[\\d ]{2})([EW]).(.*)', text)\n        if m and text[0] in '!=/@;)':\n\
+      \            lat = int(m[1]) + float(m[2].replace(' ', '0')) / 60\n        \
+      \    lon = int(m[4]) + float(m[5].replace(' ', '0')) / 60\n            where\
+      \ = degrees(lat if m[3] == 'N' else -lat, lon if m[6] == 'E' else -lon)\n  \
+      \          name = text[1:10].strip() + ' at ' if text[0] == ';' else ''\n  \
+      \          return name + where + (', ' + m[7].strip() if m[7].strip() else '')\n\
+      \        m = re.match(r'(?:[!=]|[/@]\\d{6}[zh/])[/\\\\]([!-{]{4})([!-{]{4}).[\
+      \ -{]{3}(.*)', text)\n        if m:                                        \
+      \                # the compressed format, in base 91\n            y, x = (sum((ord(c)\
+      \ - 33) * 91 ** (3 - i) for i, c in enumerate(part)) for part in (m[1], m[2]))\n\
+      \            return degrees(90 - y / 380926, x / 190463 - 180) + (', ' + m[3].strip()\
+      \ if m[3].strip() else '')\n        if text[:1] == ':' and len(text) > 10 and\
+      \ text[10] == ':':\n            return 'message to %s: %s' % (text[1:10].strip(),\
+      \ text[11:])\n        if text[:1] == '>':\n            return text[1:]\n   \
+      \ except (ValueError, IndexError):\n        pass\n    return text\n\n\nclass\
+      \ blk(gr.basic_block):\n    def __init__(self, folder='', lines=12):\n     \
+      \   gr.basic_block.__init__(self, name='Packet reader', in_sig=None, out_sig=None)\n\
+      \        self.folder, self.lines, self.shown, self.count = folder, lines, [],\
+      \ 0\n        self.message_port_register_in(pmt.intern('in'))\n        self.set_msg_handler(pmt.intern('in'),\
+      \ self.take)\n        for port in ('packets', 'count'):\n            self.message_port_register_out(pmt.intern(port))\n\
+      \n    def take(self, msg):\n        b = bytes(pmt.u8vector_elements(pmt.cdr(msg)))\n\
+      \        names, k = [], 0\n        while k + 7 <= len(b) and k < 70:\n     \
+      \       names.append((callsign(b[k:k + 7]), b[k + 6] >> 7))\n            k +=\
+      \ 7\n            if b[k - 1] & 1:\n                break\n        if len(names)\
+      \ < 2 or k + 1 >= len(b) or not all(re.match(r'^[A-Z0-9]{1,6}(-\\d+)?$', n)\
+      \ for n, _ in names):\n            return\n        info = b[k + 2:] if b[k]\
+      \ & 0xEF == 3 else b''                # text only comes in \"unnumbered information\"\
+      \ frames\n        to, sender = names[0][0], names[1][0]\n        via = [n for\
+      \ n, used in names[2:] if used]                   # the relays it has passed\
+      \ so far\n        line = '%s  %s%s: %s' % (time.strftime('%H:%M:%S'), sender,\
+      \ ' via ' + ', '.join(via) if via else '',\n                               \
+      \  explain(to, info) if info else 'connection control')\n        print(line)\n\
+      \        self.count += 1\n        self.shown = (self.shown + [line[:110]])[-self.lines:]\n\
+      \        self.say('packets', '\\n'.join(self.shown))\n        self.say('count',\
+      \ str(self.count))\n        if self.folder:\n            path = os.path.expanduser(self.folder)\n\
+      \            os.makedirs(path, exist_ok=True)\n            with open(os.path.join(path,\
+      \ time.strftime('packets_%Y-%m-%d.txt')), 'a', encoding='utf-8') as f:\n   \
+      \             f.write(line + '\\n')\n\n    def say(self, port, text):\n    \
+      \    self.message_port_pub(pmt.intern(port), pmt.cons(pmt.intern(port), pmt.intern(text)))\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    folder: '''~/sdr-lab'''
+    lines: '10'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    _io_cache: ('Packet reader', 'blk', [('folder', "''"), ('lines', '12')], [('in',
+      'message', 1)], [('count', 'message', 1), ('packets', 'message', 1)], '', ['folder',
+      'lines'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1640, 696.0]
+    rotation: 0
+    state: enabled
+- name: set_count
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''count'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1896, 768.0]
+    rotation: 0
+    state: enabled
+- name: set_packets
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''packets'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1888, 680.0]
+    rotation: 0
+    state: enabled
+- name: smooth
+  id: low_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: ''
+    cutoff_freq: '750'
+    decim: '1'
+    gain: '1'
+    interp: '1'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 12e3
+    type: fir_filter_fff
+    width: '375'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [312, 656.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1360, 296.0]
+    rotation: 0
+    state: enabled
+- name: tone_in
+  id: virtual_source
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tone
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [80, 704.0]
+    rotation: 0
+    state: enabled
+- name: tone_out
+  id: virtual_sink
+  parameters:
+    alias: ''
+    comment: ''
+    stream_id: tone
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1912, 480.0]
+    rotation: 0
+    state: enabled
+- name: tones
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: '1700'
+    comment: The two tones, 1200 and 2200 Hz
+    decim: '4'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: firdes.low_pass(1, 48e3, 1000, 600)
+    type: fcf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1296, 448.0]
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: 48e3
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '1024'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 2,0,7,2
+    int_max: '-20'
+    int_min: '-100'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"The channel"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.1'
+    wintype: window.WIN_BLACKMAN_hARRIS
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [640, 272.0]
+    rotation: 0
+    state: enabled
+- name: which_tone
+  id: analog_quadrature_demod_cf
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    gain: 12e3/(2*math.pi*500)
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1616, 480.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [bits, '0', changes, '0']
+- [centre, '0', clip, '0']
+- [centre, '0', loudness, '0']
+- [changes, '0', frames, '0']
+- [channel, '0', fm, '0']
+- [channel, '0', waterfall, '0']
+- [clip, '0', tones, '0']
+- [clock, '0', bits, '0']
+- [dongle, '0', channel, '0']
+- [fm, '0', centre, '0']
+- [frames, out, reader, in]
+- [loudness, '0', speaker, '0']
+- [reader, count, set_count, inpair]
+- [reader, packets, set_packets, inpair]
+- [smooth, '0', clock, '0']
+- [tone_in, '0', smooth, '0']
+- [tones, '0', which_tone, '0']
+- [which_tone, '0', tone_out, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2

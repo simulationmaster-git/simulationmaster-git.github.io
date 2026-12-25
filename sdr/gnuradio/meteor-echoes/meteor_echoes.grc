@@ -1,0 +1,913 @@
+options:
+  parameters:
+    author: Antenna Lab
+    catch_exceptions: 'True'
+    category: ''
+    cmake_opt: ''
+    comment: ''
+    copyright: ''
+    description: Hears and counts meteors by the radio waves they reflect
+    gen_cmake: 'On'
+    gen_linking: dynamic
+    generate_options: qt_gui
+    hier_block_src_path: '.:'
+    id: meteor_echoes
+    max_nouts: '0'
+    output_language: python
+    placement: (0,0)
+    qt_qss_theme: ''
+    realtime_scheduling: ''
+    run: 'True'
+    run_command: '{python} -u {filename}'
+    run_options: prompt
+    sizing_mode: fixed
+    thread_safe_setters: ''
+    title: Meteor echoes
+    window_size: (1100,760)
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 8.0]
+    rotation: 0
+    state: enabled
+
+blocks:
+- name: count
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 1,0,1,1
+    label: 'Counted: '
+    type: string
+    value: '''starting'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [8, 152.0]
+    rotation: 0
+    state: enabled
+- name: echoes
+  id: variable_qtgui_label
+  parameters:
+    comment: ''
+    formatter: None
+    gui_hint: 10,0,4,2
+    label: ' '
+    type: string
+    value: '''No echoes yet'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [192, 152.0]
+    rotation: 0
+    state: enabled
+- name: gain
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 0,1,1,1
+    label: Gain (dB)
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '1'
+    stop: '49'
+    value: '44'
+    widget: counter_slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [896, 8.0]
+    rotation: 0
+    state: enabled
+- name: hiss
+  id: variable
+  parameters:
+    comment: Loudness of the noise, measured by the counter
+    value: '1.0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1136, 8.0]
+    rotation: 0
+    state: enabled
+- name: mhz
+  id: variable_qtgui_entry
+  parameters:
+    comment: ''
+    entry_signal: editingFinished
+    gui_hint: 0,0,1,1
+    label: Transmitter (MHz)
+    type: real
+    value: '143.05'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [744, 8.0]
+    rotation: 0
+    state: enabled
+- name: offset
+  id: variable
+  parameters:
+    comment: Tune beside the signal
+    value: 200e3
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [448, 8.0]
+    rotation: 0
+    state: enabled
+- name: samp_rate
+  id: variable
+  parameters:
+    comment: Samples a second
+    value: 1.2e6
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [328, 8.0]
+    rotation: 0
+    state: enabled
+- name: tone
+  id: variable
+  parameters:
+    comment: The echoes sound at 1000 Hz
+    value: '1000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [576, 8.0]
+    rotation: 0
+    state: enabled
+- name: volume
+  id: variable_qtgui_range
+  parameters:
+    comment: ''
+    gui_hint: 1,1,1,1
+    label: Volume
+    min_len: '200'
+    orient: QtCore.Qt.Horizontal
+    rangeType: float
+    start: '0'
+    step: '0.02'
+    stop: '1'
+    value: '0.5'
+    widget: slider
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1008, 8.0]
+    rotation: 0
+    state: enabled
+- name: around_tone
+  id: band_pass_filter
+  parameters:
+    affinity: ''
+    alias: ''
+    beta: '6.76'
+    comment: Less hiss
+    decim: '1'
+    gain: '1'
+    high_cutoff_freq: tone + 300
+    interp: '1'
+    low_cutoff_freq: tone - 300
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    type: fir_filter_fff
+    width: '200'
+    win: window.WIN_HAMMING
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [944, 640.0]
+    rotation: 0
+    state: enabled
+- name: channel
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: offset - tone
+    comment: Pick the channel, down to 48 kHz
+    decim: '25'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: samp_rate
+    taps: firdes.low_pass(1, samp_rate, 8e3, 8e3)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [296, 448.0]
+    rotation: 0
+    state: enabled
+- name: counter
+  id: epy_block
+  parameters:
+    _source_code: "\"\"\"Finds meteor echoes: short bursts on a frequency that is\
+      \ normally silent.\"\"\"\nimport os\nimport time\nimport numpy as np\nimport\
+      \ pmt\nfrom gnuradio import gr\n\n\nclass blk(gr.sync_block):\n    def __init__(self,\
+      \ samp_rate=4000.0, threshold_db=13.0, lines=8, folder='~/sdr-lab'):\n     \
+      \   gr.sync_block.__init__(self, name='Meteor counter', in_sig=[np.complex64],\
+      \ out_sig=None)\n        self.fs, self.threshold_db, self.lines, self.folder\
+      \ = samp_rate, threshold_db, lines, folder\n        self.size, self.hop = 256,\
+      \ 128                               # 64 ms pieces, a new one every 32 ms\n\
+      \        self.window = np.hanning(self.size).astype(np.float32)\n        self.freq\
+      \ = np.fft.fftshift(np.fft.fftfreq(self.size, 1 / samp_rate))\n        self.keep\
+      \ = np.abs(self.freq) < 0.42 * samp_rate\n        self.freq = self.freq[self.keep]\n\
+      \        self.rest = np.zeros(0, np.complex64)\n        self.first, self.background\
+      \ = [], None                       # what each frequency sounds like without\
+      \ a meteor\n        self.echoes, self.before = [], None                    \
+      \      # echoes being followed: lists of (time, Hz, strength)\n        self.times,\
+      \ self.shown, self.pieces = [], [], 0\n        for port in ('count', 'echoes',\
+      \ 'hiss'):\n            self.message_port_register_out(pmt.intern(port))\n\n\
+      \    def say(self, port, text):\n        self.message_port_pub(pmt.intern(port),\
+      \ pmt.cons(pmt.intern(port), pmt.intern(text)))\n\n    def work(self, input_items,\
+      \ output_items):\n        x = np.concatenate([self.rest, input_items[0]])\n\
+      \        count = max(0, (len(x) - self.size) // self.hop + 1)\n        now =\
+      \ time.time()\n        for i in range(count):\n            piece = x[i * self.hop:i\
+      \ * self.hop + self.size]\n            p = np.abs(np.fft.fftshift(np.fft.fft(piece\
+      \ * self.window))[self.keep]) ** 2\n            self.look(p, now - (len(x) -\
+      \ i * self.hop - self.size / 2) / self.fs)\n        self.rest = x[count * self.hop:].copy()\n\
+      \        return len(input_items[0])\n\n    def look(self, p, t):\n        if\
+      \ self.background is None:\n            self.first.append(p)\n            if\
+      \ len(self.first) == 90:                                # the first three seconds\n\
+      \                self.background = np.median(self.first, axis=0) / 0.693\n \
+      \               self.say('count', 'listening')\n            return\n       \
+      \ self.pieces += 1\n        if self.pieces % 31 == 1:                      \
+      \              # once a second: how loud the noise is, in a 600 Hz sound\n \
+      \           hiss = np.sqrt(600 / self.fs * self.background.mean() / np.sum(self.window\
+      \ ** 2))\n            self.message_port_pub(pmt.intern('hiss'), pmt.cons(pmt.intern('hiss'),\
+      \ pmt.from_double(max(float(hiss), 1e-9))))\n        snr = p / self.background\n\
+      \        self.background += self.hop / self.fs / 30 * (np.minimum(p, 6 * self.background)\
+      \ - self.background)\n        high, low = 10 ** (self.threshold_db / 10), 10\
+      \ ** (self.threshold_db / 10 - 0.4)\n        taken = np.zeros(len(snr), bool)\n\
+      \        for e in list(self.echoes):                                  # follow\
+      \ the ones we know, also when they get weaker\n            gap = t - e[-1][0]\n\
+      \            near = ~taken & (np.abs(self.freq - e[-1][1]) < (100 if gap < 0.35\
+      \ else 30))\n            j = int(np.argmax(np.where(near, snr, 0)))\n      \
+      \      if snr[j] > (low if gap < 0.35 else high):\n                e.append((t,\
+      \ self.freq[j], snr[j]))\n                taken |= np.abs(self.freq - self.freq[j])\
+      \ < 70\n            elif gap > (2.5 if e[-1][0] - e[0][0] > 1 else 0.5):   \
+      \  # long ones may fade for a moment\n                self.finish(np.array(e))\n\
+      \                self.echoes.remove(e)\n        k = int(np.argmax(np.where(taken,\
+      \ 0, snr)))                  # anything new?\n        found = (t, self.freq[k],\
+      \ snr[k]) if snr[k] > high and not taken[k] else None\n        if found and\
+      \ self.before and abs(found[1] - self.before[1]) < 200:                 # two\
+      \ pieces in a row\n            young = [e for e in self.echoes if t - e[0][0]\
+      \ < 0.4]\n            if young:                                            \
+      \    # the meteor itself, then its trail\n                young[0].append(found)\n\
+      \            else:\n                self.echoes.append([self.before, found])\n\
+      \        self.before = found\n\n    def finish(self, e):\n        seconds =\
+      \ e[-1, 0] - e[0, 0] + self.hop / self.fs\n        doppler = float(np.average(e[:,\
+      \ 1], weights=e[:, 2]))\n        drift = float(np.polyfit(e[:, 0] - e[0, 0],\
+      \ e[:, 1], 1)[0]) if seconds > 1 else 0.0\n        level = 10 * np.log10(e[:,\
+      \ 2].max())\n        kind = 'meteor' if seconds < 8 else 'long, probably an\
+      \ aircraft'\n        utc = time.gmtime(e[0, 0])\n        if kind == 'meteor':\n\
+      \            self.times.append(e[0, 0])\n        line = '%s  %5.1f s  %+5.0f\
+      \ Hz  %2.0f dB  %s' % (time.strftime('%H:%M:%S', utc), seconds, doppler, level,\
+      \ kind)\n        print(line)\n        self.shown = (self.shown + [line])[-self.lines:]\n\
+      \        hour = sum(1 for t in self.times if t > time.time() - 3600)\n     \
+      \   self.say('echoes', '\\n'.join(self.shown))\n        self.say('count', '%d\
+      \ meteors in the last hour, %d since the start' % (hour, len(self.times)))\n\
+      \        if self.folder:\n            folder = os.path.expanduser(self.folder)\n\
+      \            os.makedirs(folder, exist_ok=True)\n            path = os.path.join(folder,\
+      \ time.strftime('meteors_%Y-%m-%d.csv', utc))\n            new = not os.path.exists(path)\n\
+      \            with open(path, 'a', encoding='utf-8') as f:\n                if\
+      \ new:\n                    f.write('time_utc,seconds,doppler_hz,drift_hz_per_s,snr_db,kind\\\
+      n')\n                f.write('%s,%.2f,%.0f,%.1f,%.1f,%s\\n' % (time.strftime('%Y-%m-%d\
+      \ %H:%M:%S', utc), seconds, doppler, drift, level, kind))\n"
+    affinity: ''
+    alias: ''
+    comment: ''
+    folder: '''~/sdr-lab'''
+    lines: '8'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: '4000'
+    threshold_db: '13'
+  states:
+    _io_cache: ('Meteor counter', 'blk', [('samp_rate', '4000.0'), ('threshold_db',
+      '13.0'), ('lines', '8'), ('folder', "'~/sdr-lab'")], [('0', 'complex', 1)],
+      [('hiss', 'message', 1), ('echoes', 'message', 1), ('count', 'message', 1)],
+      '', ['folder', 'lines', 'threshold_db'])
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [976, 456.0]
+    rotation: 0
+    state: enabled
+- name: dongle
+  id: rtlsdr_source
+  parameters:
+    affinity: ''
+    alias: ''
+    ant0: ''
+    ant1: ''
+    ant10: ''
+    ant11: ''
+    ant12: ''
+    ant13: ''
+    ant14: ''
+    ant15: ''
+    ant16: ''
+    ant17: ''
+    ant18: ''
+    ant19: ''
+    ant2: ''
+    ant20: ''
+    ant21: ''
+    ant22: ''
+    ant23: ''
+    ant24: ''
+    ant25: ''
+    ant26: ''
+    ant27: ''
+    ant28: ''
+    ant29: ''
+    ant3: ''
+    ant30: ''
+    ant31: ''
+    ant4: ''
+    ant5: ''
+    ant6: ''
+    ant7: ''
+    ant8: ''
+    ant9: ''
+    args: '"rtl=0"'
+    bb_gain0: '20'
+    bb_gain1: '20'
+    bb_gain10: '20'
+    bb_gain11: '20'
+    bb_gain12: '20'
+    bb_gain13: '20'
+    bb_gain14: '20'
+    bb_gain15: '20'
+    bb_gain16: '20'
+    bb_gain17: '20'
+    bb_gain18: '20'
+    bb_gain19: '20'
+    bb_gain2: '20'
+    bb_gain20: '20'
+    bb_gain21: '20'
+    bb_gain22: '20'
+    bb_gain23: '20'
+    bb_gain24: '20'
+    bb_gain25: '20'
+    bb_gain26: '20'
+    bb_gain27: '20'
+    bb_gain28: '20'
+    bb_gain29: '20'
+    bb_gain3: '20'
+    bb_gain30: '20'
+    bb_gain31: '20'
+    bb_gain4: '20'
+    bb_gain5: '20'
+    bb_gain6: '20'
+    bb_gain7: '20'
+    bb_gain8: '20'
+    bb_gain9: '20'
+    bw0: '0'
+    bw1: '0'
+    bw10: '0'
+    bw11: '0'
+    bw12: '0'
+    bw13: '0'
+    bw14: '0'
+    bw15: '0'
+    bw16: '0'
+    bw17: '0'
+    bw18: '0'
+    bw19: '0'
+    bw2: '0'
+    bw20: '0'
+    bw21: '0'
+    bw22: '0'
+    bw23: '0'
+    bw24: '0'
+    bw25: '0'
+    bw26: '0'
+    bw27: '0'
+    bw28: '0'
+    bw29: '0'
+    bw3: '0'
+    bw30: '0'
+    bw31: '0'
+    bw4: '0'
+    bw5: '0'
+    bw6: '0'
+    bw7: '0'
+    bw8: '0'
+    bw9: '0'
+    clock_source0: ''
+    clock_source1: ''
+    clock_source2: ''
+    clock_source3: ''
+    clock_source4: ''
+    clock_source5: ''
+    clock_source6: ''
+    clock_source7: ''
+    comment: ''
+    corr0: '0'
+    corr1: '0'
+    corr10: '0'
+    corr11: '0'
+    corr12: '0'
+    corr13: '0'
+    corr14: '0'
+    corr15: '0'
+    corr16: '0'
+    corr17: '0'
+    corr18: '0'
+    corr19: '0'
+    corr2: '0'
+    corr20: '0'
+    corr21: '0'
+    corr22: '0'
+    corr23: '0'
+    corr24: '0'
+    corr25: '0'
+    corr26: '0'
+    corr27: '0'
+    corr28: '0'
+    corr29: '0'
+    corr3: '0'
+    corr30: '0'
+    corr31: '0'
+    corr4: '0'
+    corr5: '0'
+    corr6: '0'
+    corr7: '0'
+    corr8: '0'
+    corr9: '0'
+    dc_offset_mode0: '0'
+    dc_offset_mode1: '0'
+    dc_offset_mode10: '0'
+    dc_offset_mode11: '0'
+    dc_offset_mode12: '0'
+    dc_offset_mode13: '0'
+    dc_offset_mode14: '0'
+    dc_offset_mode15: '0'
+    dc_offset_mode16: '0'
+    dc_offset_mode17: '0'
+    dc_offset_mode18: '0'
+    dc_offset_mode19: '0'
+    dc_offset_mode2: '0'
+    dc_offset_mode20: '0'
+    dc_offset_mode21: '0'
+    dc_offset_mode22: '0'
+    dc_offset_mode23: '0'
+    dc_offset_mode24: '0'
+    dc_offset_mode25: '0'
+    dc_offset_mode26: '0'
+    dc_offset_mode27: '0'
+    dc_offset_mode28: '0'
+    dc_offset_mode29: '0'
+    dc_offset_mode3: '0'
+    dc_offset_mode30: '0'
+    dc_offset_mode31: '0'
+    dc_offset_mode4: '0'
+    dc_offset_mode5: '0'
+    dc_offset_mode6: '0'
+    dc_offset_mode7: '0'
+    dc_offset_mode8: '0'
+    dc_offset_mode9: '0'
+    freq0: mhz*1e6 - offset
+    freq1: 100e6
+    freq10: 100e6
+    freq11: 100e6
+    freq12: 100e6
+    freq13: 100e6
+    freq14: 100e6
+    freq15: 100e6
+    freq16: 100e6
+    freq17: 100e6
+    freq18: 100e6
+    freq19: 100e6
+    freq2: 100e6
+    freq20: 100e6
+    freq21: 100e6
+    freq22: 100e6
+    freq23: 100e6
+    freq24: 100e6
+    freq25: 100e6
+    freq26: 100e6
+    freq27: 100e6
+    freq28: 100e6
+    freq29: 100e6
+    freq3: 100e6
+    freq30: 100e6
+    freq31: 100e6
+    freq4: 100e6
+    freq5: 100e6
+    freq6: 100e6
+    freq7: 100e6
+    freq8: 100e6
+    freq9: 100e6
+    gain0: gain
+    gain1: '10'
+    gain10: '10'
+    gain11: '10'
+    gain12: '10'
+    gain13: '10'
+    gain14: '10'
+    gain15: '10'
+    gain16: '10'
+    gain17: '10'
+    gain18: '10'
+    gain19: '10'
+    gain2: '10'
+    gain20: '10'
+    gain21: '10'
+    gain22: '10'
+    gain23: '10'
+    gain24: '10'
+    gain25: '10'
+    gain26: '10'
+    gain27: '10'
+    gain28: '10'
+    gain29: '10'
+    gain3: '10'
+    gain30: '10'
+    gain31: '10'
+    gain4: '10'
+    gain5: '10'
+    gain6: '10'
+    gain7: '10'
+    gain8: '10'
+    gain9: '10'
+    gain_mode0: 'False'
+    gain_mode1: 'False'
+    gain_mode10: 'False'
+    gain_mode11: 'False'
+    gain_mode12: 'False'
+    gain_mode13: 'False'
+    gain_mode14: 'False'
+    gain_mode15: 'False'
+    gain_mode16: 'False'
+    gain_mode17: 'False'
+    gain_mode18: 'False'
+    gain_mode19: 'False'
+    gain_mode2: 'False'
+    gain_mode20: 'False'
+    gain_mode21: 'False'
+    gain_mode22: 'False'
+    gain_mode23: 'False'
+    gain_mode24: 'False'
+    gain_mode25: 'False'
+    gain_mode26: 'False'
+    gain_mode27: 'False'
+    gain_mode28: 'False'
+    gain_mode29: 'False'
+    gain_mode3: 'False'
+    gain_mode30: 'False'
+    gain_mode31: 'False'
+    gain_mode4: 'False'
+    gain_mode5: 'False'
+    gain_mode6: 'False'
+    gain_mode7: 'False'
+    gain_mode8: 'False'
+    gain_mode9: 'False'
+    if_gain0: '20'
+    if_gain1: '20'
+    if_gain10: '20'
+    if_gain11: '20'
+    if_gain12: '20'
+    if_gain13: '20'
+    if_gain14: '20'
+    if_gain15: '20'
+    if_gain16: '20'
+    if_gain17: '20'
+    if_gain18: '20'
+    if_gain19: '20'
+    if_gain2: '20'
+    if_gain20: '20'
+    if_gain21: '20'
+    if_gain22: '20'
+    if_gain23: '20'
+    if_gain24: '20'
+    if_gain25: '20'
+    if_gain26: '20'
+    if_gain27: '20'
+    if_gain28: '20'
+    if_gain29: '20'
+    if_gain3: '20'
+    if_gain30: '20'
+    if_gain31: '20'
+    if_gain4: '20'
+    if_gain5: '20'
+    if_gain6: '20'
+    if_gain7: '20'
+    if_gain8: '20'
+    if_gain9: '20'
+    iq_balance_mode0: '0'
+    iq_balance_mode1: '0'
+    iq_balance_mode10: '0'
+    iq_balance_mode11: '0'
+    iq_balance_mode12: '0'
+    iq_balance_mode13: '0'
+    iq_balance_mode14: '0'
+    iq_balance_mode15: '0'
+    iq_balance_mode16: '0'
+    iq_balance_mode17: '0'
+    iq_balance_mode18: '0'
+    iq_balance_mode19: '0'
+    iq_balance_mode2: '0'
+    iq_balance_mode20: '0'
+    iq_balance_mode21: '0'
+    iq_balance_mode22: '0'
+    iq_balance_mode23: '0'
+    iq_balance_mode24: '0'
+    iq_balance_mode25: '0'
+    iq_balance_mode26: '0'
+    iq_balance_mode27: '0'
+    iq_balance_mode28: '0'
+    iq_balance_mode29: '0'
+    iq_balance_mode3: '0'
+    iq_balance_mode30: '0'
+    iq_balance_mode31: '0'
+    iq_balance_mode4: '0'
+    iq_balance_mode5: '0'
+    iq_balance_mode6: '0'
+    iq_balance_mode7: '0'
+    iq_balance_mode8: '0'
+    iq_balance_mode9: '0'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    nchan: '1'
+    num_mboards: '1'
+    sample_rate: samp_rate
+    sync: sync
+    time_source0: ''
+    time_source1: ''
+    time_source2: ''
+    time_source3: ''
+    time_source4: ''
+    time_source5: ''
+    time_source6: ''
+    time_source7: ''
+    type: fc32
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [16, 392.0]
+    rotation: 0
+    state: enabled
+- name: evened
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Noise at 0 dB
+    const: 14/hiss
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: complex
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1000, 288.0]
+    rotation: 0
+    state: enabled
+- name: limit
+  id: analog_rail_ff
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    hi: '0.7'
+    lo: '-0.7'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1592, 696.0]
+    rotation: 0
+    state: enabled
+- name: loudness
+  id: blocks_multiply_const_vxx
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: Same hiss at any gain
+    const: volume*0.05/hiss
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    type: float
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1288, 696.0]
+    rotation: 0
+    state: enabled
+- name: narrow
+  id: freq_xlating_fir_filter_xxx
+  parameters:
+    affinity: ''
+    alias: ''
+    center_freq: tone
+    comment: Only 4 kHz wide
+    decim: '12'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    samp_rate: 48e3
+    taps: firdes.low_pass(1, 48e3, 1700, 500)
+    type: ccf
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [616, 448.0]
+    rotation: 0
+    state: enabled
+- name: note_1
+  id: note
+  parameters:
+    alias: ''
+    comment: ''
+    note: Works in most of Europe. The GRAVES radar in France sends a steady signal
+      on 143.050 MHz. You are too far away to hear it, until a meteor reflects it.
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [168, 8.0]
+    rotation: 0
+    state: enabled
+- name: set_count
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''count'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1312, 392.0]
+    rotation: 0
+    state: enabled
+- name: set_echoes
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''echoes'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1304, 528.0]
+    rotation: 0
+    state: enabled
+- name: set_hiss
+  id: blocks_msgpair_to_var
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    target: '''hiss'''
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1320, 632.0]
+    rotation: 0
+    state: enabled
+- name: sound
+  id: blocks_complex_to_real
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    vlen: '1'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [688, 712.0]
+    rotation: 0
+    state: enabled
+- name: speaker
+  id: audio_sink
+  parameters:
+    affinity: ''
+    alias: ''
+    comment: ''
+    device_name: ''
+    num_inputs: '1'
+    ok_to_block: 'True'
+    samp_rate: '48000'
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1776, 704.0]
+    rotation: 0
+    state: enabled
+- name: waterfall
+  id: qtgui_waterfall_sink_x
+  parameters:
+    affinity: ''
+    alias: ''
+    alpha1: '1.0'
+    alpha10: '1.0'
+    alpha2: '1.0'
+    alpha3: '1.0'
+    alpha4: '1.0'
+    alpha5: '1.0'
+    alpha6: '1.0'
+    alpha7: '1.0'
+    alpha8: '1.0'
+    alpha9: '1.0'
+    axislabels: 'True'
+    bw: '4000'
+    color1: '0'
+    color10: '0'
+    color2: '0'
+    color3: '0'
+    color4: '0'
+    color5: '0'
+    color6: '0'
+    color7: '0'
+    color8: '0'
+    color9: '0'
+    comment: ''
+    fc: '0'
+    fftsize: '512'
+    freqhalf: 'True'
+    grid: 'False'
+    gui_hint: 2,0,8,2
+    int_max: '30'
+    int_min: '-5'
+    label1: ''
+    label10: ''
+    label2: ''
+    label3: ''
+    label4: ''
+    label5: ''
+    label6: ''
+    label7: ''
+    label8: ''
+    label9: ''
+    legend: 'False'
+    maxoutbuf: '0'
+    minoutbuf: '0'
+    name: '"Every short mark is a meteor"'
+    nconnections: '1'
+    showports: 'False'
+    type: complex
+    update_time: '0.1'
+    wintype: window.WIN_HANN
+  states:
+    bus_sink: false
+    bus_source: false
+    bus_structure: null
+    coordinate: [1240, 272.0]
+    rotation: 0
+    state: enabled
+
+connections:
+- [around_tone, '0', loudness, '0']
+- [channel, '0', narrow, '0']
+- [channel, '0', sound, '0']
+- [counter, count, set_count, inpair]
+- [counter, echoes, set_echoes, inpair]
+- [counter, hiss, set_hiss, inpair]
+- [dongle, '0', channel, '0']
+- [evened, '0', waterfall, '0']
+- [limit, '0', speaker, '0']
+- [loudness, '0', limit, '0']
+- [narrow, '0', counter, '0']
+- [narrow, '0', evened, '0']
+- [sound, '0', around_tone, '0']
+
+metadata:
+  file_format: 1
+  grc_version: 3.10.9.2
