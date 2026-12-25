@@ -56,10 +56,15 @@ function reflectarray_gui_v5_OpeningFcn(hObject, eventdata, handles, varargin)
 handles.output = hObject;
 
 axes(handles.axes1)
-matlabImage = imread('C:\Users\sinam\My Drive\youtube\reflectarray\coord.jpg');
+matlabImage = imread(fullfile(fileparts(mfilename('fullpath')),'coord.jpg')); %the picture lies next to this file
 image(matlabImage)
 axis off
 axis image
+
+%the inputs are the diameter of the antenna, and theta and phi of the beam as in the picture
+set(handles.text3,'String','Antenna Diameter');
+set(handles.text10,'String','Theta');
+set(handles.text11,'String','Phi');
 
 % Update handles structure
 guidata(hObject, handles);
@@ -261,7 +266,7 @@ dim_u=data(:,2)';
 
 the_dir = str2double(get(handles.edit6,'string'));
 phi_dir = str2double(get(handles.edit7,'string'));
-pha_zer = str2double(get(handles.edit13,'string'));
+pha_zer = str2double(get(handles.edit13,'string'))*pi/180; %degrees in the window
 x_cor = str2double(get(handles.edit3,'string'));
 y_cor = str2double(get(handles.edit4,'string'));
 z_cor = str2double(get(handles.edit5,'string'));
@@ -281,10 +286,15 @@ for xi=-rad/2+mod(rad/2,uedimx):uedimx:rad/2
             %             phas_lin_map=m_phase_deg*m+n;
             %maps the found phase angle into the given data range and
             %chooses best value
-            if m_phase_deg > phas_u(1,1)
-                phas_lin_map = phas_u(1,1);
-            elseif m_phase_deg < phas_u(1,end)
-                phas_lin_map = phas_u(end,1);
+            if m_phase_deg > max(phas_u) || m_phase_deg < min(phas_u)
+                %the data do not reach this phase: take the end of the data that is nearer, across +-180 degrees too
+                miss_first = abs(mod(m_phase_deg-phas_u(1)+180,360)-180);
+                miss_last = abs(mod(m_phase_deg-phas_u(end)+180,360)-180);
+                if miss_first <= miss_last
+                    phas_lin_map = dim_u(1);
+                else
+                    phas_lin_map = dim_u(end);
+                end
             else
                 dy = diff([0 phas_u]);
                 dyix = find(dy == 0);
@@ -305,8 +315,11 @@ m_phase_deg=m_phase*180/pi;
 m_phase_deg(:);
 
 axes(handles.axes2)
-surf(m_phase_deg)
+surf(m_phase_deg') %x to the right, y upwards
 view(2)
+axis equal tight
+xlabel('element along x')
+ylabel('element along y')
 guidata(hObject, handles);
 
 % --- Executes on button press in Construct in CST.
@@ -325,8 +338,9 @@ mws = cst.invoke('NewMWS');
 
 CstDefaultUnits(mws)
 
-fmin=2.2;
-fmax=2.6;
+%simulation band: 10 percent on both sides of the design frequency (GHz)
+fmin=0.9*str2double(get(handles.edit2,'string'));
+fmax=1.1*str2double(get(handles.edit2,'string'));
 CstDefineFrequencyRange(mws,fmin,fmax)
 
 CstMeshInitiator(mws)
@@ -366,7 +380,7 @@ dim_u=data(:,2)';
 count=1;
 the_dir = str2double(get(handles.edit6,'string'));
 phi_dir = str2double(get(handles.edit7,'string'));
-pha_zer = str2double(get(handles.edit13,'string'));
+pha_zer = str2double(get(handles.edit13,'string'))*pi/180; %degrees in the window
 x_cor = str2double(get(handles.edit3,'string'));
 y_cor = str2double(get(handles.edit4,'string'));
 z_cor = str2double(get(handles.edit5,'string'));
@@ -387,10 +401,15 @@ switch elemtype
                     phase(ix,iy)=k*(R-sind(the_dir)*(xi*cosd(phi_dir)+yi*sind(phi_dir)))+pha_zer;
                     m_phase=mod(phase(ix,iy),2*pi);
                     m_phase_deg=m_phase*180/pi-180;
-                    if m_phase_deg > phas_u(1,1)
-                        phas_lin_map = dim_u(1,1);
-                    elseif m_phase_deg < phas_u(1,end)
-                        phas_lin_map = dim_u(end,1);
+                    if m_phase_deg > max(phas_u) || m_phase_deg < min(phas_u)
+                        %the data do not reach this phase: take the end of the data that is nearer, across +-180 degrees too
+                        miss_first = abs(mod(m_phase_deg-phas_u(1)+180,360)-180);
+                        miss_last = abs(mod(m_phase_deg-phas_u(end)+180,360)-180);
+                        if miss_first <= miss_last
+                            phas_lin_map = dim_u(1);
+                        else
+                            phas_lin_map = dim_u(end);
+                        end
                     else
                         dy = diff([0 phas_u]);
                         dyix = find(dy == 0);
@@ -427,10 +446,15 @@ switch elemtype
                     phase(ix,iy)=k*(R-sind(the_dir)*(xi*cosd(phi_dir)+yi*sind(phi_dir)))+pha_zer;
                     m_phase=mod(phase(ix,iy),2*pi);
                     m_phase_deg=m_phase*180/pi-180;
-                    if m_phase_deg > phas_u(1,1)
-                        phas_lin_map = dim_u(1,1);
-                    elseif m_phase_deg < phas_u(1,end)
-                        phas_lin_map = dim_u(end,1);
+                    if m_phase_deg > max(phas_u) || m_phase_deg < min(phas_u)
+                        %the data do not reach this phase: take the end of the data that is nearer, across +-180 degrees too
+                        miss_first = abs(mod(m_phase_deg-phas_u(1)+180,360)-180);
+                        miss_last = abs(mod(m_phase_deg-phas_u(end)+180,360)-180);
+                        if miss_first <= miss_last
+                            phas_lin_map = dim_u(1);
+                        else
+                            phas_lin_map = dim_u(end);
+                        end
                     else
                         dy = diff([0 phas_u]);
                         dyix = find(dy == 0);

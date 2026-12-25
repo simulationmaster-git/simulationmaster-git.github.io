@@ -28,7 +28,7 @@ Listed on `Software.html`, linked from the home page.
 | Waveguide horn simulator | Python | `#horn_simulator` |
 | Frequency selective surface (FSS) design tool | Python | `#fss` |
 | Corrugated horn and reflector design tool | Python (MATLAB: horn geometry only) | `#corrugated` |
-| Reflectarray tool | MATLAB | `#reflectarray` |
+| Reflectarray design tool | Python or MATLAB | `#reflectarray` |
 | Ultimate antenna design tool (gain and efficiency from measured patterns) | MATLAB | `#ultimate` |
 
 ## Calculators

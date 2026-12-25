@@ -35,7 +35,7 @@
     <div>
       <p class="crumb"><a href="index.html">Home</a> / Software</p>
       <h1>Software tools</h1>
-      <p class="lead">Seven antenna and microwave design tools with full source code. Download one, run it and adapt it to your own design.</p>
+      <p class="lead">Eight antenna and microwave design tools with full source code. Download one, run it and adapt it to your own design.</p>
       <div class="actions">
         <a class="button" href="#tools">Browse tools</a>
         <a class="button quiet" href="Calculators.html">Open the calculators</a>
@@ -279,31 +279,40 @@
 
       <article class="tool" id="reflectarray">
         <div>
-          <h3>Reflectarray tool</h3>
-          <p class="needs">MATLAB</p>
-          <p>Works out the phase each element of a flat reflector needs, from the frequency, the feed position and the beam direction, then turns it into element sizes. It draws the array in CST Studio Suite with square or cross-dipole elements.</p>
-          <p>You supply a text file that lists reflection phase in degrees against element size in millimetres, from the highest phase to the lowest. Two examples are included.</p>
+          <h3>Reflectarray design tool</h3>
+          <p class="needs">Python or MATLAB</p>
+          <p>Works out the phase each element of a flat reflector needs, from the frequency, the feed position and the beam direction, then turns it into element sizes.</p>
+          <p>The Python version calculates the elements with its own full-wave solver: patches, cross dipoles and rings on a board with a ground plane. It then gives you gain, losses, patterns and bandwidth, and finds the best feed distance. It exports DXF and Gerber artwork, tables and a macro for CST Studio Suite. The CST macro has not been tested with a real CST installation yet.</p>
+          <p>Both versions also read your own element data, a text file with reflection phase in degrees and element size in millimetres. Two examples are included. The MATLAB version draws the array in CST with square or cross-dipole elements.</p>
+          <p class="callout"><strong>Updated December 2026.</strong> The Python version is new. In the MATLAB version the phase reference was read as radians instead of degrees, and phases below the range of the element data got the wrong element size. If you used either, run your design again.</p>
         <div class="filebox" data-root="Codes/Reflectarray Design Tool/" data-zip="reflectarray-tool" data-short>
           <ul class="files">
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/README.md" download data-size="5725">README.md</a></div><span>6 KB</span></li>
             <li><div><a href="Codes/Reflectarray%20Design%20Tool/coord.jpg" download data-size="92295">coord.jpg</a></div><span>90 KB</span></li>
             <li><div><a href="Codes/Reflectarray%20Design%20Tool/data.txt" download data-size="40">data.txt</a></div><span>40 B</span></li>
             <li><div><a href="Codes/Reflectarray%20Design%20Tool/data2.txt" download data-size="38">data2.txt</a></div><span>38 B</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray.py" download data-size="44851">reflectarray.py</a></div><span>44 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_export.py" download data-size="14770">reflectarray_export.py</a></div><span>14 KB</span></li>
             <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_gui_v5.fig" download data-size="95252">reflectarray_gui_v5.fig</a></div><span>93 KB</span></li>
-            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_gui_v5.m" download data-size="23024">reflectarray_gui_v5.m</a></div><span>22 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_gui_v5.m" download data-size="24670">reflectarray_gui_v5.m</a></div><span>24 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/reflectarray_tool.py" download data-size="33643">reflectarray_tool.py</a></div><span>33 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/test_reflectarray.py" download data-size="12081">test_reflectarray.py</a></div><span>12 KB</span></li>
+            <li><div><a href="Codes/Reflectarray%20Design%20Tool/unit_cell.py" download data-size="15708">unit_cell.py</a></div><span>15 KB</span></li>
           </ul>
         </div>
           <h4>How to run it</h4>
           <ol>
             <li>Download the ZIP and unzip it.</li>
-            <li>In line 59 of <code>reflectarray_gui_v5.m</code>, change the picture path to <code>imread('coord.jpg')</code>.</li>
-            <li>Run the file, press <strong>Get Element Data</strong> and choose a data file, then press <strong>Preview</strong>.</li>
-            <li>To build the array in CST, set <code>fmin</code> and <code>fmax</code> in lines 328 and 329 to your band, then follow <a href="#cst-setup">CST export from MATLAB</a>.</li>
+            <li>For Python: <code>pip install -r requirements.txt</code>, then <code>python reflectarray_tool.py</code></li>
+            <li>For MATLAB: run <code>reflectarray_gui_v5.m</code>, press <strong>Get Element Data</strong> and choose a data file. To build the array in CST, see <a href="#cst-setup">CST export from MATLAB</a>.</li>
+            <li>Press <strong>Preview</strong>.</li>
           </ol>
         </div>
         <div>
           <figure>
             <img class="drawing" src="assets/img/reflectarray.svg" alt="Round array of 1,281 square copper elements whose sizes form rings" loading="lazy" style="max-width:26rem" />
-            <figcaption>The elements for the default 190 mm aperture at 32 GHz, drawn with the tool's formula and the example <code>data2.txt</code>.</figcaption>
+            <figcaption>The elements for the default 190 mm aperture at 32 GHz, drawn with the tool's formula and the example <code>data2.txt</code>. <a href="assets/img/tool-reflectarray.png">See the tool's window</a>.</figcaption>
           </figure>
         </div>
       </article>
@@ -351,7 +360,7 @@
       <p class="intro">The <strong>Construct</strong> buttons in the MATLAB tools drive CST Studio Suite on Windows through a free library.</p>
       <ol class="steps">
         <li>Download <a href="https://github.com/simos421/CST-MATLAB-API">CST-MATLAB-API</a> and unzip it.</li>
-        <li>In the tool's <code>.m</code> file, find the line that starts with <code>addpath</code>. It is line 748 in the corrugated tool and line 320 in the reflectarray tool.</li>
+        <li>In the tool's <code>.m</code> file, find the line that starts with <code>addpath</code>. It is line 748 in the corrugated tool and line 333 in the reflectarray tool.</li>
         <li>Replace the folder in that line with the one where you unzipped the library:</li>
       </ol>
       <pre style="margin-top:1rem;max-width:46em"><code>addpath(genpath('C:\your\folder\CST-MATLAB-API-master'));</code></pre>
