@@ -35,6 +35,7 @@
     '2985-6035_Rev-.cst': 'CST model of the SMA connector',
     'requirements.txt': 'Python packages to install',
     'LICENSE': 'Licence',
+    'antenna_design_tool_manual.pdf': 'User manual',
     'data.txt': 'Example input data',
     'data2.txt': 'Example input data'
   };
