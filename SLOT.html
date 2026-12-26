@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Slotted waveguide antenna | Antenna Lab</title>
-  <meta name="description" content="Free MATLAB designer that builds an edge-slotted waveguide antenna in CST Studio Suite from a list of slots." />
+  <meta name="description" content="Free slotted waveguide calculator, and Python and MATLAB tools that build the antenna in CST Studio Suite from a list of slots." />
   <link rel="canonical" href="https://simulationmaster-git.github.io/SLOT.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Antenna Lab" />
   <meta property="og:title" content="Slotted waveguide antenna | Antenna Lab" />
-  <meta property="og:description" content="Free MATLAB designer that builds an edge-slotted waveguide antenna in CST Studio Suite from a list of slots." />
+  <meta property="og:description" content="Free slotted waveguide calculator, and Python and MATLAB tools that build the antenna in CST Studio Suite from a list of slots." />
   <meta property="og:url" content="https://simulationmaster-git.github.io/SLOT.html" />
   <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -38,10 +38,10 @@
     <div>
       <p class="crumb"><a href="index.html#designs">Designs</a> / Slotted waveguide antenna</p>
       <h1>Slotted waveguide antenna</h1>
-      <p class="lead">A MATLAB designer that cuts slots into the narrow wall of a waveguide and builds the model in CST for you.</p>
+      <p class="lead">A calculator that finds the slots for you, and Python and MATLAB tools that cut them into the narrow wall of a waveguide and build the model in CST.</p>
       <div class="actions">
         <a class="button" href="#files-section">Download files</a>
-        <a class="button quiet" href="#use">How to use it</a>
+        <a class="button quiet" href="#calculator">Design the slots</a>
       </div>
     </div>
     <div class="stage">
@@ -66,34 +66,146 @@
     <div class="wrap columns">
       <div>
         <h2>What it does</h2>
-        <p class="intro">You enter the waveguide size and give it a text file with one line per slot. It opens CST Studio Suite, draws the waveguide with one closed end and cuts the slots.</p>
+        <p class="intro">You enter the waveguide size and choose a text file with one line per slot. The tool opens CST Studio Suite, draws the waveguide with one closed end and cuts the slots.</p>
+        <p class="fine">There is a Python and a MATLAB version. The Python version can also find the slots for a frequency and a sidelobe level. It estimates S11, gain and pattern, and saves the model as STEP, STL and a CST macro, so it is useful without CST too.</p>
         <p class="fine">The model above shows the default inputs, a 100 mm length of WR-90 with a 1 mm wall, with the four slots in the example <code>data.txt</code>.</p>
       </div>
       <div>
         <h2>Files</h2>
-        <div class="filebox" data-root="designs/Slotted Waveguide Antenna/" data-zip="slotted-waveguide-designer">
+        <div class="filebox" data-root="designs/Slotted Waveguide Antenna/" data-zip="slotted-waveguide-designer" data-short>
           <ul class="files">
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/README.md" download data-size="5792">README.md</a></div><span>6 KB</span></li>
             <li><div><a href="designs/Slotted%20Waveguide%20Antenna/Slotted_waveguide_designer_v1.fig" download data-size="14880">Slotted_waveguide_designer_v1.fig</a></div><span>15 KB</span></li>
             <li><div><a href="designs/Slotted%20Waveguide%20Antenna/Slotted_waveguide_designer_v1.m" download data-size="11499">Slotted_waveguide_designer_v1.m</a></div><span>11 KB</span></li>
             <li><div><a href="designs/Slotted%20Waveguide%20Antenna/data.txt" download data-size="47">data.txt</a></div><span>47 B</span></li>
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/slotted_waveguide.py" download data-size="18699">slotted_waveguide.py</a></div><span>18 KB</span></li>
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/slotted_waveguide_export.py" download data-size="19325">slotted_waveguide_export.py</a></div><span>19 KB</span></li>
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/slotted_waveguide_tool.py" download data-size="21301">slotted_waveguide_tool.py</a></div><span>21 KB</span></li>
+            <li><div><a href="designs/Slotted%20Waveguide%20Antenna/test_slotted_waveguide.py" download data-size="6713">test_slotted_waveguide.py</a></div><span>7 KB</span></li>
           </ul>
         </div>
       </div>
     </div>
   </section>
 
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own slotted waveguide</h2>
+      <p class="intro">Choose a waveguide, a frequency and the number of slots. The calculator finds the position, tilt and depth of every slot.</p>
+      <div class="calc">
+        <form id="slot-form">
+          <div class="field">
+            <label for="guide">Waveguide</label>
+            <select id="guide" aria-describedby="band"></select>
+            <small id="band"></small>
+          </div>
+          <div class="field">
+            <label for="freq">Design frequency (GHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="10" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="count">Number of slots</label>
+            <input id="count" type="text" inputmode="numeric" value="10" autocomplete="off" aria-describedby="count-help" />
+            <small id="count-help">More slots give more gain and a narrower band.</small>
+          </div>
+          <div class="field">
+            <label for="side">Sidelobes</label>
+            <select id="side" aria-describedby="side-help">
+              <option value="0">All slots equal (−13 dB)</option>
+              <option value="20" selected>−20 dB</option>
+              <option value="25">−25 dB</option>
+              <option value="30">−30 dB</option>
+            </select>
+            <small id="side-help">Lower sidelobes cost some gain and widen the beam.</small>
+          </div>
+          <div class="field">
+            <label for="width">Slot width (mm)</label>
+            <input id="width" type="text" inputmode="decimal" value="1.5" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="wall">Wall thickness (mm)</label>
+            <input id="wall" type="text" inputmode="decimal" value="1" autocomplete="off" />
+          </div>
+          <p class="problem" id="slot-problem" role="status"></p>
+        </form>
+        <div id="slot-out">
+          <div class="chamber" id="slot-stage">
+            <div class="viewer" id="slot-view" data-yaw="-118" data-pitch="22" data-zoom="1.3" data-label="The slotted waveguide you designed"></div>
+          </div>
+          <p class="fine" id="o-part" style="margin-top:0.5rem"></p>
+          <div class="results">
+            <div>
+              <h3>The antenna</h3>
+              <table>
+                <tbody>
+                  <tr><th scope="row">Slot spacing</th><td id="o-d"></td></tr>
+                  <tr><th scope="row">Total length</th><td id="o-l"></td></tr>
+                  <tr><th scope="row">Estimated gain</th><td id="o-g"></td></tr>
+                  <tr><th scope="row">Beam width, along the waveguide</th><td id="o-b"></td></tr>
+                  <tr><th scope="row">Beam width, across</th><td id="o-c"></td></tr>
+                  <tr><th scope="row">Sidelobes</th><td id="o-s"></td></tr>
+                  <tr><th scope="row">Cross-polar lobes</th><td id="o-x"></td></tr>
+                  <tr><th scope="row">S11 below −10 dB</th><td id="o-f"></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div>
+              <h3>Pattern along the waveguide</h3>
+              <div id="slot-pattern"></div>
+            </div>
+            <div>
+              <h3>The slots</h3>
+              <div class="scroll" role="region" aria-label="Table of the slots" tabindex="0" style="max-height:33rem;overflow:auto">
+                <table>
+                  <thead><tr><th scope="col">Slot</th><th scope="col">Position (mm)</th><th scope="col">Tilt (°)</th><th scope="col">Depth (mm)</th></tr></thead>
+                  <tbody id="o-rows"></tbody>
+                </table>
+              </div>
+              <div class="zip">
+                <button class="button" type="button" id="slot-file">Download slot file (TXT)</button>
+                <button class="button" type="button" id="stl">Download 3D model (STL)</button>
+              </div>
+              <p class="fine" id="o-note" style="margin-top:0.75rem"></p>
+            </div>
+            <div>
+              <h3>Reflection at the open end</h3>
+              <div id="slot-s11"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: every slot is an admittance across the waveguide, and the closed end is a short circuit. The tilt sets how much power a slot takes, and the depth brings it to resonance. Both come from Stevenson's formula with a correction fitted to about 100 full-wave simulations of single slots. As a check, 15 complete antennas designed this way, from 3 to 62 GHz, were simulated too. S11 at the design frequency came out between −19 and −42 dB, and the gain within 0.2 dB of the estimate. Sidelobes were up to 5 dB higher than asked for. Loss in the metal and the flange at the open end are left out.</p>
+      <p class="fine">The slots lie across the waveguide, so the field points along it. Because they are tilted, they also radiate the other polarisation, in a lobe on each side. These cross-polar lobes are normal for this kind of antenna.</p>
+    </div>
+  </section>
+
   <section id="use">
     <div class="wrap">
-      <h2>How to use it</h2>
-      <ol class="steps">
-        <li>You need Windows, MATLAB and CST Studio Suite. Download the free <a href="https://github.com/simos421/CST-MATLAB-API">CST-MATLAB-API</a> library and unzip it.</li>
-        <li>Download all the files on this page and keep them together in one folder.</li>
-        <li>Open <code>Slotted_waveguide_designer_v1.m</code>. In line 175, replace the folder with the one where you saved the library.</li>
-        <li>Run the file and enter the inside width and height, the wall thickness and the length of the waveguide.</li>
-        <li>Press <strong>Get Element Data</strong> and choose your slot file, then press <strong>Construct in CST</strong>.</li>
-      </ol>
-      <!-- Remove this note once Csttransform.m is in the repository. -->
-      <p class="callout"><strong>One file is missing.</strong> The tool also calls <code>Csttransform.m</code> to tilt the slots. It is not part of the library. Until it is added here, <a href="mailto:sdm.simulation@gmail.com?subject=Csttransform.m">ask for it by email</a>.</p>
+      <h2>How to use the tools</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python slotted_waveguide_tool.py</code>.</li>
+            <li>Press <strong>Get element data...</strong> and choose your slot file. Or enter a frequency and a number of slots, and press <strong>Design slots</strong>.</li>
+            <li>Press <strong>Export...</strong> for the STEP model, the STL and the CST macro. On Windows, <strong>Construct in CST</strong> builds the model directly. It needs <code>pip install pywin32</code>.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>MATLAB</h3>
+          <ol class="steps">
+            <li>You need Windows, MATLAB and CST Studio Suite. Download the free <a href="https://github.com/simos421/CST-MATLAB-API">CST-MATLAB-API</a> library and unzip it.</li>
+            <li>Download all the files on this page and keep them together in one folder.</li>
+            <li>Open <code>Slotted_waveguide_designer_v1.m</code>. In line 175, replace the folder with the one where you saved the library.</li>
+            <li>Run the file and enter the inside width and height, the wall thickness and the length of the waveguide.</li>
+            <li>Press <strong>Get Element Data</strong> and choose your slot file, then press <strong>Construct in CST</strong>.</li>
+          </ol>
+          <!-- Remove this note once Csttransform.m is in the repository. -->
+          <p class="callout"><strong>One file is missing.</strong> The MATLAB version also calls <code>Csttransform.m</code> to tilt the slots. It is not part of the library. Until it is added here, use the Python version, which does not need it, or <a href="mailto:sdm.simulation@gmail.com?subject=Csttransform.m">ask for the file by email</a>.</p>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -103,7 +215,7 @@
         <h2>The slot file</h2>
         <p class="intro">Plain text, one slot per line, four numbers separated by spaces. These are the lines in the example file, which shows the format and is not a finished antenna.</p>
         <p class="fine">Slots in the narrow wall are usually spaced half a guide wavelength apart, with the tilt alternating in sign. In WR-90 at 10 GHz, half a guide wavelength is 19.9 mm.</p>
-        <p class="fine">The tool sets CST to 9 to 11 GHz. For another band, change <code>fmin</code> and <code>fmax</code> in lines 183 and 184.</p>
+        <p class="fine">The MATLAB version sets CST to 9 to 11 GHz. For another band, change <code>fmin</code> and <code>fmax</code> in lines 183 and 184. The Python version has a field for it.</p>
       </div>
       <table>
         <thead><tr><th scope="col">Position (mm)</th><th scope="col">Tilt (degrees)</th><th scope="col">Depth (mm)</th><th scope="col">Width (mm)</th></tr></thead>
@@ -148,5 +260,9 @@
 
 <script src="files.js?v=2"></script>
 <script src="assets/viewer.js?v=2"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/calculators.js?v=2"></script>
+<script src="assets/slot-array.js?v=1"></script>
+<script src="assets/slot.js?v=1"></script>
 </body>
 </html>
