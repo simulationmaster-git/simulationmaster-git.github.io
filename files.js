@@ -18,9 +18,9 @@
 
   // Description shown under each file name, by file extension. Files are listed in this order.
   var TYPES = {
-    stp: 'STEP 3D model', step: 'STEP 3D model', stl: '3D mesh',
+    stp: 'STEP 3D model', step: 'STEP 3D model', stl: '3D mesh', dxf: 'Drawing (DXF)',
     pdf: 'Drawing (PDF)',
-    cst: 'CST Studio Suite project',
+    cst: 'CST Studio Suite project', bas: 'CST macro', ffs: 'CST far-field source', nec: 'NEC-2 model',
     sldasm: 'SolidWorks assembly', sldprt: 'SolidWorks part', slddrw: 'SolidWorks drawing',
     s1p: 'Touchstone S-parameters', s2p: 'Touchstone S-parameters', csv: 'Data (CSV)',
     py: 'Python code',

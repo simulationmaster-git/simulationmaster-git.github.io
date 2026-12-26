@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Helical antenna | Antenna Lab</title>
+  <meta name="description" content="Free helical antenna calculator for circular polarisation. A solver in your browser finds the sizes, gain, axial ratio, pattern and S11. With a printable holder, a Python tool, and STEP, STL, NEC and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/HELIX.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Helical antenna | Antenna Lab" />
+  <meta property="og:description" content="Free helical antenna calculator for circular polarisation. A solver in your browser finds the sizes, gain, axial ratio, pattern and S11. With a printable holder, a Python tool, and STEP, STL, NEC and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/HELIX.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=3" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Helical antenna</p>
+      <h1>Helical antenna</h1>
+      <p class="lead">A wire wound like a corkscrew, for circular polarisation. The calculator finds the sizes and simulates the antenna in your browser. The Python tool saves the CAD and CST files.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design your own</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="helix" data-yaw="-62" data-pitch="24" data-zoom="1.12" data-label="Helical antenna for 2.4 GHz with 8 turns over a round ground plane">
+        <img src="assets/img/helix.webp" alt="Helical antenna for 2.4 GHz with 8 turns over a round ground plane" />
+      </div>
+      <div class="controls" data-controls="helix" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">The model above is for 2.4 GHz. It has 8 turns, 13 dBic of gain and a beam 38° wide. All its files are in the folder <code>2.4 GHz example</code>: STEP and STL models, a holder for the wire to print or cut, and input files for CST and NEC-2.</p>
+        <p class="fine">For another frequency, use the calculator below, or the Python tool, which writes the same set of files for your own antenna.</p>
+        <p class="fine">A helix radiates circular polarisation along its axis. It works over a wide band and is not sensitive to small errors, so it is a good first antenna to build by hand.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Helical Antenna/" data-zip="helical-antenna" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Helical%20Antenna/README.md" download data-size="5309">README.md</a></div><span>5 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/helix_antenna.py" download data-size="19625">helix_antenna.py</a></div><span>19 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/helix_antenna_export.py" download data-size="39318">helix_antenna_export.py</a></div><span>38 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/helix_antenna_tool.py" download data-size="15250">helix_antenna_tool.py</a></div><span>15 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Helical%20Antenna/test_helix_antenna.py" download data-size="8317">test_helix_antenna.py</a></div><span>8 KB</span></li>
+          </ul>
+          <h3>Folder 2.4 GHz example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz.nec" download data-size="8209">helix_2.4GHz.nec</a></div><span>8 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz.step" download data-size="154292">helix_2.4GHz.step</a></div><span>151 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz.stl" download data-size="478484">helix_2.4GHz.stl</a></div><span>467 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz_cst.bas" download data-size="11292">helix_2.4GHz_cst.bas</a></div><span>11 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz_holder.dxf" download data-size="6589">helix_2.4GHz_holder.dxf</a></div><span>6 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz_holder.stl" download data-size="102084">helix_2.4GHz_holder.stl</a></div><span>100 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz_pattern.csv" download data-size="14191">helix_2.4GHz_pattern.csv</a></div><span>14 KB</span></li>
+            <li><div><a href="designs/Helical%20Antenna/2.4%20GHz%20example/helix_2.4GHz_sweep.csv" download data-size="954">helix_2.4GHz_sweep.csv</a></div><span>954 B</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own helix</h2>
+      <p class="intro">Enter a frequency and the number of turns. The calculator finds the sizes, then works out the currents on the wire and the ground plane.</p>
+      <div class="calc">
+        <form id="helix-form">
+          <div class="field">
+            <label for="freq">Design frequency (GHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="2.4" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="turns">Number of turns</label>
+            <input id="turns" type="text" inputmode="numeric" value="8" autocomplete="off" aria-describedby="turns-help" />
+            <small id="turns-help">3 to 20. More turns give more gain and a narrower beam.</small>
+          </div>
+          <div class="field">
+            <label for="hand">Polarisation</label>
+            <select id="hand" aria-describedby="hand-help">
+              <option value="0" selected>Right-hand circular (RHCP)</option>
+              <option value="1">Left-hand circular (LHCP)</option>
+            </select>
+            <small id="hand-help">Both ends of a link need the same. A dish reverses it, so its feed needs the other one.</small>
+          </div>
+          <div class="field">
+            <label for="wire">Wire diameter (mm)</label>
+            <input id="wire" type="text" inputmode="decimal" value="1.5" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="plate">Ground plane diameter (mm)</label>
+            <input id="plate" type="text" inputmode="decimal" value="100" autocomplete="off" aria-describedby="plate-help" />
+            <small id="plate-help">Wire and ground plane follow the frequency until you enter your own.</small>
+          </div>
+          <div class="field">
+            <label for="cup">Height of its rim (mm)</label>
+            <input id="cup" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="cup-help" />
+            <small id="cup-help">0 is a flat plate. A rim makes the lobe behind the antenna weaker.</small>
+          </div>
+          <div class="field">
+            <label for="pitch">Pitch angle (°)</label>
+            <input id="pitch" type="text" inputmode="decimal" value="13" autocomplete="off" aria-describedby="pitch-help" />
+            <small id="pitch-help">The slope of the wire, 10 to 16°.</small>
+          </div>
+          <p class="problem" id="helix-problem" role="status"></p>
+          <p class="fine" id="o-state" role="status" style="min-height:3.2em"></p>
+        </form>
+        <div>
+          <div id="helix-out" hidden>
+            <div class="chamber" id="helix-stage">
+              <div class="viewer" id="helix-view" data-yaw="-62" data-pitch="24" data-zoom="1.1" data-label="The helical antenna you designed"></div>
+            </div>
+            <div class="results">
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Helix diameter</th><td id="s-d"></td></tr>
+                    <tr><th scope="row">Tube to wind it on</th><td id="s-t"></td></tr>
+                    <tr><th scope="row">From turn to turn</th><td id="s-s"></td></tr>
+                    <tr><th scope="row">Length of the wire</th><td id="s-l"></td></tr>
+                    <tr><th scope="row">Height</th><td id="s-h"></td></tr>
+                    <tr><th scope="row">Hole for the wire</th><td id="s-r"></td></tr>
+                    <tr><th scope="row">Matching strip</th><td id="s-m"></td></tr>
+                    <tr><th scope="row">Strip above the ground plane</th><td id="s-e"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>What to expect</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Gain</th><td id="r-g"></td></tr>
+                    <tr><th scope="row">Beam width</th><td id="r-b"></td></tr>
+                    <tr><th scope="row">Axial ratio on the axis</th><td id="r-a"></td></tr>
+                    <tr><th scope="row">Strongest lobe behind</th><td id="r-k"></td></tr>
+                    <tr><th scope="row">S11</th><td id="r-s"></td></tr>
+                    <tr><th scope="row">Gain at most 1 dB lower</th><td id="r-1"></td></tr>
+                    <tr><th scope="row">Axial ratio below 3 dB</th><td id="r-3"></td></tr>
+                    <tr><th scope="row">S11 below −10 dB</th><td id="r-10"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>Pattern</h3>
+                <div id="helix-pattern"></div>
+              </div>
+              <div>
+                <h3>Gain over frequency</h3>
+                <div id="helix-gain"></div>
+              </div>
+              <div>
+                <h3>Axial ratio over frequency</h3>
+                <div id="helix-axial"></div>
+              </div>
+              <div>
+                <h3>S11 over frequency</h3>
+                <div id="helix-s11"></div>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="holder">Download holder for 3D printing (STL)</button>
+              <button class="button" type="button" id="stl">Download antenna (STL)</button>
+            </div>
+            <p class="fine" id="s-note" style="margin-top:0.75rem"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: the wire and the ground plane are split into short pieces, and the method of moments finds the currents on them. The diameter is chosen where the gain is 0.3 dB below its peak, because the beam falls apart quickly beyond the peak. As a check, five antennas were also simulated with finite elements, the 2.4 GHz example among them. Gain and axial ratio agreed within 0.2 dB at the design frequency, and S11 of the four with a matching strip was between −21 and −33 dB. The highest gain also agrees within 0.3 dB with the formula that King and Wong fitted to their measurements in 1980. The better-known formula by Kraus promises about 2 dB more. Loss in the metal and the plastic holder are left out.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>How to build it</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <ol class="steps" style="margin-top:0">
+            <li>Drill the ground plane at the place in the table and fit a coaxial connector from behind. Its inner conductor joins the wire.</li>
+            <li>Print the holder and slide its two plates into each other. The foot has holes for 3 mm screws.</li>
+            <li>Wind the wire on a tube a little thinner than the table says, because it springs open. Then pull it apart until the turns have the right distance, and turn it into the notches.</li>
+            <li>For right-hand polarisation, wind it like an ordinary screw. For left-hand, wind it the other way.</li>
+            <li>Bend the first fifth of a turn level and solder the copper strip under it, about 0.25 mm thick. The holder stands 10° beside the foot of the wire, on the side away from the strip.</li>
+            <li>Measure S11 and move the strip a little up or down until it is lowest.</li>
+          </ol>
+          <p class="fine" style="margin-top:1.25rem">At 2.4 GHz, S11 stays below −18 dB if the strip is half a millimetre too high or too low. A helix that is 3% too wide or too narrow changes the gain by only 0.3 dB. In a simulation, the plastic holder moved the frequency down by 1 to 2%.</p>
+        </div>
+        <figure>
+          <div>
+            <svg viewBox="0 0 380 214" width="560" height="315" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Side view of the foot of the wire: the wire comes up through a hole in the ground plane, runs level over a strip of copper for a fifth of a turn, and then climbs">
+              <rect x="0" y="136" width="46" height="16" fill="#8f9bb0"/><rect x="74" y="136" width="306" height="16" fill="#8f9bb0"/>
+              <path d="M34 152h52v14H76v30H44v-30H34z" fill="#c9a24d"/><rect x="50" y="152" width="20" height="44" fill="#e9e6dc"/>
+              <path d="M60 196V119a9 9 0 0 1 9-9H288L380 88.8" fill="none" stroke="#c06a35" stroke-width="12" stroke-linejoin="round"/>
+              <rect x="60" y="115.5" width="228" height="3.2" fill="#7a3a12"/>
+              <path d="M200 119v17" stroke="currentColor" stroke-width="1.3" fill="none"/><path d="M200 119l-3 6h6zM200 136l-3-6h6z"/><text x="210" y="132">2.5 mm</text>
+              <path d="M60 92v-26M288 92v-26M60 71h228" stroke="currentColor" stroke-width="1" fill="none"/><path d="M60 71l8-3v6zM288 71l-8-3v6z"/><text x="174" y="62" text-anchor="middle">level part and strip, 28.5 mm</text>
+              <path d="M288 104h84" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" fill="none"/><text x="376" y="118" text-anchor="end">13°</text>
+              <text x="318" y="78" text-anchor="middle">wire</text><text x="98" y="172">coaxial connector</text><text x="376" y="168" text-anchor="end">ground plane</text>
+            </svg>
+          </div>
+          <figcaption class="fine" style="margin-top:0.75rem">The foot of the wire at 2.4 GHz, seen from the side and unrolled. A bare helix has about 100 Ω. The strip and the ground plane form a short line that brings it to 50 Ω.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <h2>How to use the files</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python tool</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python helix_antenna_tool.py</code>.</li>
+            <li>Enter the frequency and the number of turns, and press <strong>Calculate</strong>.</li>
+            <li>Press <strong>Export...</strong> for the STEP and STL models, the holder (STL and DXF), the NEC and CST files and the curves (CSV).</li>
+          </ol>
+        </div>
+        <div>
+          <h3>CST Studio Suite</h3>
+          <ol class="steps">
+            <li>Open a new, empty Microwave Studio project.</li>
+            <li>Open the file ending in <code>_cst.bas</code> in the VBA macro editor and run it. It builds the antenna with a 50 Ω port.</li>
+            <li>On Windows, <strong>Construct in CST</strong> in the Python tool does the same directly. It needs <code>pip install pywin32</code>.</li>
+          </ol>
+          <p class="callout">The macro and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20helical%20antenna">send the message by email</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured gain, axial ratio and S11.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=3"></script>
+<script src="assets/viewer.js?v=2"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/helix-antenna.js?v=1"></script>
+<script src="assets/helix-shape.js?v=1"></script>
+<script src="assets/helix.js?v=1"></script>
+</body>
+</html>

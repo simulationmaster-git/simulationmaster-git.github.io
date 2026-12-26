@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cassegrain antenna | Antenna Lab</title>
+  <meta name="description" content="Free Cassegrain antenna calculator: subreflector, feed position, gain, efficiency and beam width of a dish, with its sidelobes against the ITU line for earth stations. With a Python tool and STEP, STL, DXF and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/CASSEGRAIN.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Cassegrain antenna | Antenna Lab" />
+  <meta property="og:description" content="Free Cassegrain antenna calculator: subreflector, feed position, gain, efficiency and beam width of a dish, with its sidelobes against the ITU line for earth stations. With a Python tool and STEP, STL, DXF and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/CASSEGRAIN.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=3" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Cassegrain antenna</p>
+      <h1>Cassegrain antenna</h1>
+      <p class="lead">The usual antenna of large earth stations: a dish, a small second reflector and a feed in the middle. The calculator finds the geometry, the gain and the sidelobes. The Python tool saves the CAD and CST files.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design your own</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="dish" data-yaw="-48" data-pitch="16" data-zoom="1.18" data-label="Cassegrain antenna with a dish of 4.5 m">
+        <img src="assets/img/cassegrain.webp" alt="Cassegrain antenna with a dish of 4.5 m" />
+      </div>
+      <div class="controls" data-controls="dish" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="side" aria-pressed="false">Side</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">The model above is a 4.5 m dish for 14 GHz with a gain of 54.8 dBi. All its files are in the folder <code>4.5 m example</code>: STEP and STL models of both reflectors, their profiles as CSV and DXF, and files for CST.</p>
+        <p class="fine">For another dish, use the calculator below, or the Python tool, which writes the same set of files for your own antenna.</p>
+        <p class="fine">In a Cassegrain antenna, the feed and the electronics sit behind or in the middle of the dish, where they are easy to reach. What the feed sends past the subreflector goes to the cold sky and not to the warm ground. This pays off from a dish of about 100 wavelengths. In a smaller one, the subreflector is only a few wavelengths wide and blocks too much.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Cassegrain Antenna/" data-zip="cassegrain-antenna" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Cassegrain%20Antenna/README.md" download data-size="5114">README.md</a></div><span>5 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/cassegrain_antenna.py" download data-size="16216">cassegrain_antenna.py</a></div><span>16 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/cassegrain_antenna_export.py" download data-size="20251">cassegrain_antenna_export.py</a></div><span>20 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/cassegrain_antenna_tool.py" download data-size="14929">cassegrain_antenna_tool.py</a></div><span>15 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/test_cassegrain_antenna.py" download data-size="8224">test_cassegrain_antenna.py</a></div><span>8 KB</span></li>
+          </ul>
+          <h3>Folder 4.5 m example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz.step" download data-size="11301">cassegrain_4.5m_14GHz.step</a></div><span>11 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz.stl" download data-size="1236084">cassegrain_4.5m_14GHz.stl</a></div><span>1.2 MB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_cst.bas" download data-size="16770">cassegrain_4.5m_14GHz_cst.bas</a></div><span>16 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_feed.ffs" download data-size="549616">cassegrain_4.5m_14GHz_feed.ffs</a></div><span>537 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_pattern.csv" download data-size="33518">cassegrain_4.5m_14GHz_pattern.csv</a></div><span>33 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_profile.csv" download data-size="13769">cassegrain_4.5m_14GHz_profile.csv</a></div><span>13 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_profile.dxf" download data-size="42089">cassegrain_4.5m_14GHz_profile.dxf</a></div><span>41 KB</span></li>
+            <li><div><a href="designs/Cassegrain%20Antenna/4.5%20m%20example/cassegrain_4.5m_14GHz_sidelobes.csv" download data-size="1477">cassegrain_4.5m_14GHz_sidelobes.csv</a></div><span>1 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own Cassegrain</h2>
+      <p class="intro">Enter a frequency and a dish. The calculator finds the subreflector and the place of the feed, then works out the currents on both reflectors.</p>
+      <div class="calc">
+        <form id="dish-form">
+          <div class="field">
+            <label for="freq">Frequency (GHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="14" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="dia">Dish diameter (m)</label>
+            <input id="dia" type="text" inputmode="decimal" value="4.5" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="fd">f/D of the dish</label>
+            <input id="fd" type="text" inputmode="decimal" value="0.35" autocomplete="off" aria-describedby="fd-help" />
+            <small id="fd-help">Focal length divided by diameter, 0.25 to 0.6.</small>
+          </div>
+          <div class="field">
+            <label for="angle">Feed angle (°)</label>
+            <input id="angle" type="text" inputmode="decimal" value="25" autocomplete="off" aria-describedby="angle-help" />
+            <small id="angle-help">Half the angle that the subreflector fills, seen from the feed. 8 to 40.</small>
+          </div>
+          <div class="field">
+            <label for="taper">Edge taper (dB)</label>
+            <input id="taper" type="text" inputmode="decimal" value="12" autocomplete="off" aria-describedby="taper-help" />
+            <small id="taper-help">How much weaker the feed is at the edge of the subreflector. 11 to 13 dB give the most gain.</small>
+          </div>
+          <div class="field">
+            <label for="sub">Subreflector diameter (mm)</label>
+            <input id="sub" type="text" inputmode="decimal" value="320" autocomplete="off" aria-describedby="sub-help" />
+            <small id="sub-help">Follows the best size until you enter your own.</small>
+          </div>
+          <div class="field">
+            <label for="rms">Surface error (mm rms)</label>
+            <input id="rms" type="text" inputmode="decimal" value="0.3" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="struts">Supports (% of the dish)</label>
+            <input id="struts" type="text" inputmode="decimal" value="2" autocomplete="off" aria-describedby="struts-help" />
+            <small id="struts-help">The share of the dish that they block, seen from the front.</small>
+          </div>
+          <p class="problem" id="dish-problem" role="status"></p>
+          <p class="fine" id="o-state" role="status" style="min-height:3.2em"></p>
+        </form>
+        <div>
+          <div id="dish-out" hidden>
+            <div class="chamber" id="dish-stage">
+              <div class="viewer" id="dish-view" data-yaw="-48" data-pitch="16" data-zoom="1.18" data-label="The Cassegrain antenna you designed"></div>
+            </div>
+            <div class="results">
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Focal length of the dish</th><td id="s-f"></td></tr>
+                    <tr><th scope="row">Depth of the dish</th><td id="s-p"></td></tr>
+                    <tr><th scope="row">Subreflector diameter</th><td id="s-s"></td></tr>
+                    <tr><th scope="row">Subreflector depth</th><td id="s-q"></td></tr>
+                    <tr><th scope="row">Its lowest point</th><td id="s-v"></td></tr>
+                    <tr><th scope="row">Feed</th><td id="s-z"></td></tr>
+                    <tr><th scope="row">Feed horn</th><td id="s-h"></td></tr>
+                    <tr><th scope="row">Eccentricity</th><td id="s-e"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>What to expect</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Gain</th><td id="r-g"></td></tr>
+                    <tr><th scope="row">Efficiency</th><td id="r-t"></td></tr>
+                    <tr><th scope="row">Beam width</th><td id="r-b"></td></tr>
+                    <tr><th scope="row">First sidelobe</th><td id="r-1"></td></tr>
+                    <tr><th scope="row">Sidelobe peaks below the ITU line</th><td id="r-i"></td></tr>
+                  </tbody>
+                </table>
+                <p class="fine" id="r-n" style="margin-top:0.75rem"></p>
+              </div>
+              <div>
+                <h3>Cut through the antenna</h3>
+                <div id="dish-section"></div>
+              </div>
+              <div>
+                <h3>Where the gain goes</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Past the subreflector</th><td id="e-1"></td></tr>
+                    <tr><th scope="row">Past the dish</th><td id="e-2"></td></tr>
+                    <tr><th scope="row">Uneven illumination</th><td id="e-3"></td></tr>
+                    <tr><th scope="row">Subreflector in the way</th><td id="e-4"></td></tr>
+                    <tr><th scope="row">Supports</th><td id="e-5"></td></tr>
+                    <tr><th scope="row">Surface error</th><td id="e-6"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>Main beam</h3>
+                <div id="dish-beam"></div>
+              </div>
+              <div>
+                <h3>Sidelobe peaks and ITU line</h3>
+                <div id="dish-lobes"></div>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="stl">Download 3D model (STL)</button>
+              <button class="button" type="button" id="csv">Download profiles (CSV)</button>
+            </div>
+            <p class="fine" id="s-note" style="margin-top:0.75rem"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: the feed drives currents on the subreflector, their field drives currents on the dish, and both radiate (physical optics). Diffraction at the edges and the shadow of the subreflector are included. Surface errors follow Ruze's formula. The best subreflector diameter follows Kildal's formula. As a check, five antennas of 50 to 210 wavelengths were also solved with the method of moments, which is rigorous. From 100 wavelengths on, the gain agreed within 0.15 dB, and the first sidelobe within 3 dB. Losses in the horn and reflections are left out. Supports and surface errors lower the gain here, but the pattern does not show the sidelobes that they add.</p>
+      <p class="fine">The ITU line is the one of Recommendation <a href="https://www.itu.int/rec/R-REC-S.580/en">ITU-R S.580</a> for earth stations: between 1° and 20°, at least 90% of the sidelobe peaks should stay below 29 − 25 log(angle) dBi. For dishes below 100 wavelengths it starts at 100 wavelengths divided by the diameter, in degrees. From 20° on, the chart shows the line of Recommendation <a href="https://www.itu.int/rec/R-REC-S.465/en">ITU-R S.465</a>. Around the feed angle, the wave that passes the subreflector often crosses it.</p>
+    </div>
+  </section>
+
+  <section id="choose">
+    <div class="wrap">
+      <h2>How to choose the values</h2>
+      <table class="choose">
+        <thead><tr><th scope="col">Change</th><th scope="col">What it brings</th><th scope="col">What it costs</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">More edge taper</th><td>Weaker sidelobes near the feed angle</td><td>But a little less gain, and a larger horn</td></tr>
+          <tr><th scope="row">Larger feed angle</th><td>Smaller horn, weaker sidelobes near the feed angle</td><td>But the feed stands higher above the dish, on a longer support</td></tr>
+          <tr><th scope="row">Larger subreflector</th><td>Less is lost past the edge of the dish</td><td>But it blocks more, which raises the first sidelobes</td></tr>
+          <tr><th scope="row">Smaller f/D</th><td>Shorter supports, a stiffer dish</td><td>But a deeper dish is harder to make</td></tr>
+          <tr><th scope="row">Better surface</th><td>More gain: an error of 1/50 of a wavelength costs 0.3 dB, 1/20 costs 1.7 dB</td><td>But it costs more to make</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <h2>How to use the files</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python tool</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python cassegrain_antenna_tool.py</code>.</li>
+            <li>Enter the frequency and the dish, and press <strong>Calculate</strong>.</li>
+            <li>Press <strong>Export...</strong> for the STEP and STL models, the profiles (CSV and DXF), the CST files and the curves (CSV).</li>
+          </ol>
+          <p class="fine" style="margin-top:1rem">The STEP file holds the exact paraboloid and hyperboloid. The dish has a hole for the feed. Supports, ribs and the horn are not in the model.</p>
+        </div>
+        <div>
+          <h3>CST Studio Suite</h3>
+          <ol class="steps">
+            <li>Open a new, empty Microwave Studio project.</li>
+            <li>Open the file ending in <code>_cst.bas</code> in the VBA macro editor and run it. It builds both reflectors.</li>
+            <li>Import the file ending in <code>_feed.ffs</code> as a far-field source at the place of the feed, looking up along +z.</li>
+            <li>Use the integral equation or the asymptotic solver. The others need too much memory for a large dish.</li>
+          </ol>
+          <p class="callout">These files follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20Cassegrain%20antenna">send the message by email</a>.</p>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">To analyse other reflectors, such as offset dishes and ring-focus antennas, use the <a href="Software.html#reflector">reflector antenna design tool</a>. To design a corrugated horn as the feed, use the <a href="Software.html#corrugated">corrugated horn and reflector design tool</a>.</p>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured gain and pattern.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=3"></script>
+<script src="assets/viewer.js?v=2"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/cassegrain-antenna.js?v=1"></script>
+<script src="assets/cassegrain.js?v=1"></script>
+</body>
+</html>

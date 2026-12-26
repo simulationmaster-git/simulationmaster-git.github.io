@@ -13,6 +13,8 @@ This repository is a GitHub Pages user site. Files in the repository root are se
 | Standard gain horn | `SGH.html` | X-band horn on a WR-90 flange, and a horn calculator |
 | 2.4 GHz patch antenna | `PATCH.html` | Inset-fed patch with an SMA connector, and a patch calculator |
 | Slotted waveguide antenna | `SLOT.html` | Slot calculator, and Python and MATLAB designers that build an edge-slotted waveguide in CST |
+| Helical antenna | `HELIX.html` | Calculator with a method-of-moments solver, a Python designer, and a 2.4 GHz example with a printable holder |
+| Cassegrain antenna | `CASSEGRAIN.html` | Calculator with physical optics and an ITU sidelobe check, a Python designer, and a 4.5 m example for 14 GHz |
 
 The horn and the patch each come with a STEP model, a PDF drawing, a CST project and SolidWorks files. More designs are planned.
 
@@ -33,7 +35,7 @@ Listed on `Software.html`, linked from the home page.
 
 ## Calculators
 
-`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The horn, patch and slotted waveguide calculators are on `SGH.html`, `PATCH.html` and `SLOT.html`.
+`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The antenna calculators are on the design pages: `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html` and `CASSEGRAIN.html`.
 
 ## Modulation
 
@@ -46,7 +48,7 @@ Listed on `Software.html`, linked from the home page.
 ## Repository contents
 
 - `index.html`: home page
-- `SGH.html`, `PATCH.html`, `SLOT.html`: design pages
+- `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`: design pages
 - `Software.html`: software tools page
 - `Calculators.html`: RF calculators
 - `Modulation.html`: modulation comparison
@@ -57,6 +59,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/viewer.js`: the 3D viewer
 - `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
 - `assets/slot-array.js`: formulas for the slotted waveguide calculator, the same as in the Python designer; `slot.js` connects them to the page
+- `assets/helix-antenna.js`, `assets/cassegrain-antenna.js`: solvers for the helix and the Cassegrain, the same as in the Python designers. They run in a background thread. `helix-shape.js` makes the shapes of the helix, `helix.js` and `cassegrain.js` connect everything to the pages
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
@@ -75,7 +78,7 @@ Listed on `Software.html`, linked from the home page.
 
 **Add a page.** List its address in `sitemap.xml`, so that search engines find it.
 
-**Add simulation results.** `PATCH.html` and `SLOT.html` contain a commented-out Results section to fill in.
+**Add simulation results.** `PATCH.html`, `SLOT.html`, `HELIX.html` and `CASSEGRAIN.html` contain a commented-out Results section to fill in.
 
 ## Contact
 

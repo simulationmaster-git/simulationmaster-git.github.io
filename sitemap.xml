@@ -1,8 +1,10 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://openantennalab.com/</loc></url>
+  <url><loc>https://openantennalab.com/CASSEGRAIN.html</loc></url>
   <url><loc>https://openantennalab.com/Calculators.html</loc></url>
   <url><loc>https://openantennalab.com/Ground-Station.html</loc></url>
+  <url><loc>https://openantennalab.com/HELIX.html</loc></url>
   <url><loc>https://openantennalab.com/Modulation.html</loc></url>
   <url><loc>https://openantennalab.com/PATCH.html</loc></url>
   <url><loc>https://openantennalab.com/SGH.html</loc></url>
