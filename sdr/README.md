@@ -14,7 +14,7 @@ Five tools for an RTL-SDR dongle that run in the browser, and seven projects for
 
 ## Put it on the site
 
-Upload the whole `sdr` folder to the root of the repository, next to `index.html`. On GitHub: **Add file**, **Upload files**, then drag the folder in. The pages appear at https://simulationmaster-git.github.io/sdr/
+Upload the whole `sdr` folder to the root of the repository, next to `index.html`. On GitHub: **Add file**, **Upload files**, then drag the folder in. The pages appear at https://openantennalab.com/sdr/
 
 To link to it from the home page, add this line to the menu in the main `index.html`, after Calculators:
 

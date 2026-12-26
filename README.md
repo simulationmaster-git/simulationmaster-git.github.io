@@ -2,9 +2,9 @@
 
 Open antenna and microwave designs, with free design tools. Download the CAD models, drawings and CST projects, then build your own. Everything here is free to use.
 
-Live site: https://simulationmaster-git.github.io/
+Live site: https://openantennalab.com/
 
-This repository is a GitHub Pages user site. Files in the repository root are served at the address above. There is no build step: edit a file, commit it, and the site updates.
+This repository is a GitHub Pages user site. Files in the repository root are served at the address above. There is no build step: edit a file, commit it, and the site updates. The `CNAME` file holds the domain name, so keep it.
 
 ## Designs
 
@@ -72,6 +72,8 @@ Listed on `Software.html`, linked from the home page.
 **Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white` and `gold`. The top of `viewer.js` explains the other settings.
 
 **Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=3`. After changing one of these files, raise its number in every page that uses it.
+
+**Add a page.** List its address in `sitemap.xml`, so that search engines find it.
 
 **Add simulation results.** `PATCH.html` and `SLOT.html` contain a commented-out Results section to fill in.
 

@@ -3,7 +3,7 @@
 (function () {
   'use strict';
   var G = window.GroundStation, L = window.SatelliteLink, C = window.Carrier, NS = 'http://www.w3.org/2000/svg', DAY = 86400000, MINUTE = 60000;
-  var PAGE = 'https://simulationmaster-git.github.io/Ground-Station.html';
+  var PAGE = 'https://openantennalab.com/Ground-Station.html';
   var $ = function (id) { return document.getElementById(id); };
 
   // ---------- helpers ----------
