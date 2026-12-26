@@ -41,7 +41,7 @@ Listed on `Software.html`, linked from the home page.
 
 ## Ground station
 
-`Ground-Station.html` has tools for a station that works with a geostationary satellite: dish pointing with a sky plot, a check whether the dish has to track, Sun outage times with a calendar file, and G/T measured with the Sun. The solar flux can be fetched from NOAA. Everything it works out is in `assets/groundstation.js`, with the sources at the top. What people type stays in their own browser.
+`Ground-Station.html` has tools for a station that works with a geostationary satellite: dish pointing with a sky plot, a check whether the dish has to track, Sun outage times with a calendar file, G/T measured with the Sun, and a link budget with uplink, downlink and rain. The solar flux can be fetched from NOAA. Everything it works out is in `assets/groundstation.js` and `assets/satellite-link.js`, with the sources at the top. What people type stays in their own browser.
 
 ## Repository contents
 
@@ -57,7 +57,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/viewer.js`: the 3D viewer
 - `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
-- `assets/groundstation.js`: formulas for the ground station page; `groundstation-page.js` runs its tools
+- `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, and `groundstation-page.js` runs its tools
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
 - `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
 - `designs/`, `Codes/`: the files people download
@@ -70,7 +70,7 @@ Listed on `Software.html`, linked from the home page.
 
 **Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white` and `gold`. The top of `viewer.js` explains the other settings.
 
-**Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=2`. After changing one of these files, raise its number in every page that uses it.
+**Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=3`. After changing one of these files, raise its number in every page that uses it.
 
 **Add simulation results.** `PATCH.html` and `SLOT.html` contain a commented-out Results section to fill in.
 

@@ -252,7 +252,8 @@ ul.files li > span { color: var(--soft); white-space: nowrap; font-variant-numer
 
 /* Calculators page */
 /* label, input and help text line up across each row */
-.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 0 1rem; }
+/* Without a minimum, Safari can lose the third row when no field has help text, and the boxes cover their labels */
+.fields { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: auto auto minmax(0.9rem, auto); gap: 0 1rem; }
 .fields .field { display: grid; grid-row: span 3; grid-template-rows: subgrid; align-items: end; margin-bottom: 0.9rem; }
 .fields .field small { align-self: start; }
 .fields .wide { grid-column: 1 / -1; }
@@ -328,6 +329,13 @@ legend { padding: 0; margin-bottom: 0.6rem; font: 600 1.2rem var(--head); }
 .versus { margin-top: 1.25rem; table-layout: fixed; }
 .versus tbody th { width: auto; }
 .versus td, .versus th { line-height: 1.4; overflow-wrap: break-word; hyphens: auto; }
+
+/* Rain losses: every row stays on one line, only the headings may wrap */
+.rain { margin-top: 1.25rem; }
+.rain th, .rain td { padding-right: 0.5rem; line-height: 1.4; }
+.rain th:last-child, .rain td:last-child { padding-right: 0; }
+.rain tbody th, .rain tbody td { width: auto; white-space: nowrap; }
+@media (max-width: 359px) { .rain tbody td { white-space: normal; } }
 .views { display: grid; gap: 3rem; margin-top: 3.25rem; }
 .view { min-width: 0; }
 .view h3 { font-size: 1.45rem; }

@@ -3,19 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Ground station tools: Sun outages, dish pointing, G/T | Antenna Lab</title>
-  <meta name="description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage dates and times, and G/T measured with the Sun." />
+  <title>Ground station tools: Sun outages, link budget, G/T | Antenna Lab</title>
+  <meta name="description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage times, a link budget with rain, and G/T measured with the Sun." />
   <link rel="canonical" href="https://simulationmaster-git.github.io/Ground-Station.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Antenna Lab" />
-  <meta property="og:title" content="Ground station tools: Sun outages, dish pointing, G/T | Antenna Lab" />
-  <meta property="og:description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage dates and times, and G/T measured with the Sun." />
+  <meta property="og:title" content="Ground station tools: Sun outages, link budget, G/T | Antenna Lab" />
+  <meta property="og:description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage times, a link budget with rain, and G/T measured with the Sun." />
   <meta property="og:url" content="https://simulationmaster-git.github.io/Ground-Station.html" />
   <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="theme-color" content="#142d72" />
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
-  <link rel="stylesheet" href="assets/styles.css?v=2" />
+  <link rel="stylesheet" href="assets/styles.css?v=3" />
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -38,11 +38,12 @@
     <div>
       <p class="crumb"><a href="index.html">Home</a> / Ground station</p>
       <h1>Ground station</h1>
-      <p class="lead">Point a dish at a satellite, find out when the Sun will drown it out, and use the Sun to measure G/T.</p>
-      <div class="actions">
+      <p class="lead">Point a dish at a satellite, predict Sun outages, measure G/T and see how your link copes with rain.</p>
+      <div class="actions" style="max-width:22rem">
         <a class="button" href="#outages">Sun outages</a>
         <a class="button quiet" href="#pointing">Point the dish</a>
         <a class="button quiet" href="#g-over-t">Measure G/T</a>
+        <a class="button quiet" href="#link">Link budget</a>
       </div>
     </div>
     <div class="stage">
@@ -155,7 +156,7 @@
       <div class="calc budget">
         <form id="outage-form">
           <div class="fields">
-            <div class="field wide"><label for="o-margin">Link margin (dB)</label><input id="o-margin" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="o-margin-help" /><small id="o-margin-help">How far C/N can fall before the link fails.</small></div>
+            <div class="field wide"><label for="o-margin">Link margin (dB)</label><input id="o-margin" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="o-margin-help" /><small id="o-margin-help">How far C/N can fall before the link fails. The <a href="#link">link budget</a> can work it out.</small></div>
             <div class="field wide"><label for="o-season">Season</label><select id="o-season"></select></div>
             <div class="field wide"><label for="o-zone">Times in</label><select id="o-zone"><option value="utc">UTC</option><option value="local">This device</option></select></div>
           </div>
@@ -253,13 +254,109 @@
     </div>
   </section>
 
+  <section id="link">
+    <div class="wrap">
+      <h2>Satellite link budget</h2>
+      <p class="intro">Follow one carrier up to the satellite and down again, and see how much of the year it survives the rain.</p>
+      <p class="fine setup" id="l-setup" hidden><span></span><a href="#pointing" aria-label="Change the station and dish">Change</a></p>
+      <div class="calc budget">
+        <form id="link-form">
+          <fieldset>
+            <legend>Route</legend>
+            <div class="fields">
+              <div class="field wide"><label for="l-way">The carrier goes</label><select id="l-way"><option value="loop">Up and down at your station</option><option value="out">Up at your station, down elsewhere</option><option value="in">Up elsewhere, down at your station</option></select></div>
+            </div>
+          </fieldset>
+          <fieldset id="l-far" hidden>
+            <legend>The other station</legend>
+            <div class="fields">
+              <div class="field"><label for="l-lat">Latitude (°)</label><span class="pair"><input id="l-lat" type="text" inputmode="decimal" value="40" autocomplete="off" /><select id="l-ns" aria-label="Other station north or south"><option value="1">N</option><option value="-1">S</option></select></span></div>
+              <div class="field"><label for="l-lon">Longitude (°)</label><span class="pair"><input id="l-lon" type="text" inputmode="decimal" value="20" autocomplete="off" /><select id="l-ew" aria-label="Other station east or west"><option value="1">E</option><option value="-1">W</option></select></span></div>
+              <div class="field"><label for="l-dish">Dish diameter (m)</label><input id="l-dish" type="text" inputmode="decimal" value="1.2" autocomplete="off" /></div>
+              <div class="field" id="l-hot"><label for="l-temp">Noise temperature (K)</label><input id="l-temp" type="text" inputmode="decimal" value="200" autocomplete="off" /></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Uplink</legend>
+            <div class="fields">
+              <div class="field"><label for="l-f">Frequency (GHz)</label><input id="l-f" type="text" inputmode="decimal" value="14" autocomplete="off" /></div>
+              <div class="field"><label for="l-power">Transmit power (W)</label><input id="l-power" type="text" inputmode="decimal" value="10" autocomplete="off" /></div>
+              <div class="field wide"><label for="l-control">Power control (dB)</label><input id="l-control" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="l-control-help" /><small id="l-control-help">How far the power can rise when it rains.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Satellite</legend>
+            <div class="fields">
+              <div class="field"><label for="l-gt">G/T (dB/K)</label><input id="l-gt" type="text" value="5" autocomplete="off" /></div>
+              <div class="field"><label for="l-eirp">EIRP (dBW)</label><input id="l-eirp" type="text" value="40" autocomplete="off" aria-describedby="l-eirp-help" /><small id="l-eirp-help">This carrier, clear sky.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Carrier</legend>
+            <div class="fields">
+              <div class="field"><label for="l-rate">Symbol rate (Msym/s)</label><input id="l-rate" type="text" inputmode="decimal" value="5" autocomplete="off" /></div>
+              <div class="field"><label for="l-keep">Margin to keep (dB)</label><input id="l-keep" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="l-keep-help" /><small id="l-keep-help">For the modem.</small></div>
+              <div class="field wide"><label for="l-mode">DVB-S2 mode</label><select id="l-mode"></select></div>
+              <div class="field wide" id="l-type" hidden><label for="l-need">C/N needed (dB)</label><input id="l-need" type="text" value="8" autocomplete="off" /></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Losses</legend>
+            <div class="fields">
+              <div class="field"><label for="l-other">Other losses (dB)</label><input id="l-other" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="l-other-help" /><small id="l-other-help">Each way: feed, pointing.</small></div>
+              <div class="field"><label for="l-ci">Interference, C/I (dB)</label><input id="l-ci" type="text" inputmode="decimal" value="20" autocomplete="off" /></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Rain at your station</legend>
+            <div class="fields">
+              <div class="field"><label for="l-rain">Rain rate (mm/h)</label><input id="l-rain" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="l-rain-help" /><small id="l-rain-help"></small></div>
+              <div class="field"><label for="l-height">Height (m)</label><input id="l-height" type="text" inputmode="decimal" value="0" autocomplete="off" aria-describedby="l-height-help" /><small id="l-height-help">Above the sea.</small></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="link-problem" role="status"></p>
+          <div id="link-out">
+            <p class="verdict" id="l-verdict" aria-live="polite"></p>
+            <p class="intro" id="l-more"></p>
+            <table class="versus" id="l-table">
+              <thead><tr><th scope="col">In clear sky</th><th scope="col">Uplink</th><th scope="col">Downlink</th></tr></thead>
+              <tbody id="l-rows"></tbody>
+            </table>
+            <div class="zip"><button class="button" type="button" id="l-copy">Copy this budget</button><output id="l-copied"></output></div>
+            <p class="fine" id="l-sun" style="margin-top:1rem"><span></span> <button class="pick" type="button" id="l-use">Use it as the margin for Sun outages</button></p>
+          </div>
+        </div>
+      </div>
+      <div class="views" id="l-views">
+        <div class="group">
+          <article class="view">
+            <h3>Over a year</h3>
+            <p class="fine">The C/N that the link holds for this share of the year. It drops out where the lines cross.</p>
+            <div id="l-chart"></div>
+          </article>
+          <article class="view">
+            <h3>What rain takes away</h3>
+            <p class="fine">Rain loss and C/N in dB, and the fastest DVB-S2 mode that still works with your margin.</p>
+            <table class="rain">
+              <thead><tr><th scope="col">Of the year</th><th scope="col">Rain up</th><th scope="col">Rain down</th><th scope="col">C/N</th><th scope="col">Mode</th></tr></thead>
+              <tbody id="l-year"></tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="methods">
     <div class="wrap">
       <h2>Methods and limits</h2>
       <p class="fine" style="margin-top:0.7rem">The Sun's position follows Meeus, <cite>Astronomical Algorithms</cite>, and is good to 0.01°. The outage times were checked against the <a href="https://www.astropy.org">Astropy</a> library and against the times the US National Weather Service has <a href="https://www.weather.gov/iscs/advisories">published for the GOES satellites</a>. A real satellite wanders by up to 0.1° in its slot, and your beam may not be exactly as wide as the formula says, so allow a minute or two on either side.</p>
       <p class="fine">The beam is taken as 70 λ/D wide, with side lobes 4 dB under the limit of ITU-R S.580, and the dish as 65% efficient. With a margin under 2 dB the side lobes decide how long an outage lasts, and those differ from dish to dish. Outages follow <a href="https://www.itu.int/rec/R-REC-S.1525/en">ITU-R S.1525</a>. The drop is the one on the downlink. If the uplink or interference sets your C/N, the total falls by less. The Sun is given its normal strength of December 2026 until you get a reading. Near the peak of the 11-year solar cycle it can be several times stronger below 5 GHz.</p>
       <p class="fine">G/T follows <a href="https://www.itu.int/rec/R-REC-S.733/en">ITU-R S.733</a> and a <a href="https://digitalcommons.usu.edu/smallsat/2018/all2018/316">paper by M. Morgan</a>. The flux readings come from <a href="https://www.swpc.noaa.gov">NOAA</a>, which measures up to 15.4 GHz. Above that, the page follows a curve from a <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir86-3046.pdf">1986 US standards study</a>. The Sun is never quite steady, and <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir83-1686.pdf">another study</a> from the same bureau put the error of this method at about 1.5 dB at 20 GHz. Use it as a health check, not as an acceptance test.</p>
-      <p class="fine">Elevation is the true direction to the satellite. The air bends the signal a little, so the dish peaks slightly higher, as the table shows for low angles. You can read every formula in <a href="assets/groundstation.js">groundstation.js</a>.</p>
+      <p class="fine">Rain loss follows <a href="https://www.itu.int/rec/R-REC-P.618/en">ITU-R P.618</a> for circular polarisation, and wet weather also adds noise at the receiving dish. The rain rate comes from a small copy of the ITU map. It is typically within 5% of the original, but can be 20% off near mountains and coasts, so use a local figure if you have one. The satellite is taken as a bent pipe in its linear range, so what rain takes from the uplink is also missing on the way down. Two stations are assumed not to be wet at the same time. Clouds and scintillation are left out. They matter most at Ka band and at low angles. The DVB-S2 figures are those of an ideal receiver in <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf">ETSI EN 302 307-1</a>.</p>
+      <p class="fine">Elevation is the true direction to the satellite. The air bends the signal a little, so the dish peaks slightly higher, as the table shows for low angles. You can read every formula in <a href="assets/groundstation.js">groundstation.js</a> and <a href="assets/satellite-link.js">satellite-link.js</a>.</p>
     </div>
   </section>
 </main>
@@ -284,6 +381,7 @@
 
 <script src="assets/charts.js?v=2"></script>
 <script src="assets/groundstation.js?v=2"></script>
-<script src="assets/groundstation-page.js?v=2"></script>
+<script src="assets/satellite-link.js?v=3"></script>
+<script src="assets/groundstation-page.js?v=3"></script>
 </body>
 </html>

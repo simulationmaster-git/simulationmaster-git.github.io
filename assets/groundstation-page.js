@@ -1,7 +1,8 @@
-// Runs the tools on Ground-Station.html. The calculations are in groundstation.js, the line chart in charts.js.
+// Runs the tools on Ground-Station.html. The calculations are in groundstation.js and satellite-link.js, the line chart
+// in charts.js.
 (function () {
   'use strict';
-  var G = window.GroundStation, NS = 'http://www.w3.org/2000/svg', DAY = 86400000, MINUTE = 60000;
+  var G = window.GroundStation, L = window.SatelliteLink, NS = 'http://www.w3.org/2000/svg', DAY = 86400000, MINUTE = 60000;
   var PAGE = 'https://simulationmaster-git.github.io/Ground-Station.html';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -43,16 +44,17 @@
   function compass(az) { return ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(az / 22.5) % 16]; }
   function side(v, plus, less) { return sig(Math.abs(v), 7) + '° ' + (v < 0 ? less : plus); }          // -58 -> "58° W"
 
-  // Reads the numbers of one tool and marks the wrong ones.
+  // Reads the numbers of one tool and marks the wrong ones. Fields that are hidden do not count.
   // fields: { inputId: ['a frequency', min, max, 'GHz', may be empty] }
   function numbers(fields) {
     var v = {}, problem = '';
     for (var id in fields) {
+      if ($(id).closest('[hidden]')) continue;
       var f = fields[id], text = $(id).value.replace(/\s/g, '').replace(',', '.').replace('\u2212', '-'), empty = f[4] && !text;
       v[id] = empty ? null : parseFloat(text);
       var bad = !empty && !(v[id] >= f[1] && v[id] <= f[2]);
       $(id).setAttribute('aria-invalid', bad);
-      if (bad && !problem) problem = 'Enter ' + f[0] + ' from ' + f[1] + ' to ' + comma(f[2]) + ' ' + f[3] + '.';
+      if (bad && !problem) problem = 'Enter ' + f[0] + ' from ' + minus(f[1]) + ' to ' + comma(f[2]) + ' ' + f[3] + '.';
     }
     return { v: v, problem: problem };
   }
@@ -63,7 +65,11 @@
   }
 
   // The numbers stay in this browser. Nothing here depends on that working.
-  var KEEP = ['g-lat', 'g-ns', 'g-lon', 'g-ew', 'g-sat', 'g-satew', 'g-f', 'g-dish', 'g-temp', 'g-width', 't-tilt', 'o-margin', 'o-zone', 's-y', 's-el'];
+  var KEEP = ['g-lat', 'g-ns', 'g-lon', 'g-ew', 'g-sat', 'g-satew', 'g-f', 'g-dish', 'g-temp', 'g-width', 't-tilt', 'o-margin', 'o-zone', 's-y', 's-el',
+    'l-way', 'l-lat', 'l-ns', 'l-lon', 'l-ew', 'l-dish', 'l-temp', 'l-f', 'l-power', 'l-control', 'l-gt', 'l-eirp', 'l-rate', 'l-keep', 'l-mode', 'l-need', 'l-other', 'l-ci', 'l-rain', 'l-height'];
+  L.MODES.forEach(function (m) { html('option', '', $('l-mode'), m[0]).value = m[0]; });
+  html('option', '', $('l-mode'), 'Something else').value = '';
+  $('l-mode').value = '8-PSK 3/4';
   function save() {
     var all = {};
     KEEP.forEach(function (id) { all[id] = $(id).value; });
@@ -181,7 +187,7 @@
       if (station) p.firstChild.textContent = 'Worked out for ' + (p.id === 's-setup' ? '' : side(station.lat, 'N', 'S') + ' ' + side(station.lon, 'E', 'W') + ', the satellite at ' + side(station.satLon, 'E', 'W') + ' and ') +
         (/^(8|1[18](\D|$))/.test(station.dish) ? 'an ' : 'a ') + station.dish + ' m dish at ' + station.f + ' GHz. ';
     });
-    tracking(); outages(); noise(); save();
+    tracking(); outages(); noise(); link(); save();
   }
 
   // Why the tools for one satellite cannot run, or nothing
@@ -464,10 +470,180 @@
     }).then(function () { clearTimeout(timer); button.disabled = false; });
   });
 
+  // ---------- link budget ----------
+
+  var linked = null;                                                       // the budget on show, for the chart
+
+  function link() {
+    var way = $('l-way').value, loop = way === 'loop', far = $('l-far'), s = station, auto = s && L.rainRate(s.lat, s.lon);
+    far.hidden = loop; $('l-hot').hidden = way === 'in'; $('l-type').hidden = !!$('l-mode').value;
+    if (s) {
+      $('l-rain').placeholder = Math.round(auto);
+      put('l-rain-help', 'Passed 0.01% of the year. Leave empty for ' + Math.round(auto) + ', from the ITU map.');
+    }
+    var r = numbers({
+      'l-lat': ['a latitude', 0, 90, 'degrees'], 'l-lon': ['a longitude', 0, 180, 'degrees'], 'l-dish': ['a dish diameter', 0.1, 100, 'm'], 'l-temp': ['a noise temperature', 10, 10000, 'K'],
+      'l-f': ['an uplink frequency', 0.3, 45, 'GHz'], 'l-power': ['a transmit power', 0.001, 20000, 'W'], 'l-control': ['a power control range', 0, 40, 'dB'],
+      'l-gt': ['a satellite G/T', -60, 60, 'dB/K'], 'l-eirp': ['a satellite EIRP', -30, 90, 'dBW'], 'l-rate': ['a symbol rate', 0.0001, 5000, 'Msym/s'], 'l-keep': ['a margin', 0, 20, 'dB'],
+      'l-need': ['a C/N', -30, 60, 'dB'], 'l-other': ['a value for other losses', 0, 40, 'dB'], 'l-ci': ['a C/I', -10, 90, 'dB'],
+      'l-rain': ['a rain rate', 0, 250, 'mm/h', true], 'l-height': ['a station height', 0, 6000, 'm']
+    }), v = r.v, here, there, problem = r.problem || away();
+    if (!problem) {
+      here = L.end(s.lat, s.lon, s.satLon, 0, v['l-height'] / 1000);
+      if (v['l-rain'] !== null) here.rate = v['l-rain'];
+      there = loop ? here : L.end(v['l-lat'] * $('l-ns').value, v['l-lon'] * $('l-ew').value, s.satLon);
+      if (there.el < 0) problem = 'The satellite is below the horizon from the other station.';
+    }
+    linked = null;
+    $('l-views').hidden = !!problem;
+    if (!show('link', problem)) return;
+
+    var mode = L.MODES.filter(function (m) { return m[0] === $('l-mode').value; })[0], sent = way === 'in' ? v['l-dish'] : s.dish, heard = way === 'out' ? v['l-dish'] : s.dish;
+    var need = (mode ? mode[2] : v['l-need']) + v['l-keep'], power = dB(v['l-power']) + dB(G.gain(sent, v['l-f']));
+    var b = L.budget({
+      up: way === 'in' ? there : here, down: way === 'out' ? there : here, same: loop, fUp: v['l-f'], fDown: s.f, eirpUp: power, eirpDown: v['l-eirp'], satellite: v['l-gt'],
+      gain: dB(G.gain(heard, s.f)), temp: way === 'out' ? v['l-temp'] : s.temp, rate: v['l-rate'], other: v['l-other'], ci: v['l-ci'], control: v['l-control']
+    });
+    var parts = b.below(need), lost = parts.reduce(function (x, y) { return x + y; }, 0), spare = b.clear - need, most = b.noise.up >= b.noise.down && b.noise.up >= b.noise.other ? 'up' : b.noise.down >= b.noise.other ? 'down' : 'other';
+    linked = { b: b, need: need, lost: lost };
+
+    var fits = L.best(b.clear - v['l-keep']), source = { up: 'The uplink', down: 'The downlink', other: 'Interference' }[most];
+    put('l-verdict', spare < 0 ? 'The link falls short by ' + fix(-spare, 1) + ' dB, even in clear sky.' : lost === Infinity ? 'Works for less than 95% of the year' : 'Works for ' + yearly(lost) + ' of the year');
+    put('l-more', (spare < 0 ? 'It reaches a C/N of ' + fix(b.clear, 1) + ' dB and needs ' + fix(need, 1) + ' dB.' + (fits ? ' ' + fits[0] + ' would work.' : '')
+      : (lost === Infinity ? 'Rain often takes it down.' : lost >= 0.001 ? 'Rain takes it down for ' + spell(lost) + ' a year' + (parts.length > 1 ? shareOut(parts, way) : '') + '.' : 'Rain takes it down for less than 5 minutes a year.') + ' In clear sky it has ' + fix(spare, 1) + ' dB to spare.') +
+      ' ' + source + ' adds the most noise (' + Math.round(b.noise[most] * 100) + '%).' + (Math.min(here.el, there.el) < 5 ? ' At such a low angle, expect more fading than these figures show.' : ''));
+
+    var rows = [
+      ['Frequency', sig(b.up.f, 5) + ' GHz', sig(b.down.f, 5) + ' GHz'], ['Elevation', fix(b.up.el, 1) + '°', fix(b.down.el, 1) + '°'],
+      ['EIRP', fix(b.up.eirp, 1) + ' dBW', fix(b.down.eirp, 1) + ' dBW'], ['Free-space loss', fix(b.up.path, 1) + ' dB', fix(b.down.path, 1) + ' dB'],
+      ['Air and other losses', fix(b.up.air + v['l-other'], 1) + ' dB', fix(b.down.air + v['l-other'], 1) + ' dB'], ['G/T of the receiver', fix(b.up.gt, 1) + ' dB/K', fix(b.down.gt, 1) + ' dB/K'],
+      ['C/N0', fix(b.up.n0, 1) + ' dBHz', fix(b.down.n0, 1) + ' dBHz'], ['C/N', fix(b.up.cn, 1) + ' dB', fix(b.down.cn, 1) + ' dB'],
+      ['C/N of the whole link', fix(b.clear, 1) + ' dB'], ['C/N needed', fix(need, 1) + ' dB'], ['Flux at the satellite', fix(b.flux, 1) + ' dBW/m²']
+    ];
+    if (!loop) rows.unshift(['Station', way === 'out' ? 'Yours' : 'The other', way === 'out' ? 'The other' : 'Yours']);
+    if (mode) rows.push(['Data rate', speed(mode[1] * v['l-rate'])]);
+    rows.push(['Rain rate, 0.01% of the year', Math.round(b.up.rate) + ' mm/h', Math.round(b.down.rate) + ' mm/h']);
+    fill($('l-rows'), rows, 3);
+    linked.rows = rows;
+    linked.other = loop ? '' : 'The other station: ' + side(there.lat, 'N', 'S') + ' ' + side(there.lon, 'E', 'W') + ', ' + v['l-dish'] + ' m dish';
+
+    fill($('l-year'), [1, 0.5, 0.1, 0.05, 0.01].map(function (p) {
+      var cn = b.holds(p), m = L.best(cn - v['l-keep']);
+      return [String(100 - p) + '%', rain(b.up.rain(p)), rain(b.down.rain(p)), cn < -20 ? 'Lost' : fix(cn, 1), m ? m[0] : 'None'];
+    }), 5);
+    var room = way !== 'out' && spare >= 0 ? Math.floor(b.slack(need) * 10) / 10 : 0;
+    $('l-sun').hidden = room < 0.1;
+    $('l-sun').firstChild.textContent = 'The downlink alone can lose ' + fix(room, 1) + ' dB before the link fails.';
+    $('l-use').dataset.room = room;
+    put('l-copied', '');
+    year();
+  }
+
+  // One table row for each list. A row with a single value spans the rest.
+  function fill(body, rows, width) {
+    body.textContent = '';
+    rows.forEach(function (r) {
+      var tr = html('tr', '', body);
+      html('th', '', tr, r[0]).scope = 'row';
+      if (r.length > 2) r.slice(1).forEach(function (t) { html('td', '', tr, t); });
+      else { var td = html('td', '', tr); td.colSpan = width - 1; html('strong', '', td, r[1]); }
+    });
+  }
+  function rain(a) { return a < 0.05 ? '0' : a > 60 ? '60+' : fix(a, 1); }
+  // Rounded down, so that it never promises too much
+  function yearly(lost) { var n = lost >= 1 ? 10 : lost >= 0.01 ? 100 : 1000; return lost < 0.001 ? '99.999%' : String(Math.floor((100 - lost) * n + 1e-6) / n) + '%'; }
+  function spell(p) {
+    var h = p / 100 * 8766;
+    return h < 0.92 ? 'about ' + Math.max(5, 5 * Math.round(h * 12)) + ' minutes' : h < 47.5 ? 'about ' + count(Math.round(h), 'hour') : 'about ' + Math.round(h / 24) + ' days';
+  }
+  // Which of the two stations gets the harmful rain. A share, because two rounded times may not add up to the total.
+  function shareOut(parts, way) {
+    var most = parts[0] >= parts[1] ? 0 : 1, share = Math.round(parts[most] / (parts[0] + parts[1]) * 100);
+    return ', ' + (share < 100 ? share + '%' : parts[1 - most] ? 'nearly all' : 'all') + ' of it from rain at ' + (most === (way === 'out' ? 0 : 1) ? 'your station' : 'the other station');
+  }
+  function speed(m) { return m >= 1000 ? sig(m / 1000, 3) + ' Gbit/s' : m >= 1 ? sig(m, 3) + ' Mbit/s' : sig(m * 1000, 3) + ' kbit/s'; }
+
+  // C/N against the share of the year, on a scale that gives every further nine the same room
+  function year() {
+    var box = $('l-chart'), w = box.clientWidth, q = linked;
+    if (!w || !q) return;
+    box.className = 'chart';
+    box.textContent = '';
+    var keys = html('div', 'legend', box), a = html('span', '', keys), c = html('span', '', keys);
+    html('span', 'key', a); a.appendChild(document.createTextNode('C/N'));
+    html('span', 'key k2 dash', c); c.appendChild(document.createTextNode('C/N needed'));
+    var h = 280, m = { l: 40, r: 8, t: 26, b: 48 }, hi = Math.ceil(Math.max(q.b.clear, q.need) + 1), lo = Math.floor(Math.min(q.need - 8, q.b.clear - 3)), step = hi - lo > 24 ? 10 : hi - lo > 12 ? 5 : 2, wide = Math.log(5 / 0.001), fails = q.lost >= 0.001 && q.lost !== Infinity, v, i, d = '', points = [];
+    var svg = make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: 'height:' + h + 'px', role: 'img' }, box);
+    function X(p) { return m.l + Math.log(5 / p) / wide * (w - m.l - m.r); }
+    function Y(cn) { return m.t + (hi - cn) / (hi - lo) * (h - m.t - m.b); }
+    make('text', { x: 0, y: 13, 'font-size': 14, fill: SOFT }, svg, 'dB');
+    if (fails) {
+      make('rect', { x: X(q.lost).toFixed(1), y: m.t, width: (w - m.r - X(q.lost)).toFixed(1), height: h - m.t - m.b, fill: GOLD, 'fill-opacity': 0.13 }, svg);
+    }
+    for (v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      make('line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), stroke: GRID }, svg);
+      make('text', { x: m.l - 7, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 14, fill: SOFT }, svg, minus(v));
+    }
+    if (fails && w - m.r - X(q.lost) > 74) {                       // in the gap below the first grid line
+      v = Y(Math.floor(hi / step) * step);
+      make('text', { x: ((X(q.lost) + w - m.r) / 2).toFixed(1), y: (v - m.t > 24 ? m.t : v) + 18, 'text-anchor': 'middle', 'font-size': 14, fill: SOFT }, svg, 'Link down');
+    }
+    [[5, '95%'], [1, '99%'], [0.1, '99.9%'], [0.01, '99.99%'], [0.001, '99.999%']].forEach(function (t, k) {
+      make('line', { x1: X(t[0]), x2: X(t[0]), y1: h - m.b, y2: h - m.b + 5, stroke: SOFT }, svg);
+      make('text', { x: X(t[0]), y: h - m.b + 20, 'text-anchor': k === 4 ? 'end' : k ? 'middle' : 'start', 'font-size': 14, fill: SOFT, style: w < 420 ? 'font-size:13px' : '' }, svg, t[1]);
+    });
+    make('text', { x: (m.l + w - m.r) / 2, y: h - 6, 'text-anchor': 'middle', 'font-size': 14, fill: SOFT }, svg, 'Share of the year');
+
+    // The curve, level by level: for each C/N, how much of the year is worse
+    points.push([5, q.b.holds(5)]);
+    for (i = 1; i <= 90; i++) { v = q.b.clear - (q.b.clear - lo) * i / 90; var p = q.b.share(v); if (p < 5 && p > 0.001) points.push([p, v]); }
+    v = q.b.holds(0.001); if (v >= lo) points.push([0.001, v]);
+    points.filter(function (t) { return t[1] >= lo; }).forEach(function (t, k) { d += (k ? 'L' : 'M') + X(t[0]).toFixed(1) + ' ' + Y(t[1]).toFixed(1); });
+    make('line', { x1: m.l, x2: w - m.r, y1: Y(q.need), y2: Y(q.need), stroke: GOLD, 'stroke-width': 2, 'stroke-dasharray': '5 5' }, svg);
+    if (d) make('path', { d: d, stroke: BLUE, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    if (fails) {
+      make('circle', { cx: X(q.lost).toFixed(1), cy: Y(q.need).toFixed(1), r: 5, fill: INK, stroke: PAPER, 'stroke-width': 2 }, svg);
+      make('text', { x: X(q.lost) - 9, y: Y(q.need) + 20, 'text-anchor': 'end', 'font-size': 14, fill: INK, style: 'fill:' + INK + ';font-weight:600;stroke:' + PAPER + ';stroke-width:5px;paint-order:stroke' }, svg, yearly(q.lost));
+    }
+    svg.setAttribute('aria-label', 'C/N against the share of the year. The same figures are in the table.');
+
+    var tip = null, cross = null;
+    function clear() { if (tip) { tip.remove(); cross.remove(); } tip = cross = null; }
+    function read(e) {
+      var x = Math.max(m.l, Math.min(w - m.r, e.clientX - box.getBoundingClientRect().left)), p = 5 * Math.exp(-(x - m.l) / (w - m.l - m.r) * wide), cn = q.b.holds(p);
+      clear();
+      cross = make('line', { x1: x, x2: x, y1: m.t, y2: h - m.b, stroke: SOFT }, svg);
+      tip = html('div', 'tip', box);
+      html('b', '', tip, yearly(p) + ' of the year');
+      html('div', '', tip, cn < -20 ? 'Link lost' : 'C/N ' + fix(cn, 1) + ' dB');
+      html('div', '', tip, 'Rain ' + rain(q.b.up.rain(p)) + ' dB up, ' + rain(q.b.down.rain(p)) + ' dB down');
+      tip.style.top = keys.offsetHeight + m.t + 6 + 'px';
+      tip.style.left = Math.max(0, x + 12 + tip.offsetWidth > w ? x - 12 - tip.offsetWidth : x + 12) + 'px';
+    }
+    svg.addEventListener('pointermove', read);
+    svg.addEventListener('pointerdown', read);
+    svg.addEventListener('pointerleave', clear);
+  }
+
+  $('l-use').addEventListener('click', function () {
+    $('o-margin').value = this.dataset.room;
+    outages(); save();
+    location.hash = '';
+    location.hash = 'outages';
+  });
+  $('l-copy').addEventListener('click', function () {
+    var text = ['Satellite link budget, ' + $('l-setup').firstChild.textContent.replace(/^Worked out for /, '').replace(/\. $/, ''), linked.other, $('l-verdict').textContent, ''].filter(function (t, i) { return t || i === 3; }).concat(linked.rows.map(function (r) {
+      return r[0] + ': ' + (r.length > 2 ? r[1] + ' up, ' + r[2] + ' down' : r[1]);
+    }), '', PAGE).join('\n');
+    function done() { put('l-copied', 'Copied'); }
+    function failed() { put('l-copied', 'Copying is blocked in this browser.'); }
+    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, failed); else failed();
+  });
+
   // ---------- inputs ----------
 
   // A minus sign means south or west. It moves to the list beside the number.
-  [['g-lat', 'g-ns'], ['g-lon', 'g-ew'], ['g-sat', 'g-satew']].forEach(function (p) {
+  [['g-lat', 'g-ns'], ['g-lon', 'g-ew'], ['g-sat', 'g-satew'], ['l-lat', 'l-ns'], ['l-lon', 'l-ew']].forEach(function (p) {
     $(p[0]).addEventListener('input', function () {
       if (/^\s*[-\u2212]\s*[\d.,]/.test(this.value)) { this.value = this.value.replace(/[-\u2212]\s*/, ''); $(p[1]).value = '-1'; }
     });
@@ -487,7 +663,7 @@
     }, { timeout: 15000, maximumAge: 600000 });
   });
 
-  [['station', update], ['track', tracking], ['outage', outages], ['gt', noise]].forEach(function (f) {
+  [['station', update], ['track', tracking], ['outage', outages], ['gt', noise], ['link', link]].forEach(function (f) {
     var form = $(f[0] + '-form');
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('input', function (e) {
@@ -502,7 +678,10 @@
   } catch (e) { /* the plain name will do */ }
 
   update();
-  var seen = 0;
-  new ResizeObserver(function () { var w = $('o-chart').clientWidth; if (w && w !== seen) { seen = w; bars(); } }).observe($('o-chart'));
+  // The two charts drawn here follow the width of the page. Only a new width needs a new drawing.
+  [['o-chart', bars], ['l-chart', year]].forEach(function (c) {
+    var seen = 0;
+    new ResizeObserver(function () { var w = $(c[0]).clientWidth; if (w && w !== seen) { seen = w; c[1](); } }).observe($(c[0]));
+  });
   setInterval(function () { if (station && !document.hidden) { sky(); sunText(); } }, 15000);
 })();
