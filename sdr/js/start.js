@@ -14,25 +14,20 @@
     scope.draw(smooth, demo.frequency - 1.2e6, 2.4e6 / SIZE, demo.frequency - 1.1e6, demo.frequency + 1.1e6);
   };
   for (let i = 0; i < 260; i++) frame();                 // start with a full screen
-  let seen = true, timer = 0;
+  let seen = true, paused = false;
   new IntersectionObserver((e) => { seen = e[0].isIntersecting; }).observe($('hero'));
+  setInterval(() => { if (seen && !paused && !document.hidden) frame(); }, 70);
 
-  // A device can ask for less motion. The drawing then waits for the Play button, and the browser remembers it.
-  const less = matchMedia('(prefers-reduced-motion: reduce)');
-  const moves = () => { try { return !less.matches || localStorage.getItem('motion') === 'play'; } catch (e) { return false; } };
-  const button = SDR.el('button', { type: 'button', style: 'min-height:44px;margin-top:0.6rem;padding:0 0.95rem;border:0;border-radius:3px;background:var(--blue-deep);color:#fff;font:400 1rem var(--body);cursor:pointer' });
-  const go = (on) => {
-    clearInterval(timer);
-    timer = on ? setInterval(() => { if (seen && !document.hidden) frame(); }, 70) : 0;
-    button.textContent = on ? 'Pause' : 'Play';
-  };
-  go(moves());
-  $('hero').parentNode.append(button);
-  button.onclick = () => {
-    go(!timer);
-    if (less.matches) try { localStorage.setItem('motion', timer ? 'play' : 'pause'); } catch (e) { /* private mode */ }
-  };
-  if (less.addEventListener) less.addEventListener('change', () => go(moves()));
+  // It moves on every device, also on one that asks for less motion: it is slow and small, and a click stops it.
+  const hero = $('hero'), tag = SDR.el('div', { class: 'scope-tip', style: 'top:auto;right:6px;bottom:6px', hidden: true }, 'Paused');
+  hero.append(tag);
+  hero.style.cssText = 'cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent';
+  hero.title = 'Click to pause';
+  hero.onclick = () => { paused = !paused; tag.hidden = !paused; hero.title = paused ? 'Click to go on' : 'Click to pause'; };
+  hero.tabIndex = 0;                                     // the keyboard can stop it too, with the space bar or Enter
+  hero.setAttribute('role', 'button');
+  hero.setAttribute('aria-label', 'A simulated FM radio band with several stations');
+  hero.onkeydown = (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); hero.click(); } };
 
   if (!navigator.usb) { $('check').hidden = true; $('result').textContent = 'This browser cannot talk to USB devices, so a receiver will not work here. Open this page in Chrome, Edge or Opera on a computer or an Android phone.'; }
   $('check').onclick = async () => {

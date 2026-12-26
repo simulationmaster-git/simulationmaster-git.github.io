@@ -88,10 +88,8 @@
   // ---------- the Sun behind the satellite, at the top of the page ----------
 
   (function () {
-    // A device can ask for less motion. The drawing then waits for the Play button, and the browser remembers it.
-    var less = window.matchMedia('(prefers-reduced-motion: reduce)');
-    function mayMove() { try { return !less.matches || localStorage.getItem('motion') === 'play'; } catch (e) { return false; } }
-    var box = $('transit'), drawn = 0, moves = [], paused = !mayMove();
+    // It moves on every device, also on one that asks for less motion: it is slow and small, and a click stops it.
+    var box = $('transit'), drawn = 0, moves = [], tag = null, paused = false;
     var s = { dish: 2.4, f: 12, beam: G.beamwidth(2.4, 12), sfu: G.flux(12), temp: 150, margin: 3 };   // the scene is to scale
     var most = G.drop(s, 0), limit = G.reach(s);
 
@@ -105,7 +103,7 @@
       drawn = w;
       // The height is set here and never measured. A box that takes its height from its own drawing grows with every redraw.
       var h = Math.round(Math.max(300, Math.min(400, window.innerWidth * 0.34)));
-      box.style.cssText = 'position:relative;overflow:hidden;background:var(--blue-deep, #142d72);height:' + h + 'px';
+      box.style.cssText = 'position:relative;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--blue-deep, #142d72);height:' + h + 'px';
       box.textContent = '';
 
       var mid = w / 2, sky = Math.round(h * 0.28), beam = Math.min(w * 0.083, h * 0.135), k = beam / (s.beam / 2);   // k: pixels per degree
@@ -148,32 +146,29 @@
 
       function sunAt(px) { return 'translateX(' + (px - side).toFixed(1) + 'px)'; }
       function dotAt(px) { return 'translate(' + (px - 9).toFixed(1) + 'px, ' + (level(px) - 9).toFixed(1) + 'px)'; }
-      var from = -side, to = w + side, rest = mid - beam - 16, frames = [];      // rest: where the Sun waits for Play, with its name clear of the beam
-      if (!box.animate) { moving.style.transform = sunAt(rest); dot.style.transform = dotAt(rest); return; }
+      var from = -side, to = w + side, frames = [];
+      if (!box.animate) { moving.style.transform = sunAt(mid - beam - 16); dot.style.transform = dotAt(mid - beam - 16); return; }
       for (i = 0; i <= 120; i++) frames.push({ transform: dotAt(from + (to - from) * i / 120) });
-      var time = { duration: 16000, iterations: Infinity };
-      var at = moves.length ? moves[0].currentTime : paused ? 16000 * (rest - from) / (to - from) : 5200;      // carry on after a resize
+      tag = make('text', { x: w - 10, y: 22, 'text-anchor': 'end', 'font-size': 15, fill: pale }, front, 'Paused');
+      var at = moves.length ? moves[0].currentTime : 5200, time = { duration: 16000, iterations: Infinity };   // carry on after a resize
       moves.forEach(function (m) { m.cancel(); });
       moves = [moving.animate([{ transform: sunAt(from) }, { transform: sunAt(to) }], time), dot.animate(frames, time)];
-      moves.forEach(function (m) { m.currentTime = at; if (paused) m.pause(); });
+      moves.forEach(function (m) { m.currentTime = at; });
+      go();
     }
-
-    function go(on) {
-      paused = !on;
-      moves.forEach(function (m) { if (on) m.play(); else m.pause(); });
-      $('transit-pause').textContent = on ? 'Pause' : 'Play';
+    function go() {
+      moves.forEach(function (m) { if (paused) m.pause(); else m.play(); });
+      tag.style.display = paused ? '' : 'none';
+      box.title = paused ? 'Click to go on' : 'Click to pause';
     }
 
     draw();
     new ResizeObserver(draw).observe(box);
     if (box.animate) {
-      go(!paused);
-      $('transit-controls').hidden = false;
-      $('transit-pause').addEventListener('click', function () {
-        go(paused);
-        if (less.matches) try { localStorage.setItem('motion', paused ? 'pause' : 'play'); } catch (e) { /* private mode */ }
-      });
-      if (less.addEventListener) less.addEventListener('change', function () { go(mayMove()); });
+      box.tabIndex = 0;                            // the keyboard can stop it too, with the space bar or Enter
+      box.setAttribute('role', 'button');
+      box.addEventListener('click', function () { paused = !paused; if (moves.length) go(); });
+      box.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); box.click(); } });
     }
   })();
 

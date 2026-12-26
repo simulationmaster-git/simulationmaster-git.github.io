@@ -43,14 +43,12 @@
     var n = 1 / ber;
     return '1 wrong bit in ' + (n < 10 ? fix(n, 1) : n < 1e6 ? sig(n, 2).replace(/\B(?=(\d{3})+$)/g, ',').replace(',,', ',') : n < 1e9 ? sig(n / 1e6, 2) + ' million' : sig(n / 1e9, 2).replace(/\B(?=(\d{3})+$)/g, ',') + ' billion');
   }
-  // A device can ask for less motion. The drawing at the top then waits for the Play button, and the browser remembers it.
-  var less = window.matchMedia('(prefers-reduced-motion: reduce)');
-  function moves() { try { return !less.matches || localStorage.getItem('motion') === 'play'; } catch (e) { return false; } }
 
   // ---------- traces at the top of the page ----------
 
+  // They move on every device, also on one that asks for less motion: they are slow and small, and a click stops them.
   (function () {
-    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], SHOWN = 6, drawn = 0, roll = null, paused = !moves();
+    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], SHOWN = 6, drawn = 0, roll = null, tag = null, paused = false;
 
     function draw() {
       var w = box.clientWidth;
@@ -58,7 +56,7 @@
       drawn = w;
       // The height is set here and never measured. A box that takes its height from its own drawing grows with every redraw.
       var h = Math.round(Math.max(300, Math.min(400, window.innerWidth * 0.34)));
-      box.style.cssText = 'position:relative;overflow:hidden;background:var(--blue-deep, #142d72);height:' + h + 'px';
+      box.style.cssText = 'position:relative;overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--blue-deep, #142d72);height:' + h + 'px';
       box.textContent = '';
 
       // Two layers: the waves, which move, and the names, which stay
@@ -83,32 +81,29 @@
       });
 
       if (!waves.animate) return;
+      tag = make('text', { class: 'name', x: w - 10, y: 19, 'text-anchor': 'end', 'font-size': 15 }, names, 'Paused');
       var at = roll ? roll.currentTime : 0;        // carry on from the same place after a resize
       if (roll) roll.cancel();
       roll = waves.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -period + 'px)' }], { duration: 24000, iterations: Infinity });
       roll.currentTime = at;
-      if (paused) roll.pause();
+      go();
+    }
+    function go() {
+      if (paused) roll.pause(); else roll.play();
+      tag.style.display = paused ? '' : 'none';
+      box.title = paused ? 'Click to go on' : 'Click to pause';
     }
     function layer(w, h) {
       return make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: 'position:absolute;left:0;top:0;max-width:none', 'aria-hidden': 'true' }, box);
     }
 
-    function go(on) {
-      paused = !on;
-      if (roll) { if (on) roll.play(); else roll.pause(); }
-      $('traces-pause').textContent = on ? 'Pause' : 'Play';
-    }
-
     draw();
     new ResizeObserver(draw).observe(box);
     if (box.animate) {
-      go(!paused);
-      $('traces-controls').hidden = false;
-      $('traces-pause').addEventListener('click', function () {
-        go(paused);
-        if (less.matches) try { localStorage.setItem('motion', paused ? 'pause' : 'play'); } catch (e) { /* private mode */ }
-      });
-      if (less.addEventListener) less.addEventListener('change', function () { go(moves()); });
+      box.tabIndex = 0;                            // the keyboard can stop it too, with the space bar or Enter
+      box.setAttribute('role', 'button');
+      box.addEventListener('click', function () { paused = !paused; if (roll) go(); });
+      box.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); box.click(); } });
     }
   })();
 
