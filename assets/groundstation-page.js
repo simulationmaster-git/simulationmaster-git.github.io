@@ -1,8 +1,8 @@
-// Runs the tools on Ground-Station.html. The calculations are in groundstation.js and satellite-link.js, the line chart
-// in charts.js.
+// Runs the tools on Ground-Station.html. The calculations are in groundstation.js, satellite-link.js and carrier.js, the
+// line chart in charts.js.
 (function () {
   'use strict';
-  var G = window.GroundStation, L = window.SatelliteLink, NS = 'http://www.w3.org/2000/svg', DAY = 86400000, MINUTE = 60000;
+  var G = window.GroundStation, L = window.SatelliteLink, C = window.Carrier, NS = 'http://www.w3.org/2000/svg', DAY = 86400000, MINUTE = 60000;
   var PAGE = 'https://simulationmaster-git.github.io/Ground-Station.html';
   var $ = function (id) { return document.getElementById(id); };
 
@@ -39,22 +39,26 @@
   function comma(v) { return String(v).replace(/\B(?=(\d{3})+$)/g, ','); }
   function sig(v, n) { return String(Number(v.toPrecision(n))); }
   function dB(x) { return 10 * Math.log10(x); }
+  function ratio(d) { return Math.pow(10, d / 10); }
+  function tie(s) { return s.replace(/(\d) (dB|W|kW|mW|\u00b5W|nW|Msym)/g, '$1\u00a0$2'); }                                 // keeps a unit on the line of its number
+  function gap(a, b) { return Math.round(a * 10) / 10 - Math.round(b * 10) / 10; }                   // fits the rounded figures beside it
   function wrap(v, size) { return ((v % size) + size) % size; }
   function count(n, one) { return n + ' ' + one + (n === 1 ? '' : 's'); }
   function compass(az) { return ['N', 'NNE', 'NE', 'ENE', 'E', 'ESE', 'SE', 'SSE', 'S', 'SSW', 'SW', 'WSW', 'W', 'WNW', 'NW', 'NNW'][Math.round(az / 22.5) % 16]; }
   function side(v, plus, less) { return sig(Math.abs(v), 7) + '° ' + (v < 0 ? less : plus); }          // -58 -> "58° W"
 
+  function typed(id) { return parseFloat($(id).value.replace(/\s/g, '').replace(',', '.').replace('\u2212', '-')); }
   // Reads the numbers of one tool and marks the wrong ones. Fields that are hidden do not count.
   // fields: { inputId: ['a frequency', min, max, 'GHz', may be empty] }
   function numbers(fields) {
     var v = {}, problem = '';
     for (var id in fields) {
       if ($(id).closest('[hidden]')) continue;
-      var f = fields[id], text = $(id).value.replace(/\s/g, '').replace(',', '.').replace('\u2212', '-'), empty = f[4] && !text;
-      v[id] = empty ? null : parseFloat(text);
+      var f = fields[id], empty = f[4] && !$(id).value.trim();
+      v[id] = empty ? null : typed(id);
       var bad = !empty && !(v[id] >= f[1] && v[id] <= f[2]);
       $(id).setAttribute('aria-invalid', bad);
-      if (bad && !problem) problem = 'Enter ' + f[0] + ' from ' + minus(f[1]) + ' to ' + comma(f[2]) + ' ' + f[3] + '.';
+      if (bad && !problem) problem = 'Enter ' + f[0] + ' from ' + minus(f[1]) + ' to ' + comma(f[2]) + (f[3] ? ' ' + f[3] : '') + '.';
     }
     return { v: v, problem: problem };
   }
@@ -66,7 +70,8 @@
 
   // The numbers stay in this browser. Nothing here depends on that working.
   var KEEP = ['g-lat', 'g-ns', 'g-lon', 'g-ew', 'g-sat', 'g-satew', 'g-f', 'g-dish', 'g-temp', 'g-width', 't-tilt', 'o-margin', 'o-zone', 's-y', 's-el',
-    'l-way', 'l-lat', 'l-ns', 'l-lon', 'l-ew', 'l-dish', 'l-temp', 'l-f', 'l-power', 'l-control', 'l-gt', 'l-eirp', 'l-rate', 'l-keep', 'l-mode', 'l-need', 'l-other', 'l-ci', 'l-rain', 'l-height'];
+    'l-way', 'l-lat', 'l-ns', 'l-lon', 'l-ew', 'l-dish', 'l-temp', 'l-f', 'l-power', 'l-control', 'l-gt', 'l-eirp', 'l-rate', 'l-keep', 'l-mode', 'l-need', 'l-other', 'l-ci', 'l-rain', 'l-height',
+    'c-kind', 'c-top', 'c-floor', 'c-rbw', 'c-how', 'c-own', 'c-rate', 'c-modem', 'c-eirp', 'a-type', 'a-rated', 'a-im', 'a-at', 'a-n', 'a-want', 'a-loss', 'a-control'];
   L.MODES.forEach(function (m) { html('option', '', $('l-mode'), m[0]).value = m[0]; });
   html('option', '', $('l-mode'), 'Something else').value = '';
   $('l-mode').value = '8-PSK 3/4';
@@ -187,7 +192,7 @@
       if (station) p.firstChild.textContent = 'Worked out for ' + (p.id === 's-setup' ? '' : side(station.lat, 'N', 'S') + ' ' + side(station.lon, 'E', 'W') + ', the satellite at ' + side(station.satLon, 'E', 'W') + ' and ') +
         (/^(8|1[18](\D|$))/.test(station.dish) ? 'an ' : 'a ') + station.dish + ' m dish at ' + station.f + ' GHz. ';
     });
-    tracking(); outages(); noise(); link(); save();
+    tracking(); outages(); noise(); plan(); save();
   }
 
   // Why the tools for one satellite cannot run, or nothing
@@ -472,7 +477,9 @@
 
   // ---------- link budget ----------
 
-  var linked = null;                                                       // the budget on show, for the chart
+  var linked = null;                                                       // the budget on show, for the chart and the two tools below it
+
+  function plan() { link(); carrier(); amplifier(); }
 
   function link() {
     var way = $('l-way').value, loop = way === 'loop', far = $('l-far'), s = station, auto = s && L.rainRate(s.lat, s.lon);
@@ -505,7 +512,11 @@
       gain: dB(G.gain(heard, s.f)), temp: way === 'out' ? v['l-temp'] : s.temp, rate: v['l-rate'], other: v['l-other'], ci: v['l-ci'], control: v['l-control']
     });
     var parts = b.below(need), lost = parts.reduce(function (x, y) { return x + y; }, 0), spare = b.clear - need, most = b.noise.up >= b.noise.down && b.noise.up >= b.noise.other ? 'up' : b.noise.down >= b.noise.other ? 'down' : 'other';
-    linked = { b: b, need: need, lost: lost };
+    linked = {
+      b: b, need: need, lost: lost, ci: v['l-ci'],
+      quiet: -dB(ratio(-b.up.cn) + ratio(-b.down.cn)) + dB(v['l-rate'] * 1e6),                       // C/N0 without the interference, which an analyser cannot show
+      gain: dB(G.gain(sent, v['l-f'])), power: v['l-power'], where: way === 'out' ? 'at the other station ' : ''
+    };
 
     var fits = L.best(b.clear - v['l-keep']), source = { up: 'The uplink', down: 'The downlink', other: 'Interference' }[most];
     put('l-verdict', spare < 0 ? 'The link falls short by ' + fix(-spare, 1) + ' dB, even in clear sky.' : lost === Infinity ? 'Works for less than 95% of the year' : 'Works for ' + yearly(lost) + ' of the year');
@@ -548,6 +559,11 @@
       if (r.length > 2) r.slice(1).forEach(function (t) { html('td', '', tr, t); });
       else { var td = html('td', '', tr); td.colSpan = width - 1; html('strong', '', td, r[1]); }
     });
+  }
+  // The same for a table of names and values
+  function pairs(id, rows) {
+    $(id).textContent = '';
+    rows.forEach(function (r) { var tr = html('tr', '', $(id)); html('th', '', tr, r[0]).scope = 'row'; html('td', '', tr, r[1]); });
   }
   function rain(a) { return a < 0.05 ? '0' : a > 60 ? '60+' : fix(a, 1); }
   // Rounded down, so that it never promises too much
@@ -631,14 +647,285 @@
     location.hash = '';
     location.hash = 'outages';
   });
-  $('l-copy').addEventListener('click', function () {
-    var text = ['Satellite link budget, ' + $('l-setup').firstChild.textContent.replace(/^Worked out for /, '').replace(/\. $/, ''), linked.other, $('l-verdict').textContent, ''].filter(function (t, i) { return t || i === 3; }).concat(linked.rows.map(function (r) {
-      return r[0] + ': ' + (r.length > 2 ? r[1] + ' up, ' + r[2] + ' down' : r[1]);
-    }), '', PAGE).join('\n');
-    function done() { put('l-copied', 'Copied'); }
-    function failed() { put('l-copied', 'Copying is blocked in this browser.'); }
-    if (navigator.clipboard) navigator.clipboard.writeText(text).then(done, failed); else failed();
+  // A button that copies what write() returns
+  function copies(button, note, write) {
+    $(button).addEventListener('click', function () {
+      function done() { put(note, 'Copied'); }
+      function failed() { put(note, 'Copying is blocked in this browser.'); }
+      if (navigator.clipboard) navigator.clipboard.writeText(write()).then(done, failed); else failed();
+    });
+  }
+  function lines(rows) { return rows.map(function (r) { return r[0] + ': ' + (r.length > 2 ? r[1] + ' up, ' + r[2] + ' down' : r[1]); }); }
+  copies('l-copy', 'l-copied', function () {
+    return ['Satellite link budget, ' + $('l-setup').firstChild.textContent.replace(/^Worked out for /, '').replace(/\. $/, ''), linked.other, $('l-verdict').textContent, ''].filter(function (t, i) { return t || i === 3; })
+      .concat(lines(linked.rows), '', PAGE).join('\n');
   });
+
+  // ---------- C/N from a spectrum analyser ----------
+
+  var reading = null;                                                      // the reading on show, for the drawing
+
+  function carrier() {
+    var bare = $('c-kind').value === 'tone', how = bare ? $('c-how').value : 'rms', unit = how === 'density' ? 'dBm/Hz' : 'dBm';
+    var mode = L.MODES.filter(function (m) { return m[0] === $('l-mode').value; })[0], usual = typed('l-rate'), s = station;
+    [].forEach.call(document.querySelectorAll('#carrier-form .tone, #carrier-form .hump'), function (f) { f.hidden = f.classList.contains('tone') !== bare; });
+    put('c-floor-name', how === 'density' ? 'Noise (dBm/Hz)' : 'Noise beside it (dBm)');
+    put('c-own-name', 'Noise with the cable off (' + unit + ')');
+    if (!(usual >= 0.0001 && usual <= 5000)) usual = null;
+    $('c-rate').placeholder = usual ? sig(usual, 5) : '';
+    put('c-rate-help', usual ? 'Leave empty for ' + sig(usual, 5) + ', from the link budget.' : 'The link budget has none.');
+    put('c-modem-help', mode ? tie('If it shows Eb/N0, add ' + fix(dB(mode[1]), 1) + ' dB.') : 'The same as Es/N0.');
+
+    var r = numbers({
+      'c-top': ['a level', -200, 60, 'dBm'], 'c-floor': ['a noise level', -230, 60, unit], 'c-rbw': ['a resolution bandwidth', 0.001, 100000, 'kHz'], 'c-own': ['a noise level', -250, 60, unit, true],
+      'c-rate': ['a symbol rate', 0.0001, 5000, 'Msym/s', !!usual], 'c-modem': ['a C/N', -30, 60, 'dB', true], 'c-eirp': ['a beacon EIRP', -60, 90, 'dBW', true]
+    }), v = r.v, problem = r.problem, own = v['c-own'], q = null;
+    if (!problem && own !== null && own >= v['c-floor']) problem = 'With the cable off, the noise has to be lower than beside the carrier.';
+    if (!problem) {
+      q = bare ? C.tone(v['c-top'], v['c-floor'], own, v['c-rbw'], how) : C.hump(v['c-top'], v['c-floor'], own);
+      if (!isFinite(q.carrier) || (bare && q.above <= 0)) problem = bare ? 'The carrier has to stand above the noise in the filter. Check the resolution bandwidth and the units.' : 'The top of the carrier has to be above the noise.';
+    }
+    reading = null;
+    if (!show('carrier', problem)) return;
+    var rate = v['c-rate'] || usual, hz = dB(rate * 1e6), rows, say = [];
+    if (bare) {
+      var under = q.cn0 - hz, wide = dB(v['c-rbw'] * 1000 * C.FILTER);
+      put('c-verdict', 'C/N0 is ' + fix(q.cn0, 1) + ' dBHz');
+      say.push('A carrier of ' + sig(rate, 5) + ' Msym/s with the same power would have a C/N of ' + fix(under, 1) + ' dB.');
+      if (q.above < 10) say.push('This one stands only ' + fix(q.above, 1) + ' dB above the noise. A narrower filter gives a steadier reading.');
+      rows = [['C/N0', fix(q.cn0, 1) + ' dBHz'], ['C/N at ' + sig(rate, 5) + ' Msym/s', fix(under, 1) + ' dB'], ['Carrier', fix(q.carrier, 1) + ' dBm'], ['Noise density', fix(q.density, 1) + ' dBm/Hz']];
+      if (v['c-eirp'] !== null && s && s.look.el >= 0) {
+        var got = C.gOverT(q.cn0, v['c-eirp'], G.pathLoss(s.look.km, s.f) + G.airLoss(s.f, Math.max(5, s.look.el))), due = dB(G.gain(s.dish, s.f) / s.temp);
+        say.push('That makes your G/T ' + fix(got, 1) + ' dB/K. The dish size and noise temperature above should give ' + fix(due, 1) + '.');
+        rows.push(['G/T from the beacon', fix(got, 1) + ' dB/K'], ['G/T to expect', fix(due, 1) + ' dB/K']);
+      }
+      reading = { bare: true, top: v['c-top'], floor: v['c-floor'] + (how === 'density' ? wide : 0), own: own === null ? null : own + (how === 'density' ? wide : 0), carrier: q.carrier, label: fix(q.above, 1) + ' dB', width: sig(v['c-rbw'], 4) + ' kHz filter' };
+    } else {
+      var need = mode ? mode[2] : typed('l-need'), hope = linked ? linked.quiet - hz : null, off, hidden;
+      put('c-verdict', 'C/N is ' + fix(q.cn, 1) + ' dB');
+      rows = [['C/N', fix(q.cn, 1) + ' dB'], ['C/N0', fix(q.cn + hz, 1) + ' dBHz']];
+      if (mode) rows.push(['Eb/N0', fix(q.cn - dB(mode[1]), 1) + ' dB']);
+      if (need >= -30 && need <= 60) {
+        off = gap(q.cn, need);
+        say.push((mode ? mode[0] : 'Your mode') + ' needs ' + fix(need, 1) + ' dB, ' + (off < 0 ? fix(-off, 1) + ' dB more than this.' : 'so there is ' + fix(off, 1) + ' dB to spare.'));
+        rows.push(['C/N needed', fix(need, 1) + ' dB' + (mode ? ', for ' + mode[0] : '')]);
+      }
+      if (hope !== null) {
+        off = gap(q.cn, hope);
+        say.push('The link budget expects ' + fix(hope, 1) + ' dB ' + linked.where + 'in clear sky' + (Math.abs(off) <= 1 ? ', so this fits.' : off < 0 ? ', ' + fix(-off, 1) + ' dB more. Check for rain, the pointing, the polarisation and the uplink power.' : ', ' + fix(off, 1) + ' dB less. Check its numbers and the uplink power.'));
+        rows.push(['C/N to expect', fix(hope, 1) + ' dB, without interference']);
+      }
+      if (v['c-modem'] !== null) {
+        off = gap(q.cn, v['c-modem']);
+        if (off > 0.5) {
+          hidden = -dB(ratio(-v['c-modem']) - ratio(-q.cn));
+          say.push('The modem reads ' + fix(off, 1) + ' dB less. Interference under the carrier with a C/I of ' + fix(hidden, 1) + ' dB would explain that.' + (linked && hidden < linked.ci - 1.5 ? ' The link budget counts on ' + sig(linked.ci, 3) + ' dB.' : ''));
+          rows.push(['Hidden interference, C/I', fix(hidden, 1) + ' dB']);
+        } else say.push(off < -0.5 ? 'The modem reads ' + fix(-off, 1) + ' dB more, so check where you took the noise.' : 'The modem agrees.');
+      }
+      if (own !== null) say.push('The analyser added ' + fix(v['c-floor'] - q.noise, 1) + ' dB of noise of its own. That is taken out.');
+      if (q.swing > 1.5) say.push('This close to the noise, an error of 0.5 dB in a reading moves C/N by ' + fix(q.swing / 2, 1) + ' dB.');
+      reading = { bare: false, top: v['c-top'], floor: v['c-floor'], own: own, carrier: q.carrier, noise: q.noise, label: 'C/N ' + fix(q.cn, 1) + ' dB', width: band(rate) + ', one symbol rate' };
+    }
+    reading.rows = rows;
+    reading.note = (bare ? 'Peak ' : 'Top ') + fix(v['c-top'], 1) + ' dBm, noise ' + fix(v['c-floor'], 1) + ' ' + unit + (own === null ? '' : ', cable off ' + fix(own, 1) + ' ' + unit) + (bare ? ', resolution bandwidth ' + sig(v['c-rbw'], 4) + ' kHz' : ', ' + sig(rate, 5) + ' Msym/s');
+    put('c-more', tie(say.join(' ')));
+    pairs('c-rows', rows);
+    put('c-copied', '');
+    screen();
+  }
+  // A noise marker shows dBm/Hz. Changing to it or back turns the noise levels into the other unit.
+  function perHertz() { return $('c-kind').value === 'tone' && $('c-how').value === 'density'; }
+  var density = perHertz();
+  ['c-kind', 'c-how'].forEach(function (id) {
+    $(id).addEventListener('input', function () {
+      var now = perHertz(), width = dB(typed('c-rbw') * 1000 * C.FILTER);
+      if (now !== density && isFinite(width)) ['c-floor', 'c-own'].forEach(function (f) { var v = typed(f); if (isFinite(v)) $(f).value = (v + (now ? -width : width)).toFixed(1); });
+      density = now;
+    });
+  });
+  function band(msym) { return msym >= 1 ? sig(msym, 4) + ' MHz' : sig(msym * 1000, 4) + ' kHz'; }
+
+  copies('c-copy', 'c-copied', function () {
+    return ['Carrier reading, ' + new Date().toISOString().slice(0, 16).replace('T', ' ') + ' UTC', reading.note, ''].concat(lines(reading.rows), '', PAGE).join('\n');
+  });
+
+  // An empty drawing in its box, with a legend on top. Its height is given here and never measured.
+  function blank(box, h, keys) {
+    box.className = 'chart';
+    box.textContent = '';
+    var top = html('div', 'legend', box);
+    keys.forEach(function (k) { var a = html('span', '', top); html('span', 'key' + k[0], a); a.appendChild(document.createTextNode(k[1])); });
+    return make('svg', { width: box.clientWidth, height: h, viewBox: '0 0 ' + box.clientWidth + ' ' + h, style: 'height:' + h + 'px', role: 'img' }, box);
+  }
+  function label(svg, x, y, text, more) {
+    var a = { x: x, y: y, 'font-size': 14, fill: INK, style: 'fill:' + INK + ';font-weight:600;stroke:' + PAPER + ';stroke-width:5px;paint-order:stroke' };
+    for (var k in more) a[k] = more[k];
+    return make('text', a, svg, text);
+  }
+
+  // The screen as it should look with these readings
+  function screen() {
+    var box = $('c-screen'), w = box.clientWidth, q = reading, i, x, v, d = '', e = '';
+    if (!w || !q) return;
+    var h = 270, m = { l: 44, r: 6, t: 20, b: 44 }, noise = q.bare ? q.floor : q.noise, span = q.bare ? Math.max(3, Math.sqrt((q.top - q.floor + 10) / 12.04) + 0.9) : 1.2, low = q.own === null ? q.floor : Math.max(q.own, q.floor - 25);
+    var hi = Math.ceil((q.top + 4) / 5) * 5, lo = Math.floor((Math.min(noise, low, Math.max(q.carrier, q.top - 20)) - 4) / 5) * 5, step = hi - lo > 60 ? 20 : hi - lo > 25 ? 10 : 5;
+    var svg = blank(box, h, [['', 'On the screen'], [' k2 dash', 'Without the noise']]);
+    function X(f) { return m.l + (f + span) / (2 * span) * (w - m.l - m.r); }
+    function Y(p) { return m.t + (hi - Math.max(lo, p)) / (hi - lo) * (h - m.t - m.b); }
+    function shape(f) {                                                    // power through the filter, or the spectrum of a carrier with a roll-off of 0.2
+      f = Math.abs(f);
+      return q.bare ? Math.pow(2, -4 * f * f) : f <= 0.4 ? 1 : f >= 0.6 ? 0 : 0.5 * (1 + Math.cos(Math.PI * (f - 0.4) / 0.2));
+    }
+    make('text', { x: 0, y: 12, 'font-size': 14, fill: SOFT }, svg, 'dBm');
+    for (v = Math.ceil(lo / step) * step; v <= hi; v += step) {
+      make('line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), stroke: GRID }, svg);
+      if (Y(v) > 24) make('text', { x: m.l - 7, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 14, fill: SOFT }, svg, minus(v));
+    }
+    make('line', { x1: m.l, x2: w - m.r, y1: Y(noise), y2: Y(noise), stroke: SOFT, 'stroke-dasharray': '2 5' }, svg);
+    for (i = 0; i <= 240; i++) {
+      x = -span + 2 * span * i / 240;
+      d += (i ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(dB(ratio(q.floor) + (ratio(q.top) - ratio(q.floor)) * shape(x))).toFixed(1);
+      v = shape(x) > 0 ? q.carrier + dB(shape(x)) : -Infinity;
+      if (v > lo) e += (e ? 'L' : 'M') + X(x).toFixed(1) + ' ' + Y(v).toFixed(1);
+    }
+    if (e) make('path', { d: e, stroke: GOLD, 'stroke-width': 2, 'stroke-dasharray': '5 5' }, svg);
+    make('path', { d: d, stroke: BLUE, 'stroke-width': 2.5, 'stroke-linejoin': 'round' }, svg);
+    if (q.own !== null && q.own > lo) {
+      make('line', { x1: m.l, x2: w - m.r, y1: Y(q.own), y2: Y(q.own), stroke: SOFT, 'stroke-width': 1.5 }, svg);
+      if (Y(q.own) - Y(q.floor) > 20) label(svg, w - m.r, Y(q.own) - 5, 'Cable off', { 'text-anchor': 'end', style: 'fill:' + SOFT + ';stroke:' + PAPER + ';stroke-width:5px;paint-order:stroke' });
+    }
+    // How far the carrier stands above the noise
+    var from = Y(noise), to = Y(q.carrier), at = X(q.bare ? 0 : -0.4), side = X(Math.sqrt(Math.max(0, q.carrier - noise) / 2 / 12.04)) - at, beside = !q.bare || side > 66 ? at + 9 : Math.min(at + side + 18, w - 56);
+    if (from - to > 30) {
+      make('path', { d: 'M' + at + ' ' + from.toFixed(1) + 'V' + to.toFixed(1) + 'M' + (at - 5) + ' ' + (to + 7).toFixed(1) + 'L' + at + ' ' + to.toFixed(1) + 'L' + (at + 5) + ' ' + (to + 7).toFixed(1) + 'M' + (at - 5) + ' ' + (from - 7).toFixed(1) + 'L' + at + ' ' + from.toFixed(1) + 'L' + (at + 5) + ' ' + (from - 7).toFixed(1), stroke: INK, 'stroke-width': 1.5 }, svg);
+      label(svg, beside, (from + to) / 2 + 5, q.label);
+    }
+    // Where the markers go
+    [[q.bare ? 0 : 0.25, q.top, q.bare ? 'Peak' : 'Top'], [q.bare ? 0.6 - span : -0.95, q.floor, 'Noise']].forEach(function (t) {
+      make('circle', { cx: X(t[0]).toFixed(1), cy: Y(t[1]).toFixed(1), r: 5, fill: INK, stroke: PAPER, 'stroke-width': 2 }, svg);
+      make('text', { x: X(t[0]).toFixed(1), y: (Y(t[1]) - 10).toFixed(1), 'text-anchor': 'middle', 'font-size': 14, fill: SOFT }, svg, t[2]);
+    });
+    make('path', { d: 'M' + X(-0.5) + ' ' + (h - m.b + 4) + 'v8H' + X(0.5) + 'v-8', stroke: SOFT }, svg);
+    make('text', { x: X(0), y: h - 12, 'text-anchor': 'middle', 'font-size': 14, fill: SOFT }, svg, q.width);
+    svg.setAttribute('aria-label', 'Sketch of the analyser screen. The carrier stands ' + q.label.replace('C/N ', '') + ' above the noise.');
+  }
+
+  // ---------- carriers that share an amplifier ----------
+
+  var shared = null;                                                       // the amplifier on show, for the drawing
+
+  function watts(p) {
+    var step = p >= 1000 ? [1e-3, ' kW'] : p >= 1 ? [1, ' W'] : p >= 1e-3 ? [1e3, ' mW'] : p >= 1e-6 ? [1e6, ' \u00b5W'] : [1e9, ' nW'];
+    return sig(p * step[0], 3) + step[1];
+  }
+
+  function amplifier() {
+    var kind = C.AMPLIFIERS.filter(function (a) { return a.id === $('a-type').value; })[0], reserve = typed('l-control');
+    if (!(reserve >= 0 && reserve <= 40)) reserve = 0;
+    $('a-im').placeholder = minus(-kind.im);
+    $('a-at').placeholder = kind.at;
+    $('a-control').placeholder = sig(reserve, 3);
+    put('a-control-help', 'Leave empty for ' + sig(reserve, 3) + ', the power control in the link budget.');
+    var r = numbers({
+      'a-rated': ['a power', 0.1, 20000, 'W'], 'a-im': ['an intermodulation level', -90, 90, 'dBc', true], 'a-at': ['a back-off', 0, 25, 'dB', true], 'a-n': ['a number of carriers', 1, 200, ''],
+      'a-want': ['a C/IM', 15, 45, 'dB'], 'a-loss': ['a loss', 0, 20, 'dB'], 'a-control': ['a reserve', 0, 40, 'dB', true]
+    }), v = r.v, problem = r.problem, im = v['a-im'] === null ? kind.im : Math.abs(v['a-im']), n = Math.round(v['a-n']);
+    if (!problem && im < 10) { problem = 'Enter a two-carrier test of 10 dBc or more below the carriers.'; $('a-im').setAttribute('aria-invalid', true); }
+    shared = null;
+    $('a-views').hidden = !!problem;
+    if (!show('amplifier', problem)) return;
+
+    var set = { rated: v['a-rated'], n: n, want: v['a-want'], loss: v['a-loss'], control: v['a-control'] === null ? reserve : v['a-control'], im: im, at: v['a-at'] === null ? kind.at : v['a-at'] };
+    var o = C.share(set), say = [], over, back, cost;
+    shared = o; o.n = n;
+    put('a-verdict', (n > 1 ? 'Each carrier' : 'The carrier') + ' can have ' + watts(o.dish) + ' at the dish');
+    say.push('Back the amplifier off by ' + fix(o.back, 1) + ' dB' + (n > 1 ? ', to ' + watts(o.total) + ' for all ' + n + ' carriers together.' : ', to ' + watts(o.total) + '.') + (set.control > 0 ? ' That keeps ' + sig(set.control, 3) + ' dB in hand for rain.' : ''));
+    if (n === 1) say.push('A single carrier mixes with itself, and its spectrum spreads at the edges.');
+    if (linked) {
+      over = gap(dB(o.dish), dB(linked.power));
+      if (over >= 0) say.push('The link budget asks for ' + watts(linked.power) + ', so it ' + (over < 0.1 ? 'just fits.' : 'fits with ' + fix(over, 1) + ' dB to spare.'));
+      else {
+        back = o.back - set.control + over;
+        say.push('The link budget asks for ' + watts(linked.power) + ', ' + fix(-over, 1) + ' dB more. ' + (back < 0.5 ? 'This amplifier cannot give that.' : 'That would leave a C/IM of ' + fix(C.ratioAt(back, n, set), 1) + ' dB' + (set.control > 0 ? ' in rain.' : '.')));
+      }
+      cost = linked.b.clear + dB(ratio(-linked.b.clear) + ratio(-o.im));
+    }
+    var rows = [
+      ['Total back-off', fix(o.back, 1) + ' dB'], ['Total power', watts(o.total) + ', ' + fix(dB(o.total), 1) + ' dBW'],
+      [n > 1 ? 'Each, at the amplifier' : 'At the amplifier', watts(o.each) + ', ' + fix(dB(o.each) + 30, 1) + ' dBm'], [n > 1 ? 'Each, at the dish' : 'At the dish', watts(o.dish) + ', ' + fix(dB(o.dish) + 30, 1) + ' dBm']
+    ];
+    if (linked) rows.push([n > 1 ? 'EIRP of each' : 'EIRP', fix(dB(o.dish) + linked.gain, 1) + ' dBW']);
+    rows.push([n > 1 ? 'C/IM, worst carrier' : 'C/IM', fix(o.im, 1) + ' dB' + (set.control > 0 ? ', ' + fix(o.rain, 1) + ' dB in rain' : '')]);
+    if (linked) rows.push(['Cost to the link budget', (cost < 0.05 ? 'Less than 0.1' : fix(cost, 1)) + ' dB of C/N']);
+    o.rows = rows;
+    o.note = $('a-type').options[$('a-type').selectedIndex].text + ', ' + watts(set.rated) + ' saturated, two-carrier test ' + minus(-im) + ' dBc at ' + sig(set.at, 3) + ' dB back-off, ' + count(n, 'carrier') + ', ' + sig(set.loss, 3) + ' dB loss to the dish';
+    put('a-more', tie(say.join(' ')));
+    pairs('a-rows', rows);
+    put('a-use', 'Use ' + watts(o.dish) + ' in the link budget');
+    $('a-use').dataset.power = sig(o.dish, 3);
+    put('a-copied', '');
+
+    var body = $('a-table'), sizes = [1, 2, 4, 8, 16, 32];
+    if (sizes.indexOf(n) < 0) sizes.push(n);
+    body.textContent = '';
+    sizes.sort(function (x, y) { return x - y; }).forEach(function (k) {
+      var t = C.share({ rated: set.rated, n: k, want: set.want, loss: set.loss, control: set.control, im: im, at: set.at }), tr = html('tr', '', body), here = k === n ? 'strong' : 'span';
+      html(here, '', html('th', '', tr), String(k)).parentNode.scope = 'row';
+      [fix(t.back, 1) + ' dB', watts(t.dish), linked ? fix(dB(t.dish) + linked.gain, 1) + ' dBW' : '\u2013'].forEach(function (c) { html(here, '', html('td', '', tr), c); });
+    });
+    mixing();
+  }
+
+  // The spectrum behind the amplifier: equal carriers, and the products of their mixing
+  function mixing() {
+    var box = $('a-mix'), w = box.clientWidth, o = shared, i, x, v, d;
+    if (!w || !o) return;
+    var h = 270, m = { l: 40, r: 6, t: 20, b: 30 }, n = o.n, half = 1.5 * n + 0.8, mid = (n - 1) / 2, mix = C.mix(n), two = o.im + mix.worst;
+    var lo = -Math.max(40, Math.min(80, Math.ceil((o.im + 16) / 10) * 10)), hi = 5, step = lo < -60 ? 20 : 10;
+    var svg = blank(box, h, [['', n > 1 ? 'Carriers' : 'Carrier'], [' k2', 'Intermodulation']]);
+    function X(k) { return m.l + (k - mid + half) / (2 * half) * (w - m.l - m.r); }
+    function Y(p) { return m.t + (hi - Math.max(lo, p)) / (hi - lo) * (h - m.t - m.b); }
+    make('text', { x: 0, y: 12, 'font-size': 14, fill: SOFT }, svg, 'dB');
+    for (v = 0; v >= lo; v -= step) {
+      make('line', { x1: m.l, x2: w - m.r, y1: Y(v), y2: Y(v), stroke: GRID }, svg);
+      make('text', { x: m.l - 7, y: Y(v) + 5, 'text-anchor': 'end', 'font-size': 14, fill: SOFT }, svg, minus(v));
+    }
+    d = '';
+    for (i = 0; i < n; i++) d += 'M' + X(i - 0.5).toFixed(1) + ' ' + Y(lo).toFixed(1) + 'L' + X(i - 0.38).toFixed(1) + ' ' + Y(0).toFixed(1) + 'H' + X(i + 0.38).toFixed(1) + 'L' + X(i + 0.5).toFixed(1) + ' ' + Y(lo).toFixed(1) + 'Z';
+    make('path', { d: d, fill: BLUE, stroke: 'none' }, svg);
+    d = '';
+    for (i = 0; i <= 260; i++) { x = mid - half + 2 * half * i / 260; d += 'L' + X(x).toFixed(1) + ' ' + Y(mix.at(x) - two).toFixed(1); }
+    make('path', { d: 'M' + X(mid - half).toFixed(1) + ' ' + Y(lo).toFixed(1) + d + 'V' + Y(lo).toFixed(1) + 'Z', fill: GOLD, stroke: PAPER, 'stroke-width': 1 }, svg);
+    make('line', { x1: m.l, x2: w - m.r, y1: Y(-o.im), y2: Y(-o.im), stroke: INK, 'stroke-dasharray': '5 5' }, svg);
+    label(svg, w - m.r, Y(-o.im) - 8, 'C/IM ' + fix(o.im, 1) + ' dB', { 'text-anchor': 'end' });
+    make('text', { x: (m.l + w - m.r) / 2, y: h - 8, 'text-anchor': 'middle', 'font-size': 14, fill: SOFT }, svg, 'Frequency');
+    svg.setAttribute('aria-label', count(n, 'carrier') + ' side by side, with intermodulation under and beside them. On the worst carrier it is ' + fix(o.im, 1) + ' dB down.');
+
+    var tip = null;
+    function clear() { if (tip) tip.remove(); tip = null; }
+    function read(e) {
+      var px = e.clientX - box.getBoundingClientRect().left, k = Math.round((px - m.l) / (w - m.l - m.r) * 2 * half - half + mid), on = mix.on[k];
+      clear();
+      if (on === undefined) return;
+      tip = html('div', 'tip', box);
+      html('b', '', tip, n > 1 ? 'Carrier ' + (k + 1) + ' of ' + n : 'The carrier');
+      html('div', '', tip, 'C/IM ' + fix(two - on, 1) + ' dB');
+      tip.style.top = svg.previousSibling.offsetHeight + m.t + 6 + 'px';
+      tip.style.left = Math.max(0, px + 12 + tip.offsetWidth > w ? px - 12 - tip.offsetWidth : px + 12) + 'px';
+    }
+    svg.addEventListener('pointermove', read);
+    svg.addEventListener('pointerdown', read);
+    svg.addEventListener('pointerleave', clear);
+  }
+
+  $('a-use').addEventListener('click', function () {
+    $('l-power').value = this.dataset.power;
+    plan(); save();
+    location.hash = '';
+    location.hash = 'link';
+  });
+  copies('a-copy', 'a-copied', function () { return ['Amplifier plan', shared.note, ''].concat(lines(shared.rows), '', PAGE).join('\n'); });
 
   // ---------- inputs ----------
 
@@ -663,7 +950,7 @@
     }, { timeout: 15000, maximumAge: 600000 });
   });
 
-  [['station', update], ['track', tracking], ['outage', outages], ['gt', noise], ['link', link]].forEach(function (f) {
+  [['station', update], ['track', tracking], ['outage', outages], ['gt', noise], ['link', plan], ['carrier', carrier], ['amplifier', amplifier]].forEach(function (f) {
     var form = $(f[0] + '-form');
     form.addEventListener('submit', function (e) { e.preventDefault(); });
     form.addEventListener('input', function (e) {
@@ -678,8 +965,8 @@
   } catch (e) { /* the plain name will do */ }
 
   update();
-  // The two charts drawn here follow the width of the page. Only a new width needs a new drawing.
-  [['o-chart', bars], ['l-chart', year]].forEach(function (c) {
+  // The drawings follow the width of the page. Only a new width needs a new drawing.
+  [['o-chart', bars], ['l-chart', year], ['c-screen', screen], ['a-mix', mixing]].forEach(function (c) {
     var seen = 0;
     new ResizeObserver(function () { var w = $(c[0]).clientWidth; if (w && w !== seen) { seen = w; c[1](); } }).observe($(c[0]));
   });

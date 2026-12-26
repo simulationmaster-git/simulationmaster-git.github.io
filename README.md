@@ -41,7 +41,7 @@ Listed on `Software.html`, linked from the home page.
 
 ## Ground station
 
-`Ground-Station.html` has tools for a station that works with a geostationary satellite: dish pointing with a sky plot, a check whether the dish has to track, Sun outage times with a calendar file, G/T measured with the Sun, and a link budget with uplink, downlink and rain. The solar flux can be fetched from NOAA. Everything it works out is in `assets/groundstation.js` and `assets/satellite-link.js`, with the sources at the top. What people type stays in their own browser.
+`Ground-Station.html` has tools for a station that works with a geostationary satellite: dish pointing with a sky plot, a check whether the dish has to track, Sun outage times with a calendar file, G/T measured with the Sun, a link budget with uplink, downlink and rain, C/N from the levels on a spectrum analyser, and the power that carriers can have when they share an amplifier. The solar flux can be fetched from NOAA. Everything it works out is in `assets/groundstation.js`, `assets/satellite-link.js` and `assets/carrier.js`, with the sources at the top. What people type stays in their own browser.
 
 ## Repository contents
 
@@ -57,7 +57,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/viewer.js`: the 3D viewer
 - `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
-- `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, and `groundstation-page.js` runs its tools
+- `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
 - `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
 - `designs/`, `Codes/`: the files people download

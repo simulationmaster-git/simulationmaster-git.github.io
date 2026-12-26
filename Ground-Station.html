@@ -4,12 +4,12 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Ground station tools: Sun outages, link budget, G/T | Antenna Lab</title>
-  <meta name="description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage times, a link budget with rain, and G/T measured with the Sun." />
+  <meta name="description" content="Free ground station tools in your browser: dish pointing for geostationary satellites, Sun outage times, G/T from the Sun, a link budget with rain, C/N from a spectrum analyser and amplifier back-off." />
   <link rel="canonical" href="https://simulationmaster-git.github.io/Ground-Station.html" />
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Antenna Lab" />
   <meta property="og:title" content="Ground station tools: Sun outages, link budget, G/T | Antenna Lab" />
-  <meta property="og:description" content="Free ground station tools in your browser: dish pointing and tracking for geostationary satellites, Sun outage times, a link budget with rain, and G/T measured with the Sun." />
+  <meta property="og:description" content="Free ground station tools in your browser: dish pointing for geostationary satellites, Sun outage times, G/T from the Sun, a link budget with rain, C/N from a spectrum analyser and amplifier back-off." />
   <meta property="og:url" content="https://simulationmaster-git.github.io/Ground-Station.html" />
   <meta property="og:image" content="https://simulationmaster-git.github.io/assets/img/share.png" />
   <meta name="twitter:card" content="summary_large_image" />
@@ -38,12 +38,14 @@
     <div>
       <p class="crumb"><a href="index.html">Home</a> / Ground station</p>
       <h1>Ground station</h1>
-      <p class="lead">Point a dish at a satellite, predict Sun outages, measure G/T and see how your link copes with rain.</p>
+      <p class="lead">Point a dish at a satellite, predict Sun outages, measure G/T and C/N, and plan a link that copes with rain.</p>
       <div class="actions" style="max-width:22rem">
         <a class="button" href="#outages">Sun outages</a>
         <a class="button quiet" href="#pointing">Point the dish</a>
         <a class="button quiet" href="#g-over-t">Measure G/T</a>
         <a class="button quiet" href="#link">Link budget</a>
+        <a class="button quiet" href="#carrier">Measure C/N</a>
+        <a class="button quiet" href="#amplifier">Amplifier back-off</a>
       </div>
     </div>
     <div class="stage">
@@ -349,6 +351,138 @@
     </div>
   </section>
 
+  <section id="carrier">
+    <div class="wrap">
+      <h2>Measure C/N with a spectrum analyser</h2>
+      <p class="intro">Read two levels off the screen to get C/N, C/N0 and Eb/N0, and see whether the carrier does what the link budget promised.</p>
+      <div class="calc budget">
+        <form id="carrier-form">
+          <fieldset>
+            <legend>On the screen</legend>
+            <div class="fields">
+              <div class="field wide"><label for="c-kind">You see</label><select id="c-kind"><option value="hump">A modulated carrier</option><option value="tone">A bare carrier or a beacon</option></select></div>
+              <div class="field"><label for="c-top">Carrier top (dBm)</label><input id="c-top" type="text" value="-58" autocomplete="off" /></div>
+              <div class="field"><label for="c-floor" id="c-floor-name">Noise beside it (dBm)</label><input id="c-floor" type="text" value="-73" autocomplete="off" /></div>
+              <div class="field tone" hidden><label for="c-rbw">Filter, RBW (kHz)</label><input id="c-rbw" type="text" inputmode="decimal" value="3" autocomplete="off" /></div>
+              <div class="field tone" hidden><label for="c-how">Noise read with</label><select id="c-how"><option value="rms">RMS average</option><option value="log">Log average</option><option value="density">Noise marker</option></select></div>
+              <div class="field wide"><label for="c-own" id="c-own-name">Noise with the cable off (dBm)</label><input id="c-own" type="text" value="" autocomplete="off" aria-describedby="c-own-help" /><small id="c-own-help">Takes out the analyser's own noise. Leave empty if the noise drops by 10&nbsp;dB or more.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend id="c-about">Carrier</legend>
+            <div class="fields">
+              <div class="field"><label for="c-rate">Symbol rate (Msym/s)</label><input id="c-rate" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="c-rate-help" /><small id="c-rate-help"></small></div>
+              <div class="field hump"><label for="c-modem">Modem C/N (dB)</label><input id="c-modem" type="text" value="" autocomplete="off" aria-describedby="c-modem-help" /><small id="c-modem-help"></small></div>
+              <div class="field tone" hidden><label for="c-eirp">Beacon EIRP (dBW)</label><input id="c-eirp" type="text" value="" autocomplete="off" aria-describedby="c-eirp-help" /><small id="c-eirp-help">Towards you. It gives your G/T.</small></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="carrier-problem" role="status"></p>
+          <div id="carrier-out">
+            <p class="verdict" id="c-verdict" aria-live="polite"></p>
+            <p class="intro" id="c-more"></p>
+            <div id="c-screen"></div>
+            <table style="margin-top:1.25rem"><tbody id="c-rows"></tbody></table>
+            <div class="zip"><button class="button" type="button" id="c-copy">Copy this reading</button><output id="c-copied"></output></div>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>How to read the levels</h3>
+          <ol class="steps">
+            <li>Set the resolution bandwidth (RBW) to 1 to 5% of the symbol rate and average the power (RMS). Do not use peak hold.</li>
+            <li>Put one marker on the flat top of the carrier and one on the noise beside it, inside the same transponder.</li>
+            <li>Take the cable off. If the noise drops by less than 10&nbsp;dB, enter that level too.</li>
+            <li>For a bare carrier or a beacon, narrow the filter until it stands at least 10&nbsp;dB above the noise. Averaging with the video filter counts as a log average.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>What the screen does not show</h3>
+          <ul class="steps">
+            <li>Interference under the carrier, a leak from the other polarisation, and phase noise. The modem sees them, so compare its C/N.</li>
+            <li>A wrong symbol rate. The carrier should be as wide as its symbol rate where it is 3&nbsp;dB below the top.</li>
+            <li>An overloaded analyser. Add 10&nbsp;dB of attenuation. If the difference between the two levels changes, trust the new one more.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="amplifier">
+    <div class="wrap">
+      <h2>Amplifier back-off</h2>
+      <p class="intro">Carriers that share an amplifier mix and make new ones, called intermodulation. Turning the power down keeps them low. See how much is left for each carrier.</p>
+      <div class="calc budget">
+        <form id="amplifier-form">
+          <fieldset>
+            <legend>Amplifier</legend>
+            <div class="fields">
+              <div class="field wide"><label for="a-type">Type</label><select id="a-type"><option value="solid">Solid state (SSPA or BUC)</option><option value="tube">Tube (TWTA)</option><option value="linear">Tube with a lineariser</option></select></div>
+              <div class="field wide"><label for="a-rated">Saturated power (W)</label><input id="a-rated" type="text" inputmode="decimal" value="200" autocomplete="off" /></div>
+              <div class="field"><label for="a-im">Two-carrier test (dBc)</label><input id="a-im" type="text" value="" autocomplete="off" aria-describedby="a-im-help" /><small id="a-im-help">From the datasheet. Leave empty for a typical one.</small></div>
+              <div class="field"><label for="a-at">Its back-off (dB)</label><input id="a-at" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="a-at-help" /><small id="a-at-help">Total power below saturation in that test.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Carriers</legend>
+            <div class="fields">
+              <div class="field"><label for="a-n">Number of carriers</label><input id="a-n" type="text" inputmode="numeric" value="4" autocomplete="off" aria-describedby="a-n-help" /><small id="a-n-help">All equal.</small></div>
+              <div class="field"><label for="a-want">C/IM to keep (dB)</label><input id="a-want" type="text" inputmode="decimal" value="25" autocomplete="off" aria-describedby="a-want-help" /><small id="a-want-help">Carrier over intermodulation.</small></div>
+              <div class="field"><label for="a-loss">Loss to the dish (dB)</label><input id="a-loss" type="text" inputmode="decimal" value="0.5" autocomplete="off" /></div>
+              <div class="field"><label for="a-control">Kept for rain (dB)</label><input id="a-control" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="a-control-help" /><small id="a-control-help"></small></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="amplifier-problem" role="status"></p>
+          <div id="amplifier-out">
+            <p class="verdict" id="a-verdict" aria-live="polite"></p>
+            <p class="intro" id="a-more"></p>
+            <table style="margin-top:1.25rem"><tbody id="a-rows"></tbody></table>
+            <div class="zip"><button class="button" type="button" id="a-use">Use this power in the link budget</button><button class="button plain" type="button" id="a-copy">Copy</button><output id="a-copied"></output></div>
+          </div>
+        </div>
+      </div>
+      <div class="views" id="a-views">
+        <div class="group">
+          <article class="view">
+            <h3>What leaves the amplifier</h3>
+            <p class="fine">The carriers, and the intermodulation under and beside them. Against them, 1&nbsp;dB more power brings it up by 2 to 3&nbsp;dB.</p>
+            <div id="a-mix"></div>
+          </article>
+          <article class="view">
+            <h3>More or fewer carriers</h3>
+            <p class="fine">With the same amplifier and the same C/IM.</p>
+            <table class="rain">
+              <thead><tr><th scope="col">Carriers</th><th scope="col">Back-off</th><th scope="col">Each, at the dish</th><th scope="col">EIRP of each</th></tr></thead>
+              <tbody id="a-table"></tbody>
+            </table>
+          </article>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>Reading the datasheet</h3>
+          <ul class="steps">
+            <li>Look for intermodulation with two equal carriers, and the total back-off at which it was measured.</li>
+            <li>Some makers compare it with both carriers together. Take 3&nbsp;dB off their figure, so 25&nbsp;dBc becomes 22.</li>
+            <li>If there is only a noise power ratio (NPR), add 8&nbsp;dB to it and enter that.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>At the station</h3>
+          <ul class="steps">
+            <li>Carriers of different widths share the total power in proportion to their symbol rates.</li>
+            <li>Set the levels with every carrier on. Turn the others down before you add one.</li>
+            <li>Look beside the group with an analyser on the amplifier's test port. Intermodulation shows there first.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <section id="methods">
     <div class="wrap">
       <h2>Methods and limits</h2>
@@ -356,7 +490,9 @@
       <p class="fine">The beam is taken as 70 λ/D wide, with side lobes 4 dB under the limit of ITU-R S.580, and the dish as 65% efficient. With a margin under 2 dB the side lobes decide how long an outage lasts, and those differ from dish to dish. Outages follow <a href="https://www.itu.int/rec/R-REC-S.1525/en">ITU-R S.1525</a>. The drop is the one on the downlink. If the uplink or interference sets your C/N, the total falls by less. The Sun is given its normal strength of December 2026 until you get a reading. Near the peak of the 11-year solar cycle it can be several times stronger below 5 GHz.</p>
       <p class="fine">G/T follows <a href="https://www.itu.int/rec/R-REC-S.733/en">ITU-R S.733</a> and a <a href="https://digitalcommons.usu.edu/smallsat/2018/all2018/316">paper by M. Morgan</a>. The flux readings come from <a href="https://www.swpc.noaa.gov">NOAA</a>, which measures up to 15.4 GHz. Above that, the page follows a curve from a <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir86-3046.pdf">1986 US standards study</a>. The Sun is never quite steady, and <a href="https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nbsir83-1686.pdf">another study</a> from the same bureau put the error of this method at about 1.5 dB at 20 GHz. Use it as a health check, not as an acceptance test.</p>
       <p class="fine">Rain loss follows <a href="https://www.itu.int/rec/R-REC-P.618/en">ITU-R P.618</a> for circular polarisation, and wet weather also adds noise at the receiving dish. The rain rate comes from a small copy of the ITU map. It is typically within 5% of the original, but can be 20% off near mountains and coasts, so use a local figure if you have one. The satellite is taken as a bent pipe in its linear range, so what rain takes from the uplink is also missing on the way down. Two stations are assumed not to be wet at the same time. Clouds and scintillation are left out. They matter most at Ka band and at low angles. The DVB-S2 figures are those of an ideal receiver in <a href="https://www.etsi.org/deliver/etsi_en/302300_302399/30230701/01.04.01_60/en_30230701v010401p.pdf">ETSI EN 302 307-1</a>.</p>
-      <p class="fine">Elevation is the true direction to the satellite. The air bends the signal a little, so the dish peaks slightly higher, as the table shows for low angles. You can read every formula in <a href="assets/groundstation.js">groundstation.js</a> and <a href="assets/satellite-link.js">satellite-link.js</a>.</p>
+      <p class="fine">C/N from an analyser follows Keysight's note on <a href="https://www.keysight.com/us/en/assets/7018-06765/application-notes/5966-4008.pdf">measuring noise-like signals</a>. The top of a carrier holds noise as well, and that is taken off first. For a bare carrier, the resolution filter counts as 1.06 times its 3 dB width, and noise read with a log average gets 2.51 dB added. On a simulated analyser the C/N of a modulated carrier came out right to 0.1 dB. Real readings are less steady, so allow about 1 dB.</p>
+      <p class="fine">Back-off follows the third-order law. Each dB of it lowers intermodulation by 2 dB against the carriers. Closer to saturation than the maker's test, 3 dB are counted. The step from two carriers to many was worked out with simulated QPSK and 8-PSK carriers side by side. One or two APSK carriers need about 1 dB more back-off. The typical figures come from datasheets such as that of <a href="https://www.cpii.com/docs/datasheets/817/t04uo_mkt110.pdf">this 400 W tube</a>, and the figure for many carriers on the same sheet is met within 2 dB. On five simulated amplifiers the back-off came out between 1.6 dB too small and 2.6 dB too large. Use it for planning, and measure before you go on air.</p>
+      <p class="fine">Elevation is the true direction to the satellite. The air bends the signal a little, so the dish peaks slightly higher, as the table shows for low angles. You can read every formula in <a href="assets/groundstation.js">groundstation.js</a>, <a href="assets/satellite-link.js">satellite-link.js</a> and <a href="assets/carrier.js">carrier.js</a>.</p>
     </div>
   </section>
 </main>
@@ -382,6 +518,7 @@
 <script src="assets/charts.js?v=2"></script>
 <script src="assets/groundstation.js?v=2"></script>
 <script src="assets/satellite-link.js?v=3"></script>
-<script src="assets/groundstation-page.js?v=3"></script>
+<script src="assets/carrier.js?v=4"></script>
+<script src="assets/groundstation-page.js?v=4"></script>
 </body>
 </html>
