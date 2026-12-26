@@ -88,8 +88,10 @@
   // ---------- the Sun behind the satellite, at the top of the page ----------
 
   (function () {
-    var box = $('transit'), drawn = 0, moves = [], paused = false;
-    var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    // A device can ask for less motion. The drawing then waits for the Play button, and the browser remembers it.
+    var less = window.matchMedia('(prefers-reduced-motion: reduce)');
+    function mayMove() { try { return !less.matches || localStorage.getItem('motion') === 'play'; } catch (e) { return false; } }
+    var box = $('transit'), drawn = 0, moves = [], paused = !mayMove();
     var s = { dish: 2.4, f: 12, beam: G.beamwidth(2.4, 12), sfu: G.flux(12), temp: 150, margin: 3 };   // the scene is to scale
     var most = G.drop(s, 0), limit = G.reach(s);
 
@@ -146,24 +148,32 @@
 
       function sunAt(px) { return 'translateX(' + (px - side).toFixed(1) + 'px)'; }
       function dotAt(px) { return 'translate(' + (px - 9).toFixed(1) + 'px, ' + (level(px) - 9).toFixed(1) + 'px)'; }
-      var from = -side, to = w + side, frames = [];
-      if (still || !box.animate) { moving.style.transform = sunAt(mid - beam * 0.8); dot.style.transform = dotAt(mid - beam * 0.8); return; }
+      var from = -side, to = w + side, rest = mid - beam - 16, frames = [];      // rest: where the Sun waits for Play, with its name clear of the beam
+      if (!box.animate) { moving.style.transform = sunAt(rest); dot.style.transform = dotAt(rest); return; }
       for (i = 0; i <= 120; i++) frames.push({ transform: dotAt(from + (to - from) * i / 120) });
-      var at = moves.length ? moves[0].currentTime : 5200, time = { duration: 16000, iterations: Infinity };   // carry on after a resize
+      var time = { duration: 16000, iterations: Infinity };
+      var at = moves.length ? moves[0].currentTime : paused ? 16000 * (rest - from) / (to - from) : 5200;      // carry on after a resize
       moves.forEach(function (m) { m.cancel(); });
       moves = [moving.animate([{ transform: sunAt(from) }, { transform: sunAt(to) }], time), dot.animate(frames, time)];
       moves.forEach(function (m) { m.currentTime = at; if (paused) m.pause(); });
     }
 
+    function go(on) {
+      paused = !on;
+      moves.forEach(function (m) { if (on) m.play(); else m.pause(); });
+      $('transit-pause').textContent = on ? 'Pause' : 'Play';
+    }
+
     draw();
     new ResizeObserver(draw).observe(box);
-    if (moves.length) {
+    if (box.animate) {
+      go(!paused);
       $('transit-controls').hidden = false;
       $('transit-pause').addEventListener('click', function () {
-        paused = !paused;
-        moves.forEach(function (m) { if (paused) m.pause(); else m.play(); });
-        this.textContent = paused ? 'Play' : 'Pause';
+        go(paused);
+        if (less.matches) try { localStorage.setItem('motion', paused ? 'pause' : 'play'); } catch (e) { /* private mode */ }
       });
+      if (less.addEventListener) less.addEventListener('change', function () { go(mayMove()); });
     }
   })();
 

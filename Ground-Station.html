@@ -38,7 +38,7 @@
     <div>
       <p class="crumb"><a href="index.html">Home</a> / Ground station</p>
       <h1>Ground station</h1>
-      <p class="lead">Point a dish at a satellite, predict Sun outages, measure G/T and C/N, and plan a link that copes with rain.</p>
+      <p class="lead">Point a dish at a satellite, predict Sun outages, measure G/&#8288;T and C/&#8288;N, and plan a link that copes with rain.</p>
       <div class="actions" style="max-width:22rem">
         <a class="button" href="#outages">Sun outages</a>
         <a class="button quiet" href="#pointing">Point the dish</a>
@@ -296,7 +296,7 @@
           <fieldset>
             <legend>Carrier</legend>
             <div class="fields">
-              <div class="field"><label for="l-rate">Symbol rate (Msym/s)</label><input id="l-rate" type="text" inputmode="decimal" value="5" autocomplete="off" /></div>
+              <div class="field"><label for="l-rate">Symbol rate (Msym/&#8288;s)</label><input id="l-rate" type="text" inputmode="decimal" value="5" autocomplete="off" /></div>
               <div class="field"><label for="l-keep">Margin to keep (dB)</label><input id="l-keep" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="l-keep-help" /><small id="l-keep-help">For the modem.</small></div>
               <div class="field wide"><label for="l-mode">DVB-S2 mode</label><select id="l-mode"></select></div>
               <div class="field wide" id="l-type" hidden><label for="l-need">C/N needed (dB)</label><input id="l-need" type="text" value="8" autocomplete="off" /></div>
@@ -354,7 +354,7 @@
   <section id="carrier">
     <div class="wrap">
       <h2>Measure C/N with a spectrum analyser</h2>
-      <p class="intro">Read two levels off the screen to get C/N, C/N0 and Eb/N0, and see whether the carrier does what the link budget promised.</p>
+      <p class="intro">Read two levels off the screen to get C/&#8288;N, C/&#8288;N0 and Eb/&#8288;N0, and see whether the carrier does what the link budget promised.</p>
       <div class="calc budget">
         <form id="carrier-form">
           <fieldset>
@@ -371,7 +371,7 @@
           <fieldset>
             <legend id="c-about">Carrier</legend>
             <div class="fields">
-              <div class="field"><label for="c-rate">Symbol rate (Msym/s)</label><input id="c-rate" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="c-rate-help" /><small id="c-rate-help"></small></div>
+              <div class="field"><label for="c-rate">Symbol rate (Msym/&#8288;s)</label><input id="c-rate" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="c-rate-help" /><small id="c-rate-help"></small></div>
               <div class="field hump"><label for="c-modem">Modem C/N (dB)</label><input id="c-modem" type="text" value="" autocomplete="off" aria-describedby="c-modem-help" /><small id="c-modem-help"></small></div>
               <div class="field tone" hidden><label for="c-eirp">Beacon EIRP (dBW)</label><input id="c-eirp" type="text" value="" autocomplete="off" aria-describedby="c-eirp-help" /><small id="c-eirp-help">Towards you. It gives your G/T.</small></div>
             </div>
@@ -401,7 +401,7 @@
         <div>
           <h3>What the screen does not show</h3>
           <ul class="steps">
-            <li>Interference under the carrier, a leak from the other polarisation, and phase noise. The modem sees them, so compare its C/N.</li>
+            <li>Interference under the carrier, a leak from the other polarisation, and phase noise. The modem sees them, so compare its C/&#8288;N.</li>
             <li>A wrong symbol rate. The carrier should be as wide as its symbol rate where it is 3&nbsp;dB below the top.</li>
             <li>An overloaded analyser. Add 10&nbsp;dB of attenuation. If the difference between the two levels changes, trust the new one more.</li>
           </ul>
@@ -519,6 +519,6 @@
 <script src="assets/groundstation.js?v=2"></script>
 <script src="assets/satellite-link.js?v=3"></script>
 <script src="assets/carrier.js?v=4"></script>
-<script src="assets/groundstation-page.js?v=4"></script>
+<script src="assets/groundstation-page.js?v=5"></script>
 </body>
 </html>

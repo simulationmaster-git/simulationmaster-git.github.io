@@ -43,12 +43,14 @@
     var n = 1 / ber;
     return '1 wrong bit in ' + (n < 10 ? fix(n, 1) : n < 1e6 ? sig(n, 2).replace(/\B(?=(\d{3})+$)/g, ',').replace(',,', ',') : n < 1e9 ? sig(n / 1e6, 2) + ' million' : sig(n / 1e9, 2).replace(/\B(?=(\d{3})+$)/g, ',') + ' billion');
   }
-  var still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // A device can ask for less motion. The drawing at the top then waits for the Play button, and the browser remembers it.
+  var less = window.matchMedia('(prefers-reduced-motion: reduce)');
+  function moves() { try { return !less.matches || localStorage.getItem('motion') === 'play'; } catch (e) { return false; } }
 
   // ---------- traces at the top of the page ----------
 
   (function () {
-    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], SHOWN = 6, drawn = 0, roll = null, paused = false;
+    var box = $('traces'), bits = [1, 0, 1, 1, 0, 0, 1, 0], SHOWN = 6, drawn = 0, roll = null, paused = !moves();
 
     function draw() {
       var w = box.clientWidth;
@@ -80,7 +82,7 @@
         make('text', { class: 'name', x: 10, y: top + 19, 'font-size': 15 }, names, name);
       });
 
-      if (still || !waves.animate) return;
+      if (!waves.animate) return;
       var at = roll ? roll.currentTime : 0;        // carry on from the same place after a resize
       if (roll) roll.cancel();
       roll = waves.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(' + -period + 'px)' }], { duration: 24000, iterations: Infinity });
@@ -91,15 +93,22 @@
       return make('svg', { width: w, height: h, viewBox: '0 0 ' + w + ' ' + h, style: 'position:absolute;left:0;top:0;max-width:none', 'aria-hidden': 'true' }, box);
     }
 
+    function go(on) {
+      paused = !on;
+      if (roll) { if (on) roll.play(); else roll.pause(); }
+      $('traces-pause').textContent = on ? 'Pause' : 'Play';
+    }
+
     draw();
     new ResizeObserver(draw).observe(box);
-    if (roll) {
+    if (box.animate) {
+      go(!paused);
       $('traces-controls').hidden = false;
       $('traces-pause').addEventListener('click', function () {
-        paused = !paused;
-        if (paused) roll.pause(); else roll.play();
-        this.textContent = paused ? 'Play' : 'Pause';
+        go(paused);
+        if (less.matches) try { localStorage.setItem('motion', paused ? 'pause' : 'play'); } catch (e) { /* private mode */ }
       });
+      if (less.addEventListener) less.addEventListener('change', function () { go(moves()); });
     }
   })();
 
@@ -207,7 +216,7 @@
       table = [
         ['Bits per symbol', M.DIGITAL[ida].bits, M.DIGITAL[idb].bits],
         ['Bandwidth at 1 Mbit/s', hertz(a.width), hertz(b.width)],
-        ['Signal needed (Eb/N0)', fix(a.need, 1) + ' dB', fix(b.need, 1) + ' dB'],
+        ['Signal needed (Eb/\u2060N0)', fix(a.need, 1) + ' dB', fix(b.need, 1) + ' dB'],
         ['Peaks above average', fix(a.peak, 1) + ' dB', fix(b.peak, 1) + ' dB'],
         ['What changes', ta.what, tb.what], ['Receiver', ta.rx, tb.rx], ['Good for', ta.best, tb.best]
       ];
