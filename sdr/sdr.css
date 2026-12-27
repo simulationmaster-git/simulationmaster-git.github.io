@@ -63,7 +63,7 @@ pre code { overflow-wrap: normal; white-space: pre; }
 .site-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0 2rem; padding-top: 1rem; padding-bottom: 0.5rem; }
 .logo { display: inline-flex; align-items: center; gap: 0.55rem; font: 600 1.3rem var(--head); text-decoration: none; min-height: 44px; }
 .logo svg { width: 30px; height: 26px; }
-.site-head nav, .tools { display: flex; flex-wrap: wrap; gap: 0 1.5rem; }
+.site-head nav, .tools { display: flex; flex-wrap: wrap; gap: 0 1.2rem; }
 .site-head nav a, .tools a { display: inline-flex; align-items: center; min-height: 44px; text-decoration: none; }
 .site-head nav a:hover, .site-head nav a[aria-current], .tools a:hover { text-decoration: underline; }
 .title { padding-top: 0.75rem; padding-bottom: 0.4rem; }
@@ -260,15 +260,19 @@ td { font-variant-numeric: tabular-nums; }
   main > section { padding: 2.5rem 0; }
   .site-head nav, .tools { gap: 0 1.15rem; }
 }
-/* The menu: eight links where they fit in one row. GitHub goes first, then Contact. Both are also in the footer. */
-@media (max-width: 760px) {
+/* The menu: ten links where they fit in one row. GitHub goes first, then Contact. Both are also in the footer. */
+@media (max-width: 1115px) {
   .site-head .extra { display: none; }
 }
-@media (max-width: 690px) {
+@media (max-width: 1045px) {
   .site-head .spare { display: none; }
 }
+@media (max-width: 800px) {
+  .site-head nav { display: grid; grid-template-columns: repeat(4, auto); justify-content: start; gap: 0 1.6rem; }   /* two even rows */
+}
 @media (max-width: 610px) {
-  .site-head nav { display: grid; grid-template-columns: repeat(3, auto); justify-content: start; gap: 0 clamp(0.75rem, 4.2vw, 1.4rem); }   /* two even rows */
+  .site-head nav { grid-template-columns: repeat(3, auto); gap: 0 clamp(0.75rem, 4.2vw, 1.4rem); }   /* three even rows, with Contact */
+  .site-head .spare { display: inline-flex; }
 }
 @media (max-width: 520px) {
   .passes .extra { display: none; }

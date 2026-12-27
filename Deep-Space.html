@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep space communication: how Voyager talks to Earth | Antenna Lab</title>
+  <meta name="description" content="How NASA hears Voyager and other deep space probes: antennas, amplifiers, codes, the Deep Space Network, a worked link budget at one light-day, and lessons from six missions." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Deep space communication: how Voyager talks to Earth | Antenna Lab" />
+  <meta property="og:description" content="How NASA hears Voyager and other deep space probes: antennas, amplifiers, codes, the Deep Space Network, a worked link budget at one light-day, and lessons from six missions." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="#main" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / Deep space</p>
+      <h1>Deep space communication</h1>
+      <p class="lead">Voyager 1 sends with 18 watts, about as much as a fridge bulb. See which parts let Earth hear it from one light-day away.</p>
+      <div class="actions" style="max-width:24rem">
+        <a class="button" href="#spacecraft">On the spacecraft</a>
+        <a class="button quiet" href="#ground">On Earth</a>
+        <a class="button quiet" href="#link">The link in numbers</a>
+        <a class="button quiet" href="#missions">Missions</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="way" role="img" aria-label="A dish on Earth points at Voyager 1. On the way are the Moon, 1.3 seconds from Earth for a radio signal, Mars at 3 to 22 minutes, Jupiter at 33 to 54 minutes, Neptune at 4 hours and Voyager 1 at 24 hours."></div>
+      <p class="note"><span>How long a signal takes to reach Earth. Not to scale.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="distance">
+    <div class="wrap columns">
+      <div>
+        <h2>The problem is distance</h2>
+        <p class="intro">Radio power spreads out as it travels. Go ten times farther and the signal is 100 times weaker, which is 20&nbsp;dB.</p>
+        <p class="fine">On 18 November 2026 Voyager 1 became the first spacecraft to reach one light-day from Earth: 25.9 billion kilometres. From there a signal arrives about 500 billion times weaker than the same signal from a geostationary satellite.</p>
+        <p class="fine">The wait matters as much as the loss. A command takes a day to arrive and the reply takes another day, so the spacecraft has to solve urgent problems by itself.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Signal from</th><th scope="col">One-way time</th><th scope="col">Loss above GEO</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Moon</th><td>1.3 s</td><td>21 dB</td></tr>
+          <tr><th scope="row">Mars</th><td>3 to 22 min</td><td>64 to 81 dB</td></tr>
+          <tr><th scope="row">Jupiter</th><td>33 to 54 min</td><td>84 to 89 dB</td></tr>
+          <tr><th scope="row">Saturn</th><td>1.1 to 1.5 h</td><td>90 to 93 dB</td></tr>
+          <tr><th scope="row">Neptune</th><td>4.0 to 4.3 h</td><td>102 dB</td></tr>
+          <tr><th scope="row">Voyager 1</th><td>24 h</td><td>117 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="spacecraft">
+    <div class="wrap">
+      <h2>On the spacecraft</h2>
+      <p class="intro">Voyager is the classic example, and newer missions still carry the same building blocks.</p>
+      <div class="columns">
+        <figure>
+          <svg class="fig" viewBox="0 -2 360 420" role="img" aria-labelledby="chain-title">
+            <title id="chain-title">Radio system of a deep space probe. Signals from Earth enter at the dish and pass through the receiver and command decoder to the computers. Data leaves through the recorder, encoder, exciter and power amplifier to the same dish. A stable oscillator or the receiver sets the frequency of the exciter.</title>
+            <path class="dish" d="M128 14Q180 74 232 14Z"/>
+            <path class="wire" d="M180 44V72M150 16L180 2L210 16"/>
+            <text x="238" y="24">High-gain dish</text>
+            <text x="238" y="42" class="soft">or low-gain antenna</text>
+            <rect class="box" x="60" y="72" width="240" height="40"/><text x="180" y="97" class="mid">Switches and filters</text>
+            <path class="in" d="M92 112V146"/><path class="in head" d="M86 137L92 147L98 137"/>
+            <path class="out" d="M268 146V114"/><path class="out head" d="M262 124L268 114L274 124"/>
+            <rect class="box" x="8" y="148" width="152" height="40"/><text x="84" y="173" class="mid">Receiver</text>
+            <rect class="box brass" x="200" y="148" width="152" height="40"/><text x="276" y="173" class="mid">Power amplifier</text>
+            <path class="in" d="M84 188V222"/><path class="in head" d="M78 213L84 223L90 213"/>
+            <path class="out" d="M276 222V190"/><path class="out head" d="M270 200L276 190L282 200"/>
+            <rect class="box" x="8" y="224" width="152" height="40"/><text x="84" y="249" class="mid">Command decoder</text>
+            <rect class="box brass" x="200" y="224" width="152" height="40"/><text x="276" y="249" class="mid">Exciter</text>
+            <path class="wire dash" d="M160 168H180V236H198"/><path class="wire" d="M190 231L199 236L190 241"/>
+            <path class="in" d="M84 264V374"/><path class="in head" d="M78 365L84 375L90 365"/>
+            <path class="out" d="M276 298V266"/><path class="out head" d="M270 276L276 266L282 276"/>
+            <rect class="box brass" x="200" y="300" width="152" height="40"/><text x="276" y="325" class="mid">Encoder</text>
+            <path class="out" d="M276 374V342"/><path class="out head" d="M270 352L276 342L282 352"/>
+            <rect class="box" x="104" y="282" width="78" height="58"/><text x="143" y="306" class="mid">Stable</text><text x="143" y="325" class="mid">oscillator</text>
+            <path class="wire dash" d="M170 282V252H198"/><path class="wire" d="M190 247L199 252L190 257"/>
+            <rect class="box" x="8" y="376" width="344" height="40"/><text x="180" y="401" class="mid">Computers and data recorder</text>
+          </svg>
+          <figcaption class="fine legend"><span><span class="key"></span>Commands in</span><span><span class="key k2"></span>Data out</span><span><span class="key ref"></span>Frequency reference</span></figcaption>
+        </figure>
+        <div>
+          <h3>One dish, two bands</h3>
+          <p class="fine" style="margin-top:0.6rem">Voyager's dish works in S-band and X-band at the same time. The X-band feed uses a small second reflector, as in a <a href="CASSEGRAIN.html">Cassegrain antenna</a>. The S-band feed sits behind that reflector and shines straight through it.</p>
+          <p class="fine">That is possible because the second reflector is a <a href="Software.html#fss">frequency selective surface</a>: a pattern of small metal elements that reflects one band and lets the other pass.</p>
+          <h3 style="margin-top:1.75rem">Locked to Earth</h3>
+          <p class="fine" style="margin-top:0.6rem">The receiver can steer the transmitter. It multiplies the frequency it hears by an exact ratio and sends that back, so 2114.68&nbsp;MHz going up becomes 8420.43&nbsp;MHz coming down (880/221).</p>
+          <p class="fine">Any difference at the ground station is then Doppler shift. It gives the speed of the spacecraft to a fraction of a millimetre per second.</p>
+        </div>
+      </div>
+
+      <h3 style="margin-top:2.75rem">The parts</h3>
+      <table class="parts">
+        <thead><tr><th scope="col">Part</th><th scope="col">What it does</th><th scope="col">On Voyager</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">High-gain antenna</th><td>Squeezes the little power there is into a narrow beam. It must point at Earth.</td><td data-label="On Voyager">3.66 m dish. 48&nbsp;dBi at X-band, with a beam about half a degree wide.</td></tr>
+          <tr><th scope="row">Low-gain antenna</th><td>Covers a wide angle near Earth, and when pointing is lost. Very slow at long range.</td><td data-label="On Voyager">S-band only, 7&nbsp;dBi.</td></tr>
+          <tr><th scope="row">Receiver</th><td>Locks to the carrier from Earth and takes the commands off it.</td><td data-label="On Voyager">Commands at 16&nbsp;bit/s. The spare on Voyager 2 can no longer follow a drifting signal, so Earth has to hit its frequency within about 100&nbsp;Hz.</td></tr>
+          <tr><th scope="row">Stable oscillator</th><td>Sets the transmit frequency when no signal from Earth is there to lock to.</td><td data-label="On Voyager">Also used to probe atmospheres and rings: the signal changed as it passed through them.</td></tr>
+          <tr><th scope="row">Power amplifier</th><td>Raises the signal to its final power. Most probes use a travelling-wave tube, because it wastes little of the scarce electricity.</td><td data-label="On Voyager">12 or 18&nbsp;W at X-band.</td></tr>
+          <tr><th scope="row">Encoder</th><td>Adds extra bits, so that errors can be repaired on Earth without asking again.</td><td data-label="On Voyager">Reed-Solomon and convolutional codes together. The first adds 20% and cuts errors from 5 in a thousand bits to 1 in a million.</td></tr>
+          <tr><th scope="row">Recorder</th><td>Keeps data until the link can carry it.</td><td data-label="On Voyager">Digital tape. Newer probes use solid-state memory.</td></tr>
+          <tr><th scope="row">Fault protection</th><td>Acts when Earth goes quiet. If no command comes for a set time, it assumes that the receiver is broken and tries the spare.</td><td data-label="On Voyager">Voyager 2 has been on its spare receiver since 1978.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="ground">
+    <div class="wrap">
+      <h2>On Earth: the Deep Space Network</h2>
+      <p class="intro">NASA listens from three places about a third of the way round the world from each other: Goldstone in California, Madrid in Spain and Canberra in Australia. As Earth turns, one hands over to the next.</p>
+      <div class="group">
+        <div>
+          <h3>Very large dishes</h3>
+          <p class="fine" style="margin-top:0.5rem">Each site has one 70&nbsp;m dish and four or five of 34&nbsp;m. The 70&nbsp;m dishes started at 64&nbsp;m and were enlarged in the 1980s to hear Voyager 2 at Neptune.</p>
+        </div>
+        <div>
+          <h3>Very cold amplifiers</h3>
+          <p class="fine" style="margin-top:0.5rem">The first amplifier sets how much noise is added, so it is cooled with helium to about 15&nbsp;K or less. The whole receiver then has a noise temperature near 20&nbsp;K. A home satellite dish has around 100&nbsp;K.</p>
+        </div>
+        <div>
+          <h3>Mirrors down to the basement</h3>
+          <p class="fine" style="margin-top:0.5rem">Most 34&nbsp;m dishes guide the beam through a tube with mirrors to a room below ground. The electronics stay still and dry there, and engineers can reach them easily.</p>
+        </div>
+        <div>
+          <h3>Powerful transmitters</h3>
+          <p class="fine" style="margin-top:0.5rem">Commands usually go out with 20&nbsp;kW, and some 70&nbsp;m dishes have 80&nbsp;kW at X-band. Only the 70&nbsp;m dish at Canberra can command Voyager 2, which is far south of the planets.</p>
+        </div>
+        <div>
+          <h3>Adding dishes together</h3>
+          <p class="fine" style="margin-top:0.5rem">Signals from several dishes can be lined up and added. For Neptune, a 70&nbsp;m and two 34&nbsp;m dishes teamed up with the 27 dishes of the Very Large Array, which gained 5.6&nbsp;dB.</p>
+        </div>
+        <div>
+          <h3>Atomic clocks</h3>
+          <p class="fine" style="margin-top:0.5rem">Hydrogen masers keep the frequency steady for the hours a signal is away. A code sent up and echoed back gives the distance to within a few metres.</p>
+        </div>
+      </div>
+      <h3 style="margin-top:2.75rem">The bands</h3>
+      <table class="bands" style="margin-top:0.75rem">
+        <thead><tr><th scope="col">Band</th><th scope="col">Up (GHz)</th><th scope="col">Down (GHz)</th><th scope="col">Good for</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">S</th><td>2.110 to 2.120</td><td>2.290 to 2.300</td><td>Older probes, wide beams, bad weather</td></tr>
+          <tr><th scope="row">X</th><td>7.145 to 7.190</td><td>8.400 to 8.450</td><td>The standard for most missions</td></tr>
+          <tr><th scope="row">Ka</th><td>34.2 to 34.7</td><td>31.8 to 32.3</td><td>High data rates in dry weather</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:1rem">The same two dishes gain about 11&nbsp;dB from S to X, and 12&nbsp;dB more from X to Ka, because the beam gets narrower. Rain, clouds and pointing errors take part of it back.</p>
+    </div>
+  </section>
+
+  <section id="link">
+    <div class="wrap">
+      <h2>The link in numbers</h2>
+      <p class="intro">Here is Voyager 1 at one light-day, heard by one 70&nbsp;m dish at 8.42&nbsp;GHz.</p>
+      <div class="columns">
+        <div>
+          <table>
+            <tbody>
+              <tr><th scope="row">Transmitter, 18 W</th><td>12.6 dBW</td></tr>
+              <tr><th scope="row">Dish on Voyager</th><td>+48.0 dBi</td></tr>
+              <tr><th scope="row">Free-space loss, 25.9 billion km</th><td>&minus;319.2 dB</td></tr>
+              <tr><th scope="row">70 m dish, 70% efficient</th><td>+74.3 dBi</td></tr>
+              <tr><th scope="row"><strong>Power received</strong></th><td><strong>&minus;184.4 dBW</strong></td></tr>
+              <tr><th scope="row">Noise in 1 Hz, at 20 K</th><td>&minus;215.6 dBW</td></tr>
+              <tr><th scope="row">Signal over noise in 1 Hz (C/N0)</th><td>31.2 dBHz</td></tr>
+              <tr><th scope="row"><strong>For each bit at 160 bit/s (Eb/N0)</strong></th><td><strong>9.1 dB</strong></td></tr>
+            </tbody>
+          </table>
+          <p class="fine" style="margin-top:1rem">The efficiency and the 20&nbsp;K are our own round figures. Pointing, weather and the share of power in the carrier would take a few dB more.</p>
+        </div>
+        <div>
+          <p class="verdict">0.36 attowatts</p>
+          <p class="fine" style="margin-top:0.6rem">That is all a 70&nbsp;m dish collects: 0.36 billionths of a billionth of a watt, or about 65&nbsp;000 radio photons a second.</p>
+          <p class="fine">It is enough because the bits are slow. At 160&nbsp;bit/s each one gets 400 photons, and Voyager's codes need only about 2.5&nbsp;dB.</p>
+          <p class="fine">One 34&nbsp;m dish collects 6.3&nbsp;dB less, which leaves almost no margin. That is why several of them are combined for Voyager.</p>
+          <p class="fine">Follow the same steps for a link closer to home in the <a href="Calculators.html#link-budget">link budget calculator</a>.</p>
+        </div>
+      </div>
+      <div class="views">
+        <article class="view">
+          <h3>Why the bit rate keeps falling</h3>
+          <p class="fine">What Voyager's dish and transmitter could support in theory, with 3&nbsp;dB in reserve. The radio itself stops at 115.2&nbsp;kbit/s, the rate used at Jupiter.</p>
+          <div id="rate-chart"></div>
+          <noscript><p class="fine">With a 70&nbsp;m dish: about 13&nbsp;kbit/s at Neptune and 370&nbsp;bit/s at one light-day. With a 34&nbsp;m dish: about 3&nbsp;kbit/s and 90&nbsp;bit/s.</p></noscript>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <section id="codes">
+    <div class="wrap columns">
+      <div>
+        <h2>Better codes, not more power</h2>
+        <p class="intro">An error-correcting code lets a receiver work closer to the noise. Every 3&nbsp;dB it saves doubles the bit rate, and it adds almost no weight.</p>
+        <p class="fine">Claude Shannon showed in 1948 that there is a floor: below &minus;1.6&nbsp;dB for each bit, no code can work. Turbo and LDPC codes on today's missions come within about 2&nbsp;dB of it.</p>
+        <p class="fine">See what each modulation needs on the <a href="Modulation.html">modulation page</a>.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">Code</th><th scope="col">Eb/N0 for 1 error in a million bits</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">None</th><td>10.5 dB</td></tr>
+          <tr><th scope="row">Convolutional, as on Voyager</th><td>about 5 dB</td></tr>
+          <tr><th scope="row">With Reed-Solomon added</th><td>about 2.5 dB</td></tr>
+          <tr><th scope="row">Turbo, rate 1/6</th><td>about 0 dB</td></tr>
+          <tr><th scope="row">The limit</th><td>&minus;1.6 dB</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="missions">
+    <div class="wrap">
+      <h2>Six missions, six lessons</h2>
+      <table class="parts" style="margin-top:1.25rem">
+        <thead><tr><th scope="col">Mission</th><th scope="col">Link to Earth</th><th scope="col">What it shows</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Voyager 1 and 2, 1977</th><td>3.66 m dish, 18&nbsp;W at X-band. From 115.2&nbsp;kbit/s at Jupiter to 160&nbsp;bit/s today.</td><td>The ground can improve for decades after launch. Bigger dishes, colder amplifiers and arrays kept the link alive.</td></tr>
+          <tr><th scope="row">Galileo, 1989</th><td>A 4.8&nbsp;m folding dish that never opened fully. Planned for 134&nbsp;kbit/s, the mission was left with 10&nbsp;bit/s on a small antenna.</td><td>Software can rescue hardware. New codes, data compression and combined dishes brought it to an effective 1 to 2&nbsp;kbit/s.</td></tr>
+          <tr><th scope="row">Mars Reconnaissance Orbiter, 2005</th><td>3 m dish, 100&nbsp;W at X-band. Up to 6&nbsp;Mbit/s when Mars is close.</td><td>A relay pays off. Rovers send up to 2&nbsp;Mbit/s over a short UHF hop, and the orbiter does the long haul.</td></tr>
+          <tr><th scope="row">New Horizons, 2006</th><td>2.1 m dish, 12&nbsp;W at X-band.</td><td>A spare can do real work. Both amplifiers ran together in opposite circular polarisations, which gave about 1.9 times the bit rate.</td></tr>
+          <tr><th scope="row">Perseverance, 2020</th><td>Small X-band antennas straight to Earth, and UHF to the orbiters.</td><td>Use the simplest link when it matters most. During landing it sent plain tones straight to Earth.</td></tr>
+          <tr><th scope="row">Psyche, 2023</th><td>X-band for the mission, plus a laser experiment that has now ended.</td><td>Light makes a far narrower beam. The laser reached 267&nbsp;Mbit/s from 31 million km and 8.3&nbsp;Mbit/s from 400 million km, but needs clear skies.</td></tr>
+        </tbody>
+      </table>
+      <p class="callout"><strong>Voyager 1 needs attention.</strong> On 18 November 2026 NASA said that no science or engineering data had arrived since 14 November. A bare carrier still came through, and engineers were looking into it. NASA's <a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/">announcement</a> has the details, but there may be newer news.</p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://voyager.gsfc.nasa.gov/Library/DeepCommo_Chapter3--141029.pdf">Voyager Telecommunications</a> (PDF), by Roger Ludwig and Jim Taylor of JPL. The source for the Voyager figures here.</li>
+        <li><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter18-2">Basics of Space Flight: Deep Space Network</a>, NASA. A friendly introduction.</li>
+        <li><a href="https://rapweb.jpl.nasa.gov/Planning/DSN_Assets_and_Capabilities-v2.2026-08.pdf">Deep Space Network capabilities</a> (PDF), JPL, August 2026. Every dish, band and transmitter.</li>
+        <li><a href="https://www.nasa.gov/centers-and-facilities/jpl/nasa-contacts-voyager-2-using-upgraded-deep-space-network-dish">The dish that commands Voyager 2</a>, NASA.</li>
+        <li><a href="https://www.nasa.gov/image-article/july-1995-galileo-reached-jupiter/">Galileo reaches Jupiter</a>, NASA, and <a href="https://appel.nasa.gov/2011/05/13/galileos-rocky-road-to-jupiter/">how the mission was saved</a>.</li>
+        <li><a href="https://spectrum.ieee.org/mars-gets-broadband-connection">Mars Gets Broadband Connection</a>, IEEE Spectrum, on the Mars Reconnaissance Orbiter.</li>
+        <li><a href="https://web.pa.msu.edu/people/edmunds/Saturn/new_horizons_rf_system_2018.pdf">The New Horizons radio system</a> (PDF), and <a href="https://www.arrl.org/news/new-horizons-phones-home">how it used two amplifiers at once</a>, ARRL.</li>
+        <li><a href="https://www.nasa.gov/technology/space-comms/deep-space-optical-communications-dsoc/">Deep Space Optical Communications</a>, NASA, on the laser that flew with Psyche.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">Times, losses and the link budget were worked out for this page. Last checked in December 2026.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js"></script>
+<script src="assets/deep-space.js"></script>
+</body>
+</html>

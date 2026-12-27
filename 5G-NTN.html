@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>5G NTN explained: how phones reach satellites | Antenna Lab</title>
+  <meta name="description" content="What 5G non-terrestrial networks (NTN) are and how they work: service and feeder links, transparent and regenerative satellites, orbits, delay, Doppler, link budget, 3GPP releases and bands." />
+  <link rel="canonical" href="https://openantennalab.com/5G-NTN.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="5G NTN explained: how phones reach satellites | Antenna Lab" />
+  <meta property="og:description" content="What 5G non-terrestrial networks (NTN) are and how they work: service and feeder links, transparent and regenerative satellites, orbits, delay, Doppler, link budget, 3GPP releases and bands." />
+  <meta property="og:url" content="https://openantennalab.com/5G-NTN.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="#main" aria-current="page">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / 5G NTN</p>
+      <h1>5G from satellites</h1>
+      <p class="lead">A non-terrestrial network (NTN) puts part of a 5G network in the sky, for places that no mast reaches. See how it works and what makes it hard.</p>
+      <div class="actions" style="max-width:24rem">
+        <a class="button" href="#how">How it works</a>
+        <a class="button quiet" href="#orbits">Orbits</a>
+        <a class="button quiet" href="#challenges">Challenges</a>
+        <a class="button quiet" href="#try">Try it yourself</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="sky" aria-label="Satellites 600 km up pass over a phone, one after another. The phone uses the highest one, which relays its signal to a gateway. Round trip, Doppler shift and elevation change all the time. Press to pause."></div>
+      <p class="note"><span>Each satellite serves the phone for a few minutes. 45 times faster than real life.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="basics">
+    <div class="wrap">
+      <h2>What it is</h2>
+      <p class="intro">NTN stands for non-terrestrial network. Part of the mobile network flies: on a satellite, or on an aircraft or balloon in the stratosphere. 3GPP, the group behind the 4G and 5G standards, added it in Release 17.</p>
+      <p class="fine" style="margin-top:0.9rem">It is meant to fill gaps, not to replace masts. Typical uses are remote land, ships and aircraft, disaster areas, and sensors on farms, pipelines and containers.</p>
+      <h3 style="margin-top:2.25rem">Three ways to reach a phone from space</h3>
+      <table class="parts">
+        <thead><tr><th scope="col">Type</th><th scope="col">How it works</th><th scope="col">In December 2026</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">IoT NTN</th><td>The narrow NB-IoT and LTE-M radios, adapted for satellites. Slow, but it works with a weak signal. The device needs a modem made for it.</td><td data-label="In December 2026">In service. Skylo carries text messages for several phones and trackers this way.</td></tr>
+          <tr><th scope="row">NR NTN</th><td>The 5G radio itself (New Radio), adapted for satellites. For voice, data and broadband. The device needs a modem made for it.</td><td data-label="In December 2026">The standard is ready. Phone services are mostly at the trial stage.</td></tr>
+          <tr><th scope="row">Direct to cell</th><td>The satellite acts like an ordinary 4G mast and hides the difference, in spectrum borrowed from a mobile operator. Existing phones work.</td><td data-label="In December 2026">In service, for example Starlink with T-Mobile in the USA. It uses LTE, so it is not 5G NTN.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <p class="intro">A signal makes two hops. The <strong>service link</strong> joins the phone and the satellite. The <strong>feeder link</strong> joins the satellite and a ground station, called the gateway. What the satellite does in between comes in two kinds.</p>
+      <div class="group">
+        <figure>
+          <h3>Transparent: a relay in the sky</h3>
+          <svg class="fig" viewBox="0 0 360 290" role="img" aria-labelledby="bent-title">
+            <title id="bent-title">Transparent payload. The phone's signal goes up to the satellite, which shifts its frequency, amplifies it and sends it down to the gateway. The base station and the 5G core are on the ground.</title>
+            <path class="s1" d="M46 192L112 56"/><path class="s2" d="M150 56L202 180"/>
+            <use href="#fig-sat" x="130" y="30"/>
+            <text x="186" y="26">Shifts the frequency</text><text x="186" y="44">and amplifies</text>
+            <text x="20" y="112">Service</text><text x="20" y="129">link</text>
+            <text x="188" y="112">Feeder</text><text x="188" y="129">link</text>
+            <path class="wire" d="M222 217H252M302 234V250"/>
+            <use href="#fig-phone" x="38" y="198"/><text x="38" y="256" class="mid">Phone</text>
+            <use href="#fig-gate" x="208" y="198"/><text x="204" y="256" class="mid">Gateway</text>
+            <rect class="box brass" x="252" y="198" width="100" height="36"/><text x="302" y="221" class="mid">Base station</text>
+            <rect class="box" x="252" y="250" width="100" height="36"/><text x="302" y="273" class="mid">5G core</text>
+          </svg>
+          <figcaption class="fine">The satellite never reads the data. It is simple and can carry any radio, but it only works while it sees a gateway. This is what Release 17 describes.</figcaption>
+        </figure>
+        <figure>
+          <h3>Regenerative: a base station in the sky</h3>
+          <svg class="fig" viewBox="0 0 360 290" role="img" aria-labelledby="regen-title">
+            <title id="regen-title">Regenerative payload. The base station is on the satellite. It decodes the phone's signal and passes data to other satellites, or down to the gateway and the 5G core.</title>
+            <path class="s1" d="M46 192L104 92"/><path class="s2" d="M156 92L202 180"/>
+            <path class="wire dash" d="M174 30H272"/><text x="223" y="21" class="mid">Laser link</text>
+            <use href="#fig-sat" x="130" y="30"/><use href="#fig-sat" x="316" y="30"/>
+            <rect class="box brass" x="80" y="54" width="100" height="36"/><text x="130" y="77" class="mid">Base station</text>
+            <text x="14" y="132">Service</text><text x="14" y="149">link</text>
+            <text x="194" y="132">Feeder</text><text x="194" y="149">link</text>
+            <path class="wire" d="M222 217H252"/>
+            <use href="#fig-phone" x="38" y="198"/><text x="38" y="256" class="mid">Phone</text>
+            <use href="#fig-gate" x="208" y="198"/><text x="204" y="256" class="mid">Gateway</text>
+            <rect class="box" x="252" y="198" width="100" height="36"/><text x="302" y="221" class="mid">5G core</text>
+          </svg>
+          <figcaption class="fine">The satellite decodes the signal and can pass data to other satellites, so the gateway may be far away. It needs more power and computing on board. Release 19 added it.</figcaption>
+        </figure>
+      </div>
+      <svg style="position:absolute;width:0;height:0" aria-hidden="true">
+        <defs>
+          <g id="fig-sat"><path class="fig-wire" d="M-34 0H34"/><path class="fig-panel" d="M-40 -9H-14V9H-40ZM14 -9H40V9H14Z"/><path class="fig-thin" d="M-31 -9V9M-23 -9V9M23 -9V9M31 -9V9"/><rect class="fig-core" x="-9" y="-13" width="18" height="26" rx="2"/></g>
+          <g id="fig-phone"><rect class="fig-core" x="-10" y="0" width="20" height="36" rx="4"/><path class="fig-glass" d="M-6 5H6V28H-6Z"/></g>
+          <g id="fig-gate"><path class="fig-wire" d="M-3 6V36M-15 36H9"/><path class="fig-dish" d="M-17 -10Q-13 14 13 14Z"/><path class="fig-wire" d="M-2 2L-9 -14"/></g>
+        </defs>
+      </svg>
+
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>What a phone does</h3>
+          <ol class="steps">
+            <li>It hears the satellite, which broadcasts its own orbit (in a message called SIB19).</li>
+            <li>It finds its own position with GPS or another GNSS.</li>
+            <li>From the two it works out the distance and the speed between them.</li>
+            <li>It sends early and slightly off frequency, by just enough that the signal arrives on time and on frequency.</li>
+            <li>The base station waits longer for every answer, by an offset (K_offset) that covers the round trip.</li>
+            <li>Before the satellite sets, the phone moves to the next one, at a time or place agreed in advance.</li>
+          </ol>
+        </div>
+        <div>
+          <h3>What stays the same</h3>
+          <p class="fine" style="margin-top:1.25rem">Most of 5G is not touched. NR NTN keeps OFDM, the same modulation up to its usual orders, the same LDPC and polar codes, and the same 5G core, SIM and security.</p>
+          <p class="fine">That is the point of a standard. One chip can serve masts and satellites, and an operator can treat a satellite as one more cell with roaming and billing as usual.</p>
+          <p class="fine">See how OFDM works on the <a href="Modulation.html">modulation page</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="orbits">
+    <div class="wrap">
+      <h2>The orbit decides almost everything</h2>
+      <p class="intro">Low satellites are close, so the signal is stronger and the delay short, but they race past. High ones stand still and are hard to reach.</p>
+      <div class="scroll">
+        <table class="orbits">
+          <thead><tr><th scope="col">Orbit</th><th scope="col">Height</th><th scope="col">Round trip</th><th scope="col">Doppler at 2 GHz</th><th scope="col">In view for</th><th scope="col">Path loss at 2 GHz</th></tr></thead>
+          <tbody>
+            <tr><th scope="row">Stratosphere (HAPS)</th><td>20 km</td><td>0.3 to 1.5 ms</td><td>Very small</td><td>Always</td><td>124 to 139 dB</td></tr>
+            <tr><th scope="row">Low orbit (LEO)</th><td>600 km</td><td>8 to 26 ms</td><td>up to 45 kHz</td><td>8.5 min</td><td>154 to 164 dB</td></tr>
+            <tr><th scope="row">Low orbit (LEO)</th><td>1200 km</td><td>16 to 42 ms</td><td>up to 40 kHz</td><td>15 min</td><td>160 to 168 dB</td></tr>
+            <tr><th scope="row">Medium orbit (MEO)</th><td>10&nbsp;000 km</td><td>133 to 187 ms</td><td>up to 13 kHz</td><td>About 2 h</td><td>178 to 181 dB</td></tr>
+            <tr><th scope="row">Geostationary (GEO)</th><td>35&nbsp;786 km</td><td>477 to 541 ms</td><td>Very small</td><td>Always</td><td>190 to 191 dB</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="fine" style="margin-top:1rem">From straight overhead down to 10° above the horizon. The round trip is phone, satellite, gateway and back, for a transparent satellite. On the ground it is usually under 1&nbsp;ms.</p>
+      <div class="views">
+        <div class="group">
+          <article class="view">
+            <h3>Doppler during one pass</h3>
+            <p class="fine">A satellite 600&nbsp;km up that passes straight overhead, at 2&nbsp;GHz. The shift changes fastest at the top, by almost 600&nbsp;Hz every second.</p>
+            <div id="doppler-chart"></div>
+          </article>
+          <article class="view">
+            <h3>Round trip during the same pass</h3>
+            <p class="fine">With the gateway near the phone. The delay more than triples between the top of the pass and the horizon.</p>
+            <div id="delay-chart"></div>
+          </article>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="challenges">
+    <div class="wrap">
+      <h2>What makes it hard</h2>
+      <p class="intro">5G was designed for masts a few kilometres away that never move. A satellite breaks both assumptions.</p>
+      <table class="parts">
+        <thead><tr><th scope="col">Challenge</th><th scope="col">What goes wrong</th><th scope="col">What 5G NTN does</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Weak signal</th><td>A phone has 0.2&nbsp;W and a tiny antenna. At 2&nbsp;GHz the path loss is 104&nbsp;dB to a mast 2&nbsp;km away, and 159&nbsp;dB to a low satellite.</td><td data-label="What 5G NTN does">Large antennas on the satellite, narrow channels and repeated messages. A clear view of the sky is still needed, so it rarely works indoors.</td></tr>
+          <tr><th scope="row">Long delay</th><td>Timers run out, and the usual fast repeats (HARQ) stall while they wait for an answer.</td><td data-label="What 5G NTN does">The phone sends early. The base station adds an offset, keeps up to 32 transmissions in flight, or switches the feedback off.</td></tr>
+          <tr><th scope="row">Doppler</th><td>A low satellite moves at 7.6&nbsp;km/s. The shift is up to three times the 15&nbsp;kHz spacing of the subcarriers and would scramble them.</td><td data-label="What 5G NTN does">The phone corrects it in advance, from the orbit and its own position. 3GPP plans for 24 parts per million, or 48&nbsp;kHz at 2&nbsp;GHz.</td></tr>
+          <tr><th scope="row">Moving cells</th><td>Even a phone on a table needs a new satellite every few minutes, together with everyone around it.</td><td data-label="What 5G NTN does">Beams that stay on one spot, and handovers prepared in advance and triggered by time or place.</td></tr>
+          <tr><th scope="row">Huge cells</th><td>One beam can be 50 to 1000&nbsp;km wide. Many people share little capacity, and a cell can cross a border.</td><td data-label="What 5G NTN does">More and smaller beams. The network checks where a phone is to within 5 to 10&nbsp;km, so that the right country's rules apply.</td></tr>
+          <tr><th scope="row">Gateways</th><td>A transparent satellite is useless without a gateway in view, for example in mid-ocean.</td><td data-label="What 5G NTN does">Switching between gateways, links between satellites, and store and forward: an IoT satellite keeps messages until it meets a gateway.</td></tr>
+          <tr><th scope="row">Shared spectrum</th><td>Satellite beams spill over and can disturb mobile networks on the ground, and the other way round.</td><td data-label="What 5G NTN does">Bands set aside for satellites, separate frequencies for up and down (FDD), and limits on stray power.</td></tr>
+          <tr><th scope="row">Life in orbit</th><td>Power, heat and radiation limit what a satellite can compute, and nobody can go and fix it.</td><td data-label="What 5G NTN does">Start with simple relays. Later, put all or only part of the base station on board.</td></tr>
+          <tr><th scope="row">Needing GNSS</th><td>Without its position a phone cannot correct delay and Doppler. Jamming or a cold start stops it, and a fix costs battery.</td><td data-label="What 5G NTN does">Not solved yet. Working with a poor or missing GNSS fix is being studied for later releases.</td></tr>
+        </tbody>
+      </table>
+
+      <h3 style="margin-top:3rem">Why the uplink is the bottleneck</h3>
+      <div class="columns" style="margin-top:1rem">
+        <table>
+          <tbody>
+            <tr><th scope="row">Phone, 23 dBm (0.2 W)</th><td>&minus;7.0 dBW</td></tr>
+            <tr><th scope="row">Path loss, 2 GHz over 1075 km</th><td>&minus;159.1 dB</td></tr>
+            <tr><th scope="row">Body, polarisation and fading</th><td>&minus;6.0 dB</td></tr>
+            <tr><th scope="row">Satellite, G/T</th><td>+1.0 dB/K</td></tr>
+            <tr><th scope="row">Boltzmann's constant</th><td>+228.6 dB</td></tr>
+            <tr><th scope="row"><strong>C/N0</strong></th><td><strong>57.5 dBHz</strong></td></tr>
+            <tr><th scope="row">C/N in 180 kHz</th><td>4.9 dB</td></tr>
+            <tr><th scope="row">C/N in 4.5 MHz</th><td>&minus;9.0 dB</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <p class="fine">This is a phone with a satellite 600&nbsp;km up and 30° above the horizon. The 6&nbsp;dB of losses and the G/T are example values.</p>
+          <p class="fine">In one 5G resource block, 180&nbsp;kHz wide, the signal is 4.9&nbsp;dB above the noise: enough for QPSK and a decent code. Spread over a 5&nbsp;MHz channel, the same power drowns.</p>
+          <p class="fine">So the phone has to whisper through a narrow slot. At best that carries a few hundred kilobits a second.</p>
+          <p class="fine">Try other distances and bandwidths in the <a href="Calculators.html#link-budget">link budget calculator</a>. An antenna gain of 30&nbsp;dBi and a noise figure of 4.4&nbsp;dB give this G/T.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="standard">
+    <div class="wrap">
+      <h2>Releases and bands</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Step by step</h3>
+          <table class="releases" style="margin-top:0.6rem">
+            <thead><tr><th scope="col">Release</th><th scope="col">What it brought</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">15 and 16</th><td>Studies only. TR 38.811 has the channel models and TR 38.821 the solutions.</td></tr>
+              <tr><th scope="row">17</th><td>The first standard: transparent satellites, devices with GNSS, and both NR NTN and IoT NTN.</td></tr>
+              <tr><th scope="row">18</th><td>Ka-band, better coverage, smoother moves between satellites and masts, and a check of the phone's position.</td></tr>
+              <tr><th scope="row">19</th><td>Base stations on satellites, store and forward for IoT, simpler (RedCap) devices and more uplink capacity. Frozen in December 2025.</td></tr>
+              <tr><th scope="row">20</th><td>In progress. Voice calls through geostationary satellites, and the first studies for 6G.</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div>
+          <h3>Main satellite bands</h3>
+          <table class="bands" style="margin-top:0.6rem">
+            <thead><tr><th scope="col">Band</th><th scope="col">Phone sends</th><th scope="col">Phone receives</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">n256 (S)</th><td>1980 to 2010 MHz</td><td>2170 to 2200 MHz</td></tr>
+              <tr><th scope="row">n255 (L)</th><td>1626.5 to 1660.5 MHz</td><td>1525 to 1559 MHz</td></tr>
+              <tr><th scope="row">n254 (L and S)</th><td>1610 to 1626.5 MHz</td><td>2483.5 to 2500 MHz</td></tr>
+              <tr><th scope="row">n510 to n512 (Ka)</th><td>27.5 to 30 GHz</td><td>17.3 to 20.2 GHz</td></tr>
+            </tbody>
+          </table>
+          <p class="fine" style="margin-top:1rem">L- and S-band suit phones, because small antennas work and rain hardly matters. Ka-band has far more room, but it needs a dish or a phased array.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="try">
+    <div class="wrap">
+      <h2>Try it yourself</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Simulate a link</h3>
+          <ul class="steps">
+            <li><a href="https://gitlab.eurecom.fr/oai/openairinterface5g">OpenAirInterface</a>: a free 5G network in software. It can imitate a GEO or a LEO link without any radio hardware. Get an ordinary 5G link running first.</li>
+            <li><a href="https://gitlab.com/jessest94106/ns-3-dev-NTN">ns-3-NTN</a>: a free simulator of whole networks, with seven worked examples.</li>
+            <li><a href="https://docs.srsran.com/projects/project/en/latest/tutorials/source/ntn/source/index.html">srsRAN</a>: a tutorial for a GEO link. It uses a commercial test phone (Amarisoft).</li>
+            <li><a href="https://www.mathworks.com/help/satcom/ug/nr-ntn-pdsch-throughput.html">MATLAB</a>: 5G waveforms over satellite channels. It needs paid toolboxes.</li>
+          </ul>
+        </div>
+        <div>
+          <h3>Design the antennas</h3>
+          <ul class="steps">
+            <li>Resize the <a href="PATCH.html#calculator">patch antenna</a> for band n256, at about 2.1&nbsp;GHz.</li>
+            <li>Many satellites use circular polarisation. Try the <a href="HELIX.html#calculator">helical antenna</a>.</li>
+            <li>Plan a gateway link with rain on the <a href="Ground-Station.html#link">ground station page</a>.</li>
+            <li>Compare with a far longer link: <a href="Deep-Space.html">how Voyager talks to Earth</a>.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://www.3gpp.org/technologies/deep-dive/ntn-overview">Non-terrestrial networks</a>, 3GPP. The official overview, release by release.</li>
+        <li><a href="https://www.3gpp.org/dynareport/38821.htm">TR 38.821</a>, 3GPP. The study behind most of the solutions above.</li>
+        <li><a href="https://www.3gpp.org/ftp/specs/PDF/2026-09/Rel-19/38_series/38101-5-j60.pdf">TS 38.101-5</a> (PDF), 3GPP. Bands and radio requirements for phones.</li>
+        <li><a href="https://arxiv.org/pdf/2611.25984">A Brief Overview of Non-Terrestrial Networks</a> (PDF), updated in November 2026. A good first paper, with worked examples.</li>
+        <li><a href="https://arxiv.org/pdf/2601.04882">5G NR Non-Terrestrial Networks: From Early Results to the Road Ahead</a> (PDF), 2026. Lists the 3GPP documents for Releases 17 to 20.</li>
+        <li><a href="https://arxiv.org/pdf/2010.04906">Narrowband Internet of Things for Non-terrestrial Networks</a> (PDF). Clear on delay and Doppler.</li>
+        <li><a href="https://blog.3g4g.co.uk/2026/06/release-19-takes-satellite-ntn-and.html">What Release 19 adds for satellites</a>, 3G4G Blog.</li>
+        <li><a href="https://arxiv.org/pdf/2506.11828">5G-Advanced and 6G in Release 20</a> (PDF).</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">Delays, Doppler, path loss and the link budget were worked out for this page, for circular orbits and an Earth that does not turn. Services change quickly. Last checked in December 2026.</p>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. Check your local RF regulations before you transmit, on satellite bands above all.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js"></script>
+<script src="assets/ntn.js"></script>
+</body>
+</html>

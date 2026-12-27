@@ -45,6 +45,10 @@ Listed on `Software.html`, linked from the home page.
 
 `Ground-Station.html` has tools for a station that works with a geostationary satellite: dish pointing with a sky plot, a check whether the dish has to track, Sun outage times with a calendar file, G/T measured with the Sun, a link budget with uplink, downlink and rain, C/N from the levels on a spectrum analyser, and the power that carriers can have when they share an amplifier. The solar flux can be fetched from NOAA. Everything it works out is in `assets/groundstation.js`, `assets/satellite-link.js` and `assets/carrier.js`, with the sources at the top. What people type stays in their own browser.
 
+## Reading
+
+`Deep-Space.html` explains how NASA talks to Voyager and other deep space probes: the parts on the spacecraft, the Deep Space Network, a link budget at one light-day, codes, and lessons from six missions. `5G-NTN.html` explains 5G over satellites: how it works, orbits, challenges, 3GPP releases and bands. Both list their sources at the end. The numbers in the drawings and charts are worked out in `assets/deep-space.js` and `assets/ntn.js`. The status of Voyager 1, the services in the first table of the 5G page and the 3GPP releases change, so check them now and then.
+
 ## Repository contents
 
 - `index.html`: home page
@@ -53,6 +57,7 @@ Listed on `Software.html`, linked from the home page.
 - `Calculators.html`: RF calculators
 - `Modulation.html`: modulation comparison
 - `Ground-Station.html`: ground station tools
+- `Deep-Space.html`, `5G-NTN.html`: reading pages
 - `sdr/`: SDR Lab, receiver tools for an RTL-SDR dongle and GNU Radio projects, with its own `sdr/README.md`
 - `files.js`: file lists and the "Download all" ZIP buttons
 - `assets/styles.css`: the look of every page
@@ -62,6 +67,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/helix-antenna.js`, `assets/cassegrain-antenna.js`: solvers for the helix and the Cassegrain, the same as in the Python designers. They run in a background thread. `helix-shape.js` makes the shapes of the helix, `helix.js` and `cassegrain.js` connect everything to the pages
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
+- `assets/deep-space.js`, `assets/ntn.js`: formulas, drawings and charts for the reading pages
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
 - `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
 - `designs/`, `Codes/`: the files people download
@@ -74,7 +80,7 @@ Listed on `Software.html`, linked from the home page.
 
 **Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white` and `gold`. The top of `viewer.js` explains the other settings.
 
-**Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=3`. After changing one of these files, raise its number in every page that uses it.
+**Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=4`. After changing one of these files, raise its number in every page that uses it.
 
 **Add a page.** List its address in `sitemap.xml`, so that search engines find it.
 
