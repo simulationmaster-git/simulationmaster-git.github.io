@@ -113,6 +113,36 @@
           </a>
         </li>
 
+        <li>
+          <a href="YAGI.html">
+            <div class="shot"><img src="assets/img/yagi.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Yagi antenna</h3>
+              <p>3 to 20 rods on a boom, from 50 MHz to 3 GHz, with a cutting list and printable holders.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="ARRAY.html">
+            <div class="shot"><img src="assets/img/array.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Flat panel phased array</h3>
+              <p>Patches on a board that steer their beam without moving. With files for the board maker.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="FSS.html">
+            <div class="shot"><img src="assets/img/fss.webp" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Frequency selective surface</h3>
+              <p>A pattern on a board that reflects one band and lets others pass. For radomes and subreflectors.</p>
+            </div>
+          </a>
+        </li>
+
       </ul>
     </div>
   </section>
@@ -132,6 +162,9 @@
           <li><a href="SLOT.html#calculator">Slotted waveguide calculator</a><span>Enter a waveguide, frequency and number of slots. Get the position, tilt and depth of every slot, the gain, S11 and a 3D model.</span></li>
           <li><a href="HELIX.html#calculator">Helical antenna calculator</a><span>Enter a frequency and a number of turns. A solver in your browser finds the sizes, gain, axial ratio, pattern and S11.</span></li>
           <li><a href="CASSEGRAIN.html#calculator">Cassegrain calculator</a><span>Enter a frequency and a dish. Get the subreflector, the place of the feed, gain and efficiency, and see whether the sidelobes stay below the ITU line.</span></li>
+          <li><a href="YAGI.html#calculator">Yagi calculator</a><span>Enter a frequency and a number of rods. Get the cutting list, gain, pattern and S11, and holders to print.</span></li>
+          <li><a href="ARRAY.html#calculator">Phased array calculator</a><span>Enter a frequency, a board and the number of patches. Then steer the beam and watch gain, side lobes, S11, G/T and EIRP.</span></li>
+          <li><a href="FSS.html#calculator">Frequency selective surface calculator</a><span>Enter a band and a board. A solver in your browser finds loops, rings, crosses or slots, and shows what passes for TE and TM at all angles.</span></li>
           <li><a href="Calculators.html">More RF calculators</a><span>Receiver noise, dish gain, field strength, mismatch, microstrip, waveguide modes and cutoff, coaxial line, matching networks, attenuators and unit conversions.</span></li>
           <li><a href="sdr/index.html">SDR Lab</a><span>Use an RTL-SDR dongle in the browser: spectrum analyser, radio, aircraft map, weather satellite pictures and antenna patterns. Plus seven GNU Radio projects to download.</span></li>
         </ul>
@@ -149,6 +182,9 @@
           <li><a href="SLOT.html#use">Slotted waveguide designer</a><span>Finds the slots for a frequency and sidelobe level, or takes your own list. Saves STEP, STL and a CST model. Also available for MATLAB.</span></li>
           <li><a href="HELIX.html#use">Helical antenna designer</a><span>The calculator as a program. Saves STEP, STL, a holder for the wire as STL and DXF, and files for NEC-2 and CST.</span></li>
           <li><a href="CASSEGRAIN.html#use">Cassegrain antenna designer</a><span>The calculator as a program. Saves STEP, STL, the profiles of both reflectors, and files for CST.</span></li>
+          <li><a href="YAGI.html#use">Yagi antenna designer</a><span>The calculator as a program. Saves STEP, STL, holders to print, a cutting list, and files for NEC-2 and CST.</span></li>
+          <li><a href="ARRAY.html#use">Phased array designer</a><span>The calculator as a program. Saves STEP, STL, DXF, Gerber and drill files, the phases, and files for CST.</span></li>
+          <li><a href="FSS.html#use">Frequency selective surface designer</a><span>The calculator as a program, for one or two layers and boards on both sides. Saves STEP, DXF, Gerber, S‑parameter and CST files.</span></li>
         </ul>
       </div>
       <div class="toolset">
@@ -164,7 +200,7 @@
     <div class="wrap columns">
       <div>
         <h2>What you can download</h2>
-        <p class="intro">The horn and patch each come with a 3D model, a dimensioned drawing and the project files behind them. The tools for the slotted waveguide, the helix and the Cassegrain write the models and the CST files for your own sizes.</p>
+        <p class="intro">The horn and patch each come with a 3D model, a dimensioned drawing and the project files behind them. The tools for the other antennas write the models and the CST files for your own sizes.</p>
       </div>
       <table class="formats">
         <tbody>
@@ -223,6 +259,9 @@
       <a href="SLOT.html">Slotted waveguide</a>
       <a href="HELIX.html">Helical antenna</a>
       <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
       <a href="Software.html">Software tools</a>
       <a href="Calculators.html">Calculators</a>
       <a href="sdr/index.html">SDR Lab</a>
@@ -236,6 +275,6 @@
   </div>
 </footer>
 
-<script src="assets/viewer.js?v=2"></script>
+<script src="assets/viewer.js?v=3"></script>
 </body>
 </html>

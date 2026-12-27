@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Frequency selective surface | Antenna Lab</title>
+  <meta name="description" content="Free calculator for frequency selective surfaces. A full-wave solver in your browser finds loops, rings, crosses or slots for your band and board, and shows what passes for TE and TM at all angles. With a Python tool, and STEP, DXF, Gerber, S‑parameter and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/FSS.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Frequency selective surface | Antenna Lab" />
+  <meta property="og:description" content="Free calculator for frequency selective surfaces. A full-wave solver in your browser finds loops, rings, crosses or slots for your band and board, and shows what passes for TE and TM at all angles. With a Python tool, and STEP, DXF, Gerber, S‑parameter and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/FSS.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Frequency selective surface</p>
+      <h1>Frequency selective surface</h1>
+      <p class="lead">A pattern of metal on a thin board that is a mirror for one band and a window for others. The calculator finds the sizes for your band and board, and shows what passes at every angle. The Python tool saves the CAD, board, circuit and CST files.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design your own</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="fss" data-yaw="-24" data-pitch="19" data-zoom="1.66" data-label="Board with 12 by 12 square loops of copper. A wave of 10 gigahertz comes from the upper left and is reflected to the upper right. A wave of 22 gigahertz goes through the board">
+        <img src="assets/img/fss.webp" alt="Board with square loops of copper. The 10 GHz wave is reflected, the 22 GHz wave passes" />
+      </div>
+      <p class="note"><span>Gold, 10 GHz: reflected. White, 22 GHz: passes.</span></p>
+      <div class="controls" data-controls="fss" role="group" aria-label="Views" style="margin-top:0.7rem" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" data-view="front" aria-pressed="false">Side</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">The surface above is for 10 GHz: square loops of 6.4 mm, one every 7.1 mm, on a board 0.5 mm thick. For waves from 30°, it blocks 8.2 to 12.0 GHz by more than 10 dB. All its files are in the folder <code>10 GHz example</code>: a STEP model, a drawing, Gerber files for a board maker, S‑parameters for circuit programs, and a macro for CST.</p>
+        <p class="fine">For another band, use the calculator below, or the Python tool, which writes the same set of files for your own surface.</p>
+        <p class="fine">Surfaces like this are in radomes that only let the radar's own band out, in subreflectors that let one dish work in two bands, and on walls and windows that keep one band inside.</p>
+        <p class="callout"><strong>New solver.</strong> This replaces the earlier FSS tool of this site. Its bands were off by several percent, and with thin rings and strips on a board by far more. If you used it, run your design again.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="Codes/Frequency Selective Surface Design Tool/" data-zip="fss-tool" data-short>
+          <ul class="files">
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/README.md" download data-size="6380">README.md</a></div><span>6 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss.py" download data-size="41273">fss.py</a></div><span>40 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_export.py" download data-size="25501">fss_export.py</a></div><span>25 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="23317">fss_tool.py</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/test_fss.py" download data-size="11250">test_fss.py</a></div><span>11 KB</span></li>
+          </ul>
+          <h3>Folder 10 GHz example</h3>
+          <ul class="files">
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz.dxf" download data-size="408406">fss_10GHz.dxf</a></div><span>399 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz.step" download data-size="641324">fss_10GHz.step</a></div><span>626 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_angles.csv" download data-size="4574">fss_10GHz_angles.csv</a></div><span>4 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_copper.gbr" download data-size="37820">fss_10GHz_copper.gbr</a></div><span>37 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_cst.bas" download data-size="5132">fss_10GHz_cst.bas</a></div><span>5 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_frequency.csv" download data-size="23543">fss_10GHz_frequency.csv</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_outline.gbr" download data-size="280">fss_10GHz_outline.gbr</a></div><span>280 B</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_te.s2p" download data-size="23469">fss_10GHz_te.s2p</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_tm.s2p" download data-size="23361">fss_10GHz_tm.s2p</a></div><span>23 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <ul class="steps" style="margin-top:0">
+            <li>Every piece of metal is a small antenna. Near its resonance, a wave drives a strong current in it, and this current sends the wave back. The surface is a mirror.</li>
+            <li>Far from the resonance, the pieces hardly react. The wave passes.</li>
+            <li>Holes in a metal sheet do the opposite. The sheet is a mirror, but near the resonance of the holes it is open. What a pattern of pieces reflects, the same pattern of holes lets pass.</li>
+            <li>A board makes the pieces look larger, so the band moves down. The pattern on the board has to be smaller than one in air.</li>
+            <li>A wave from the side sees a different surface. With its electric field along the surface (TE), the blocked band gets wider, with its magnetic field along it (TM) narrower.</li>
+            <li>The pieces must be close together. Further apart, a part of the wave leaves in other directions, as a second beam.</li>
+          </ul>
+        </div>
+        <figure>
+          <div>
+            <svg viewBox="0 0 380 212" width="560" height="312" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Left: square loops of metal. Below, the power that passes: almost all at 2 gigahertz, nothing at 10 gigahertz, and most of it again at 20 gigahertz. Right: the same loops cut into a metal sheet. The curve is upside down: nothing passes at low frequencies, everything at 10 gigahertz">
+              <rect x="44.0" y="8" width="106" height="79.5" fill="#cfdccf"/><path d="M45.3 33.2L69.2 33.2L69.2 9.3L45.3 9.3zM47.2 31.3L67.3 31.3L67.3 11.2L47.2 11.2zM45.3 59.7L69.2 59.7L69.2 35.8L45.3 35.8zM47.2 57.8L67.3 57.8L67.3 37.7L47.2 37.7zM45.3 86.2L69.2 86.2L69.2 62.3L45.3 62.3zM47.2 84.3L67.3 84.3L67.3 64.2L47.2 64.2zM71.8 33.2L95.7 33.2L95.7 9.3L71.8 9.3zM73.7 31.3L93.8 31.3L93.8 11.2L73.7 11.2zM71.8 59.7L95.7 59.7L95.7 35.8L71.8 35.8zM73.7 57.8L93.8 57.8L93.8 37.7L73.7 37.7zM71.8 86.2L95.7 86.2L95.7 62.3L71.8 62.3zM73.7 84.3L93.8 84.3L93.8 64.2L73.7 64.2zM98.3 33.2L122.2 33.2L122.2 9.3L98.3 9.3zM100.2 31.3L120.3 31.3L120.3 11.2L100.2 11.2zM98.3 59.7L122.2 59.7L122.2 35.8L98.3 35.8zM100.2 57.8L120.3 57.8L120.3 37.7L100.2 37.7zM98.3 86.2L122.2 86.2L122.2 62.3L98.3 62.3zM100.2 84.3L120.3 84.3L120.3 64.2L100.2 64.2zM124.8 33.2L148.7 33.2L148.7 9.3L124.8 9.3zM126.7 31.3L146.8 31.3L146.8 11.2L126.7 11.2zM124.8 59.7L148.7 59.7L148.7 35.8L124.8 35.8zM126.7 57.8L146.8 57.8L146.8 37.7L126.7 37.7zM124.8 86.2L148.7 86.2L148.7 62.3L124.8 62.3zM126.7 84.3L146.8 84.3L146.8 64.2L126.7 64.2z" fill="#d9833f" fill-rule="evenodd"/><path d="M38 108V186H156" fill="none" stroke="currentColor" stroke-width="1"/><path d="M90.4 186V108" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/><path d="M38.0 117.2L39.3 117.9L40.6 118.7L41.9 119.6L43.2 120.5L44.6 121.5L45.9 122.7L47.2 123.9L48.5 125.2L49.8 126.6L51.1 128.1L52.4 129.6L53.7 131.3L55.0 133.1L56.4 135.0L57.7 137.0L59.0 139.2L60.3 141.4L61.6 143.7L62.9 146.0L64.2 148.5L65.5 151.0L66.8 153.6L68.2 156.2L69.5 158.9L70.8 161.5L72.1 164.2L73.4 166.8L74.7 169.3L76.0 171.7L77.3 174.0L78.6 176.2L80.0 178.2L81.3 180.0L82.6 181.6L83.9 182.9L85.2 184.0L86.5 184.9L87.8 185.5L89.1 185.9L90.4 186.0L91.8 185.9L93.1 185.5L94.4 185.0L95.7 184.2L97.0 183.3L98.3 182.3L99.6 181.1L100.9 179.7L102.2 178.3L103.6 176.8L104.9 175.3L106.2 173.7L107.5 172.0L108.8 170.4L110.1 168.7L111.4 167.1L112.7 165.4L114.0 163.8L115.4 162.2L116.7 160.6L118.0 159.0L119.3 157.5L120.6 156.0L121.9 154.5L123.2 153.1L124.5 151.8L125.8 150.4L127.2 149.1L128.5 147.9L129.8 146.7L131.1 145.5L132.4 144.4L133.7 143.3L135.0 142.2L136.3 141.2L137.6 140.2L139.0 139.3L140.3 138.4L141.6 137.5L142.9 136.6L144.2 135.8L145.5 135.0L146.8 134.2L148.1 133.5L149.4 132.8L150.8 132.1L152.1 131.4L153.4 130.8L154.7 130.1L156.0 129.5" fill="none" stroke="var(--line-1)" stroke-width="2.6"/><text x="33" y="118" text-anchor="end">100%</text><text x="33" y="187" text-anchor="end">0</text><text x="38.0" y="202" text-anchor="middle">2</text><text x="90.4" y="202" text-anchor="middle">10</text><text x="156.0" y="202" text-anchor="middle">20 GHz</text>
+              <rect x="236.0" y="8" width="106" height="79.5" fill="#d9833f"/><path d="M237.3 33.2L261.2 33.2L261.2 9.3L237.3 9.3zM239.2 31.3L259.3 31.3L259.3 11.2L239.2 11.2zM237.3 59.7L261.2 59.7L261.2 35.8L237.3 35.8zM239.2 57.8L259.3 57.8L259.3 37.7L239.2 37.7zM237.3 86.2L261.2 86.2L261.2 62.3L237.3 62.3zM239.2 84.3L259.3 84.3L259.3 64.2L239.2 64.2zM263.8 33.2L287.7 33.2L287.7 9.3L263.8 9.3zM265.7 31.3L285.8 31.3L285.8 11.2L265.7 11.2zM263.8 59.7L287.7 59.7L287.7 35.8L263.8 35.8zM265.7 57.8L285.8 57.8L285.8 37.7L265.7 37.7zM263.8 86.2L287.7 86.2L287.7 62.3L263.8 62.3zM265.7 84.3L285.8 84.3L285.8 64.2L265.7 64.2zM290.3 33.2L314.2 33.2L314.2 9.3L290.3 9.3zM292.2 31.3L312.3 31.3L312.3 11.2L292.2 11.2zM290.3 59.7L314.2 59.7L314.2 35.8L290.3 35.8zM292.2 57.8L312.3 57.8L312.3 37.7L292.2 37.7zM290.3 86.2L314.2 86.2L314.2 62.3L290.3 62.3zM292.2 84.3L312.3 84.3L312.3 64.2L292.2 64.2zM316.8 33.2L340.7 33.2L340.7 9.3L316.8 9.3zM318.7 31.3L338.8 31.3L338.8 11.2L318.7 11.2zM316.8 59.7L340.7 59.7L340.7 35.8L316.8 35.8zM318.7 57.8L338.8 57.8L338.8 37.7L318.7 37.7zM316.8 86.2L340.7 86.2L340.7 62.3L316.8 62.3zM318.7 84.3L338.8 84.3L338.8 64.2L318.7 64.2z" fill="#23304f" fill-rule="evenodd"/><path d="M230 108V186H348" fill="none" stroke="currentColor" stroke-width="1"/><path d="M282.4 186V108" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" opacity="0.6"/><path d="M230.0 182.8L231.3 182.1L232.6 181.3L233.9 180.4L235.2 179.5L236.6 178.5L237.9 177.3L239.2 176.1L240.5 174.8L241.8 173.4L243.1 171.9L244.4 170.4L245.7 168.7L247.0 166.9L248.4 165.0L249.7 163.0L251.0 160.8L252.3 158.6L253.6 156.3L254.9 154.0L256.2 151.5L257.5 149.0L258.8 146.4L260.2 143.8L261.5 141.1L262.8 138.5L264.1 135.8L265.4 133.2L266.7 130.7L268.0 128.3L269.3 126.0L270.6 123.8L272.0 121.8L273.3 120.0L274.6 118.4L275.9 117.1L277.2 116.0L278.5 115.1L279.8 114.5L281.1 114.1L282.4 114.0L283.8 114.1L285.1 114.5L286.4 115.0L287.7 115.8L289.0 116.7L290.3 117.7L291.6 118.9L292.9 120.3L294.2 121.7L295.6 123.2L296.9 124.7L298.2 126.3L299.5 128.0L300.8 129.6L302.1 131.3L303.4 132.9L304.7 134.6L306.0 136.2L307.4 137.8L308.7 139.4L310.0 141.0L311.3 142.5L312.6 144.0L313.9 145.5L315.2 146.9L316.5 148.2L317.8 149.6L319.2 150.9L320.5 152.1L321.8 153.3L323.1 154.5L324.4 155.6L325.7 156.7L327.0 157.8L328.3 158.8L329.6 159.8L331.0 160.7L332.3 161.6L333.6 162.5L334.9 163.4L336.2 164.2L337.5 165.0L338.8 165.8L340.1 166.5L341.4 167.2L342.8 167.9L344.1 168.6L345.4 169.2L346.7 169.9L348.0 170.5" fill="none" stroke="var(--line-1)" stroke-width="2.6"/><text x="225" y="118" text-anchor="end">100%</text><text x="225" y="187" text-anchor="end">0</text><text x="230.0" y="202" text-anchor="middle">2</text><text x="282.4" y="202" text-anchor="middle">10</text><text x="348.0" y="202" text-anchor="middle">20 GHz</text>
+            </svg>
+          </div>
+          <figcaption class="fine" style="margin-top:0.75rem">Loops of metal, and the same loops cut into a metal sheet. The curves show how much of the power passes, straight ahead and without a board.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="shapes">
+    <div class="wrap">
+      <h2>Which shape?</h2>
+      <p class="intro">Five patterns of metal that all block 10 GHz, on the same board of 0.5 mm. The figures are from the calculator below.</p>
+      <table>
+        <thead><tr><th scope="col" style="width:2.5rem;padding-right:0.3rem" aria-label="Drawing"></th><th scope="col">Shape</th><th scope="col">Band</th><th scope="col">Moves at 45°</th><th scope="col">Loss at 3.3 GHz</th></tr></thead>
+        <tbody>
+          <tr><td rowspan="2" style="padding-right:0.3rem"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block" aria-hidden="true"><path d="M5.0 35.0L35.0 35.0L35.0 5.0L5.0 5.0zM8.2 31.8L31.8 31.8L31.8 8.2L8.2 8.2z" fill="#d9833f" fill-rule="evenodd"/></svg></td><td style="border-bottom:0;padding-bottom:0"><strong>Square loop</strong></td><td style="border-bottom:0;padding-bottom:0">44%</td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">TE +0.4%,</span> <span style="white-space:nowrap">TM +2.4%</span></td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">1.3 dB</span></td></tr>
+          <tr><td colspan="4" style="padding-top:0.1rem;color:var(--soft)">Wide bands and steep angles. The usual first choice.</td></tr>
+          <tr><td rowspan="2" style="padding-right:0.3rem"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block" aria-hidden="true"><path d="M5.0 20.0a15.0 15.0 0 1 0 30.0 0a15.0 15.0 0 1 0 -30.0 0zM8.2 20.0a11.8 11.8 0 1 0 23.6 0a11.8 11.8 0 1 0 -23.6 0z" fill="#d9833f" fill-rule="evenodd"/></svg></td><td style="border-bottom:0;padding-bottom:0"><strong>Ring</strong></td><td style="border-bottom:0;padding-bottom:0">33%</td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">TE −1.1%,</span> <span style="white-space:nowrap">TM +1.7%</span></td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">0.8 dB</span></td></tr>
+          <tr><td colspan="4" style="padding-top:0.1rem;color:var(--soft)">Wide bands. Acts the same in every direction.</td></tr>
+          <tr><td rowspan="2" style="padding-right:0.3rem"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block" aria-hidden="true"><path d="M31.8 21.6L31.8 27.5L35.0 27.5L35.0 12.5L31.8 12.5L31.8 18.4L21.6 18.4L21.6 8.2L27.5 8.2L27.5 5.0L12.5 5.0L12.5 8.2L18.4 8.2L18.4 18.4L8.2 18.4L8.2 12.5L5.0 12.5L5.0 27.5L8.2 27.5L8.2 21.6L18.4 21.6L18.4 31.8L12.5 31.8L12.5 35.0L27.5 35.0L27.5 31.8L21.6 31.8L21.6 21.6z" fill="#d9833f" fill-rule="evenodd"/></svg></td><td style="border-bottom:0;padding-bottom:0"><strong>Jerusalem cross</strong></td><td style="border-bottom:0;padding-bottom:0">23%</td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">TE −0.8%,</span> <span style="white-space:nowrap">TM +0.6%</span></td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">0.6 dB</span></td></tr>
+          <tr><td colspan="4" style="padding-top:0.1rem;color:var(--soft)">Stays in place best at all angles. Good for two bands.</td></tr>
+          <tr><td rowspan="2" style="padding-right:0.3rem"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block" aria-hidden="true"><path d="M35.0 21.6L35.0 18.4L21.6 18.4L21.6 5.0L18.4 5.0L18.4 18.4L5.0 18.4L5.0 21.6L18.4 21.6L18.4 35.0L21.6 35.0L21.6 21.6z" fill="#d9833f" fill-rule="evenodd"/></svg></td><td style="border-bottom:0;padding-bottom:0"><strong>Cross</strong></td><td style="border-bottom:0;padding-bottom:0">14%</td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">TE −3.4%,</span> <span style="white-space:nowrap">TM +2.6%</span></td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">0.2 dB</span></td></tr>
+          <tr><td colspan="4" style="padding-top:0.1rem;color:var(--soft)">Narrow bands and small angles. Lets the most through elsewhere.</td></tr>
+          <tr><td rowspan="2" style="padding-right:0.3rem"><svg viewBox="0 0 40 40" width="40" height="40" style="display:block" aria-hidden="true"><path d="M33.0 21.6L33.0 18.4L16.9 18.4L8.9 4.5L6.1 6.1L14.2 20.0L6.1 33.9L8.9 35.5L16.9 21.6z" fill="#d9833f" fill-rule="evenodd"/></svg></td><td style="border-bottom:0;padding-bottom:0"><strong>Tripole</strong></td><td style="border-bottom:0;padding-bottom:0">46%</td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">TE +0.8%,</span> <span style="white-space:nowrap">TM −8.9%</span></td><td style="border-bottom:0;padding-bottom:0"><span style="white-space:nowrap">1.5 dB</span></td></tr>
+          <tr><td colspan="4" style="padding-top:0.1rem;color:var(--soft)">Fits together tightly in a triangular lattice. For wide bands near straight ahead.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:0.75rem">Band: the range that is blocked by more than 10 dB, relative to 10 GHz. Loss at 3.3 GHz: what a wave far below the band loses when it passes. The calculator also has plain squares and round pieces or holes. Their band lies close to the second beam, so they suit small angles only.</p>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own surface</h2>
+      <p class="intro">Enter the band and the board, and the calculator finds the sizes. Enter your own sizes, and it shows what they do.</p>
+      <p style="display:flex;flex-wrap:wrap;gap:0.6rem;align-items:center;margin:1.1rem 0 0"><span>Examples:</span>
+        <button class="button quiet" type="button" data-example="block">Block 10 GHz</button>
+        <button class="button quiet" type="button" data-example="radome">Radome for 10 GHz</button>
+        <button class="button quiet" type="button" data-example="sub">Subreflector for 4 and 12 GHz</button>
+      </p>
+      <div class="calc">
+        <form id="fss-form">
+          <div class="field">
+            <label for="freq">Frequency (GHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="freq-help" />
+            <small id="freq-help">0.3 to 110 GHz.</small>
+          </div>
+          <div class="field">
+            <label for="kind">This band</label>
+            <select id="kind"><option value="block" selected>is blocked, by pieces of metal</option><option value="pass">passes, through holes in metal</option></select>
+          </div>
+          <div class="fields" style="margin-bottom:-0.9rem">
+            <div class="field"><label for="shape">Shape</label><select id="shape"><option value="loop" selected>Square loop</option><option value="ring">Ring</option><option value="cross">Cross</option><option value="jerusalem">Jerusalem cross</option><option value="tripole">Tripole</option><option value="patch">Square</option><option value="disc">Round</option></select></div>
+            <div class="field"><label for="lattice">Lattice</label><select id="lattice"><option value="square" selected>Square</option><option value="triangle">Triangular</option></select></div>
+          </div>
+          <div class="field">
+            <label for="theta">Waves come from: <output id="theta-out" for="theta">30°</output></label>
+            <input id="theta" type="range" min="0" max="75" step="1" value="30" aria-describedby="theta-help" />
+            <small id="theta-help">0° is straight ahead. The sizes are chosen for this angle.</small>
+          </div>
+          <div class="field">
+            <label for="sides">Board</label>
+            <select id="sides"><option value="back" selected>Behind the metal</option><option value="both">On both sides</option><option value="none">No board</option></select>
+          </div>
+          <div class="field" id="f-board">
+            <label for="board">Material</label>
+            <select id="board"><option value="RO4003C" selected>RO4003C (3.55)</option><option value="RO4350B">RO4350B (3.66)</option><option value="RT/duroid 5880">RT/duroid 5880 (2.2)</option><option value="RO3003">RO3003 (3.0)</option><option value="Polyimide film">Polyimide film (3.4)</option><option value="FR-4">FR-4 (4.3)</option><option value="">Other</option></select>
+          </div>
+          <div class="field" id="f-eps" hidden>
+            <label for="eps">Dielectric constant</label>
+            <input id="eps" type="text" inputmode="decimal" value="3.55" autocomplete="off" />
+          </div>
+          <div class="field" id="f-tan" hidden>
+            <label for="tan">Loss tangent</label>
+            <input id="tan" type="text" inputmode="decimal" value="0.0027" autocomplete="off" />
+          </div>
+          <div class="field" id="f-h">
+            <label for="h">Thickness of the board (mm)</label>
+            <input id="h" type="text" inputmode="decimal" value="0.508" autocomplete="off" aria-describedby="h-help" />
+            <small id="h-help"></small>
+          </div>
+          <div class="field">
+            <label for="layers">Layers</label>
+            <select id="layers" aria-describedby="layers-help"><option value="1" selected>One</option><option value="2">Two</option></select>
+            <small id="layers-help">Two give steeper edges, and a blocked band gets wider.</small>
+          </div>
+          <div class="field" id="f-gap" hidden>
+            <label for="gap">Distance of the layers (mm)</label>
+            <input id="gap" type="text" inputmode="decimal" autocomplete="off" aria-describedby="gap-help" />
+            <small id="gap-help">Follows the frequency at a quarter of a wave until you enter your own.</small>
+          </div>
+          <div class="field" id="f-foam" hidden>
+            <label for="foam">Dielectric constant between them</label>
+            <input id="foam" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="foam-help" />
+            <small id="foam-help">1 for air, 1.05 to 1.2 for foam.</small>
+          </div>
+          <div class="field">
+            <label for="other">Also show (GHz)</label>
+            <input id="other" type="text" inputmode="decimal" value="22" autocomplete="off" aria-describedby="other-help" />
+            <small id="other-help">A second frequency, for example the band that should pass a subreflector.</small>
+          </div>
+          <div class="fields" style="margin-bottom:-0.9rem">
+            <div class="field"><label for="p">Distance (mm)</label><input id="p" type="text" inputmode="decimal" autocomplete="off" aria-describedby="size-help" /></div>
+            <div class="field"><label for="d">Size (mm)</label><input id="d" type="text" inputmode="decimal" autocomplete="off" aria-describedby="size-help" /></div>
+          </div>
+          <div class="field" id="f-w"><label for="w" id="w-name">Width of the strips (mm)</label><input id="w" type="text" inputmode="decimal" autocomplete="off" aria-describedby="size-help" /></div>
+          <p class="fine" id="size-help" style="margin-top:-0.3rem">The distance is from middle to middle. All three are worked out until you enter your own. Clear a field to have it worked out again.</p>
+          <p class="problem" id="fss-problem" role="status"></p>
+          <p class="fine" id="o-state" role="status" style="min-height:1.6em"></p>
+        </form>
+        <div>
+          <div id="fss-out" hidden>
+            <div class="chamber" id="fss-stage">
+              <div class="viewer" id="fss-view" data-yaw="-24" data-pitch="17" data-zoom="1.62" data-label="The surface you designed, with its waves"></div>
+            </div>
+            <p class="fine" id="scene-note" style="margin-top:0.5rem"></p>
+            <div class="results">
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Middle to middle</th><td id="s-p"></td></tr>
+                    <tr><th scope="row" id="s-d-name">Size of a piece</th><td id="s-d"></td></tr>
+                    <tr id="s-w-row"><th scope="row" id="s-w-name">Width of the strips</th><td id="s-w"></td></tr>
+                    <tr><th scope="row">Between neighbours</th><td id="s-gap"></td></tr>
+                    <tr><th scope="row">Board</th><td id="s-board"></td></tr>
+                    <tr id="s-layer-row" hidden><th scope="row">Second layer</th><td id="s-layer"></td></tr>
+                    <tr><th scope="row">Covered with metal</th><td id="s-metal"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3 id="r-name">At 10 GHz</h3>
+                <table>
+                  <thead><tr><th scope="col">Power (dB)</th><th scope="col">TE</th><th scope="col">TM</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Passes</th><td id="r-pass-te"></td><td id="r-pass-tm"></td></tr>
+                    <tr><th scope="row">Reflected</th><td id="r-back-te"></td><td id="r-back-tm"></td></tr>
+                    <tr><th scope="row">Lost in the boards</th><td id="r-lost" colspan="2"></td></tr>
+                    <tr><th scope="row">Circular wave, axial ratio</th><td id="r-axial" colspan="2"></td></tr>
+                    <tr><th scope="row">Second beam</th><td id="r-second" colspan="2"></td></tr>
+                    <tr><th scope="row">Copper 0.02 mm wider</th><td id="r-tolerance" colspan="2"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div id="other-box" hidden>
+                <h3 id="q-name">At the other frequency</h3>
+                <table>
+                  <thead><tr><th scope="col">Power (dB)</th><th scope="col">TE</th><th scope="col">TM</th></tr></thead>
+                  <tbody>
+                    <tr><th scope="row">Passes</th><td id="q-pass-te"></td><td id="q-pass-tm"></td></tr>
+                    <tr><th scope="row">Reflected</th><td id="q-back-te"></td><td id="q-back-tm"></td></tr>
+                    <tr><th scope="row">Circular wave, axial ratio</th><td id="q-axial" colspan="2"></td></tr>
+                  </tbody>
+                </table>
+                <p class="fine" id="q-note" style="margin-top:0.5rem"></p>
+              </div>
+              <div data-late>
+                <h3 id="b-name">The band (GHz)</h3>
+                <table>
+                  <thead><tr><th scope="col">Angle</th><th scope="col">TE</th><th scope="col">TM</th></tr></thead>
+                  <tbody id="bands"></tbody>
+                </table>
+                <p class="fine" id="b-note" style="margin-top:0.5rem"></p>
+              </div>
+              <div>
+                <h3 id="c-slant">What passes at 30°</h3>
+                <div id="fss-slant"></div>
+              </div>
+              <div>
+                <h3>Straight ahead</h3>
+                <div id="fss-straight"></div>
+              </div>
+              <div data-late>
+                <h3 id="c-angle">What passes at 10 GHz</h3>
+                <div id="fss-angle"></div>
+              </div>
+              <div data-late>
+                <h3>Circular waves</h3>
+                <div id="fss-axial"></div>
+                <p class="fine" style="margin-top:0.5rem">TE and TM change differently at an angle, so a circular wave becomes slightly elliptical. 0 dB is a perfect circle.</p>
+              </div>
+            </div>
+            <div class="fields" style="margin-top:1.75rem;max-width:26rem;margin-bottom:-0.9rem">
+              <div class="field"><label for="width">Width of the panel (mm)</label><input id="width" type="text" inputmode="decimal" value="200" autocomplete="off" aria-describedby="panel-note" /></div>
+              <div class="field"><label for="height">Height (mm)</label><input id="height" type="text" inputmode="decimal" value="200" autocomplete="off" /></div>
+            </div>
+            <p class="fine" id="panel-note" role="status"></p>
+            <div class="zip">
+              <button class="button" type="button" id="dxf">Download panel drawing (DXF)</button>
+              <button class="button" type="button" id="csv">Download curves (CSV)</button>
+            </div>
+            <p class="fine" style="margin-top:0.75rem">For Gerber files, STEP models, S‑parameter files and CST macros, use the Python tool.</p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: the spectral method of moments solves one cell of an endless surface. The current on the metal, or the field in the holes, is made of 29 to 228 functions that have the right behaviour at the edges. Boards and the space between two layers are exact. As a check, 14 patterns of loops, rings, crosses, Jerusalem crosses and tripoles, on both lattices and with and without boards, were simulated with finite elements. Their best frequency agrees within 1%. At 45°, TE and TM agree within 0.8 dB on the slopes of the band. The metal counts as thin and without losses. The glue between boards, frames and curved surfaces are left out. Waves are tilted towards the rows of the pattern. The Python tool takes any direction.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>From the files to a surface</h2>
+      <ol class="steps">
+        <li>Send the DXF, or the Gerber files from the Python tool, to a board maker. Order a board with copper on one side only. The dielectric constant matters, and so does its tolerance.</li>
+        <li>Ask how wide the strips and gaps must be at least. 0.1 mm is common. Look at the table to see how far the band moves when the etching is not exact.</li>
+        <li>Make the panel at least 20 to 30 pieces wide, and larger than the beam that hits it. The edges of a small panel scatter.</li>
+        <li>For two layers, order two of the same panel. Turn the second one over, with its top edge down, and hold it at the right distance with foam or spacers at the edge. The pieces of both layers must lie behind each other.</li>
+        <li>Test it between two horns with a network analyser. Measure without the panel first, then with it. A metal sheet of the same size shows what goes around the edges.</li>
+        <li>Outdoors, protect the copper with a thin film or a second board. Enter that board in the calculator, because it moves the band down.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <h2>How to use the files</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python tool</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python fss_tool.py</code>.</li>
+            <li>Enter the band, the shape, the boards and the angle, and press <strong>Calculate</strong>. Sizes that you leave empty are worked out.</li>
+            <li>Press <strong>Export...</strong> for the STEP model, the DXF and Gerber files, the S‑parameters, the CST macro and the curves (CSV).</li>
+          </ol>
+        </div>
+        <div>
+          <h3>CST Studio Suite</h3>
+          <ol class="steps">
+            <li>Open a new, empty Microwave Studio project, then open the macro in the VBA editor and run it.</li>
+            <li>It builds one cell with periodic walls and a wave port on each side. The parameters <code>theta</code> and <code>phi</code> set the angle.</li>
+            <li>On Windows, <strong>Construct in CST</strong> in the Python tool builds the same cell directly. It needs <code>pip install pywin32</code>.</li>
+            <li>The files <code>_te.s2p</code> and <code>_tm.s2p</code> also open in circuit programs, for example to put the surface in front of an antenna.</li>
+          </ol>
+          <p class="callout">The macro and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20FSS%20tool">send the message by email</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured transmission and reflection.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=4"></script>
+<script src="assets/viewer.js?v=3"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/fss-surface.js?v=1"></script>
+<script src="assets/fss-shape.js?v=1"></script>
+<script src="assets/fss.js?v=1"></script>
+</body>
+</html>

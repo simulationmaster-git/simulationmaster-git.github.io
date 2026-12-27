@@ -15,6 +15,9 @@ This repository is a GitHub Pages user site. Files in the repository root are se
 | Slotted waveguide antenna | `SLOT.html` | Slot calculator, and Python and MATLAB designers that build an edge-slotted waveguide in CST |
 | Helical antenna | `HELIX.html` | Calculator with a method-of-moments solver, a Python designer, and a 2.4 GHz example with a printable holder |
 | Cassegrain antenna | `CASSEGRAIN.html` | Calculator with physical optics and an ITU sidelobe check, a Python designer, and a 4.5 m example for 14 GHz |
+| Yagi antenna | `YAGI.html` | Calculator with a method-of-moments solver, a Python designer, and a 437 MHz example with printable holders |
+| Flat panel phased array | `ARRAY.html` | Calculator with a full-wave solver and beam steering, a Python designer, and a 10 GHz example with files for the board maker |
+| Frequency selective surface | `FSS.html` | Calculator with a full-wave solver, a Python designer, and a 10 GHz example with files for the board maker |
 
 The horn and the patch each come with a STEP model, a PDF drawing, a CST project and SolidWorks files. More designs are planned.
 
@@ -28,14 +31,14 @@ Listed on `Software.html`, linked from the home page.
 | Waveguide filter design tool | Python | `#waveguide_filter` |
 | Waveguide mode simulator | Python | `#waveguide_modes` |
 | Waveguide horn simulator | Python | `#horn_simulator` |
-| Frequency selective surface (FSS) design tool | Python | `#fss` |
+| Frequency selective surface (FSS) designer, with its own page `FSS.html` | Python | `#fss` |
 | Corrugated horn and reflector design tool | Python (MATLAB: horn geometry only) | `#corrugated` |
 | Reflectarray design tool | Python or MATLAB | `#reflectarray` |
 | Ultimate antenna design tool (gain and efficiency from measured patterns) | MATLAB | `#ultimate` |
 
 ## Calculators
 
-`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The antenna calculators are on the design pages: `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html` and `CASSEGRAIN.html`.
+`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The antenna calculators are on the design pages: `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html` and `ARRAY.html`.
 
 ## Modulation
 
@@ -52,7 +55,7 @@ Listed on `Software.html`, linked from the home page.
 ## Repository contents
 
 - `index.html`: home page
-- `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`: design pages
+- `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html`, `FSS.html`: design pages
 - `Software.html`: software tools page
 - `Calculators.html`: RF calculators
 - `Modulation.html`: modulation comparison
@@ -65,6 +68,8 @@ Listed on `Software.html`, linked from the home page.
 - `assets/calculators.js`: antenna and RF formulas; `rf.js`, `horn.js` and `patch.js` connect them to the pages
 - `assets/slot-array.js`: formulas for the slotted waveguide calculator, the same as in the Python designer; `slot.js` connects them to the page
 - `assets/helix-antenna.js`, `assets/cassegrain-antenna.js`: solvers for the helix and the Cassegrain, the same as in the Python designers. They run in a background thread. `helix-shape.js` makes the shapes of the helix, `helix.js` and `cassegrain.js` connect everything to the pages
+- `assets/yagi-antenna.js`, `assets/array-antenna.js`: solvers for the Yagi and the phased array, the same as in the Python designers. `yagi-shape.js` and `array-shape.js` make their shapes and files, `yagi.js` and `array.js` connect everything to the pages
+- `assets/fss-surface.js`: solver for frequency selective surfaces, the same as in the Python designer. `fss-shape.js` makes the shapes, waves and drawings, `fss.js` connects them to the page
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
 - `assets/deep-space.js`, `assets/ntn.js`: formulas, drawings and charts for the reading pages
@@ -78,13 +83,13 @@ Listed on `Software.html`, linked from the home page.
 
 **Add a design.** Copy one design page and change its text. On the home page, copy one `<li>` block in the Designs section.
 
-**Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white` and `gold`. The top of `viewer.js` explains the other settings.
+**Show a 3D model.** Export binary STL in millimetres from CST or SolidWorks into `assets/models/`, then point `data-parts` at it, for example `data-parts="assets/models/my-horn.stl brass"`. Materials are `brass`, `copper`, `board`, `steel`, `white`, `gold`, `wood` and `dark`, and `amber` and `light` for waves. The top of `viewer.js` explains the other settings.
 
 **Change the stylesheet or a script.** Browsers keep their own copy of these files for a while, and an old copy can break a new page. The pages in the main folder therefore ask for them with a number at the end, such as `assets/styles.css?v=4`. After changing one of these files, raise its number in every page that uses it.
 
 **Add a page.** List its address in `sitemap.xml`, so that search engines find it.
 
-**Add simulation results.** `PATCH.html`, `SLOT.html`, `HELIX.html` and `CASSEGRAIN.html` contain a commented-out Results section to fill in.
+**Add simulation results.** `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html` and `FSS.html` contain a commented-out Results section to fill in.
 
 ## Contact
 

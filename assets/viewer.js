@@ -21,7 +21,12 @@
     board: [0.36, 0.58, 0.42],
     steel: [0.74, 0.76, 0.80],
     white: [0.93, 0.93, 0.90],
-    gold: [0.93, 0.74, 0.30]
+    gold: [0.93, 0.74, 0.30],
+    wood: [0.80, 0.63, 0.40],
+    dark: [0.17, 0.21, 0.32],
+    // waves: a little brighter than any metal
+    amber: [1.25, 0.95, 0.36],
+    light: [1.36, 1.40, 1.46]
   };
 
   var VIEWS = { '3d': null, front: [0, 0], side: [-90, 0], top: [0, 90] };
@@ -109,6 +114,7 @@
     this.zoom = num(el, 'data-zoom', 1);
     this.yaw = this.home[0]; this.pitch = this.home[1];
     this.flat = 0;                                // 0: perspective, 1: flat like a drawing
+    this.tap = null;                              // called for a click that does not turn the model
 
     var canvas = this.canvas = document.createElement('canvas');
     var gl = this.gl = canvas.getContext('webgl', { antialias: true, alpha: true });
@@ -136,12 +142,14 @@
   }
 
   // parts: [{ pos: Float32Array of triangle corners in mm, material: 'brass' }]
-  Viewer.prototype.setParts = function (parts, dims) {
+  // A part with normals, one for every corner, is drawn smooth and without edges.
+  // room: optional [[x, y, z], [x, y, z]], the box that has to fit into the view. Without it, that is the box around all parts.
+  Viewer.prototype.setParts = function (parts, dims, room) {
     var gl = this.gl;
     this.parts.forEach(function (p) { [p.vp, p.vn, p.ve].forEach(function (b) { gl.deleteBuffer(b); }); });
     var lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
     this.parts = parts.map(function (p) {
-      var nor = faceNormals(p.pos), edges = featureEdges(p.pos, nor);
+      var nor = p.normals || faceNormals(p.pos), edges = p.normals ? new Float32Array(0) : featureEdges(p.pos, nor);
       for (var i = 0; i < p.pos.length; i++) {
         var c = i % 3;
         if (p.pos[i] < lo[c]) lo[c] = p.pos[i];
@@ -155,6 +163,7 @@
       return { vp: buf(p.pos), vn: buf(nor), ve: buf(edges), n: p.pos.length / 3, ne: edges.length / 3, color: MATERIALS[p.material] || MATERIALS.brass };
     });
     if (dims) this.dims = dims;
+    if (room) { lo = room[0].slice(); hi = room[1].slice(); }
     // leave room for the dimension lines
     this.dims.forEach(function (d) {
       [d.a, d.b].forEach(function (p) {
@@ -169,6 +178,13 @@
     this.draw();
     var self = this;
     if (document.fonts) document.fonts.ready.then(function () { self.draw(); });
+  };
+
+  // New corners and normals for one part, for example for a beam that moves. The view stays as it is until draw() is called
+  Viewer.prototype.replace = function (i, pos, normals) {
+    var gl = this.gl, p = this.parts[i];
+    [[p.vp, pos], [p.vn, normals]].forEach(function (b) { gl.bindBuffer(gl.ARRAY_BUFFER, b[0]); gl.bufferData(gl.ARRAY_BUFFER, b[1], gl.DYNAMIC_DRAW); });
+    p.n = pos.length / 3;
   };
 
   Viewer.prototype.camera = function () {
@@ -208,12 +224,14 @@
     gl.enableVertexAttribArray(0);
     var self = this;
     this.parts.forEach(function (p) {
+      if (!p.n) return;
       gl.enableVertexAttribArray(1);
       gl.uniform1f(self.loc.line, 0); gl.uniform4f(self.loc.col, p.color[0], p.color[1], p.color[2], 1);
       gl.bindBuffer(gl.ARRAY_BUFFER, p.vp); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.bindBuffer(gl.ARRAY_BUFFER, p.vn); gl.vertexAttribPointer(1, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.TRIANGLES, 0, p.n);
       gl.disableVertexAttribArray(1);
+      if (!p.ne) return;
       gl.uniform1f(self.loc.line, 1); gl.uniform4f(self.loc.col, 0.10, 0.09, 0.12, 0.7);
       gl.bindBuffer(gl.ARRAY_BUFFER, p.ve); gl.vertexAttribPointer(0, 3, gl.FLOAT, false, 0, 0);
       gl.drawArrays(gl.LINES, 0, p.ne);
@@ -262,21 +280,24 @@
   // ---------- turning ----------
 
   Viewer.prototype.bind = function () {
-    var self = this, last = null, c = this.canvas;
+    var self = this, last = null, still = false, c = this.canvas;
     c.addEventListener('pointerdown', function (e) {
-      last = [e.clientX, e.clientY]; self.stop();
+      last = [e.clientX, e.clientY]; still = true; self.stop();
       try { c.setPointerCapture(e.pointerId); } catch (err) { /* pointer already gone */ }
     });
     c.addEventListener('pointermove', function (e) {
-      if (!last) return;
+      if (!last || (still && Math.abs(e.clientX - last[0]) + Math.abs(e.clientY - last[1]) < 4)) return;
+      still = false;
       self.yaw += (e.clientX - last[0]) * 0.5;
       if (e.pointerType === 'mouse') self.pitch = clamp(self.pitch + (e.clientY - last[1]) * 0.4);
       last = [e.clientX, e.clientY];
       self.flat *= 0.8;
       self.mark(null); self.draw();
     });
-    ['pointerup', 'pointercancel'].forEach(function (n) { c.addEventListener(n, function () { last = null; }); });
+    c.addEventListener('pointerup', function () { if (last && still && self.tap) self.tap(); last = null; });
+    c.addEventListener('pointercancel', function () { last = null; });
     c.addEventListener('keydown', function (e) {
+      if ((e.key === ' ' || e.key === 'Enter') && self.tap) { e.preventDefault(); self.tap(); return; }
       var k = { ArrowLeft: [-8, 0], ArrowRight: [8, 0], ArrowUp: [0, 8], ArrowDown: [0, -8] }[e.key];
       if (!k) return;
       e.preventDefault(); self.stop();

@@ -1,428 +1,295 @@
 #!/usr/bin/env python3
 """
-FSS Unit Cell Simulator  (tkinter + numpy + matplotlib)
+fss_tool.py - frequency selective surfaces: window and command line.
 
-Solvers
-  * Circuit : analytic equivalent circuit (ring, square loop, patch, grid only)
-  * MoM     : periodic Method of Moments, pixel rooftop basis, Floquet-mode
-              spectral Green's function. Thin PEC screen at the air/substrate
-              interface of a slab (eps_r, tan_d, h) with air on both sides.
-Lattices : square, triangular (modelled as a 1 x sqrt(3) rectangular supercell
-           holding two elements, so every shape works on both lattices)
-Run      : python fss_tool.py        (pip install numpy matplotlib)
+    python fss_tool.py                                                                 opens the window
+    python fss_tool.py --freq 10 --shape loop --theta 30 --out loop                    sizes, results and all files
+    python fss_tool.py --freq 20 --band pass --shape ring --layers 2 --foam 1.05 --png ring.png
+    python fss_tool.py --freq 12 --shape jerusalem --p 6 --other 4 --height 0.25
+    python fss_tool.py -h                                                              all options
+
+Needs numpy and matplotlib.  The window also needs Tkinter.
 """
+from __future__ import annotations
+
+import argparse
+import math
+import os
+import sys
+from typing import List, Optional
+
 import numpy as np
 
-C0 = 299.792458            # speed of light in mm*GHz
-SQ3 = np.sqrt(3.0)
+import fss_export as ex
+from fss import BOARDS, LATTICES, SHAPES, STRIPS, Band, Board, Design, DesignError, axial, decibel
 
-ELEMENTS = {
-    "ring": "Circular ring", "loop": "Square loop", "patch": "Square patch",
-    "cpatch": "Circular patch", "crossdip": "Cross dipole",
-    "jcross": "Jerusalem cross", "tripole": "Tripole",
-    "grid": "Square aperture", "capert": "Circular aperture",
-    "crossslot": "Cross slot"}
-APERTURE = {"grid", "capert", "crossslot"}      # metal = complement of shape
-CIRCUIT_OK = {"ring", "loop", "patch", "grid"}
+INK, A, B, G = "#17262E", "#1C6E8C", "#C8641B", "#7A8A93"
+TITLE = "Frequency selective surface designer"
+KINDS = {"block": "Blocks it: pieces of metal", "pass": "Passes it: holes in metal"}
+LAYERS = {1: "One", 2: "Two, mirrored"}
+NAMES = {"loop": "square loops", "ring": "rings", "cross": "crosses", "jerusalem": "Jerusalem crosses", "tripole": "tripoles", "patch": "squares", "disc": "round pieces"}
 
 
-# --------------------------------------------------------------- geometry
-def shape(el, X, Y, d, w):
-    r = np.hypot(X, Y); ax, ay = np.abs(X), np.abs(Y)
-    if el == "ring":
-        return (r <= d / 2) & (r >= d / 2 - w)
-    if el == "loop":
-        m = np.maximum(ax, ay); return (m <= d / 2) & (m >= d / 2 - w)
-    if el in ("patch", "grid"):
-        return np.maximum(ax, ay) <= d / 2
-    if el in ("cpatch", "capert"):
-        return r <= d / 2
-    cross = ((ax <= d / 2) & (ay <= w / 2)) | ((ay <= d / 2) & (ax <= w / 2))
-    if el in ("crossdip", "crossslot"):
-        return cross
-    if el == "jcross":
-        c = d / 2
-        caps = (((ax >= d / 2 - w) & (ax <= d / 2) & (ay <= c / 2)) |
-                ((ay >= d / 2 - w) & (ay <= d / 2) & (ax <= c / 2)))
-        return cross | caps
-    if el == "tripole":
-        m = np.zeros(X.shape, bool)
-        for a in (0, 2 * np.pi / 3, 4 * np.pi / 3):
-            u = X * np.cos(a) + Y * np.sin(a)
-            v = -X * np.sin(a) + Y * np.cos(a)
-            m |= (u >= -w / 2) & (u <= d / 2) & (np.abs(v) <= w / 2)
-        return m
-    raise ValueError(el)
+# --------------------------------------------------------------------------- #
+# report
+# --------------------------------------------------------------------------- #
+def _mm(v: float) -> str:
+    return f"{v:.4g} mm" if v >= 10 else f"{v:.3f}".rstrip("0").rstrip(".") + " mm"
 
 
-def cell_geometry(lat, p):
-    if lat == "tri":
-        return p, p * SQ3, [(0, 0), (p / 2, p * SQ3 / 2)]
-    return p, p, [(0, 0)]
+def _span(d: Design, b: Optional[Band]) -> str:
+    if not b:
+        return "none"
+    n = 2 if d.freq < 30 else 1; return f"{b.lo:.{n}f}" + " to " + (f"{b.hi:.{n}f}" if b.hi else "the second beam") + f" ({b.mid:.{n}f})" if b.lo else f"up to {b.hi:.{n}f} ({b.mid:.{n}f})" if b.hi else f"({b.mid:.{n}f})"
 
 
-def grating_onset(lat, p, th_deg):
-    """Lowest frequency [GHz] with a grating lobe, for incidence in the x-z plane."""
-    s = abs(np.sin(np.radians(th_deg)))
-    if lat == "tri":
-        return C0 / p * (4 / 3) / (s + np.sqrt(s * s + 4 / 3 * (1 - s * s)))
-    return C0 / (p * (1 + s))
+def _name(d: Design) -> str:
+    return ("round holes" if d.shape == "disc" else "square holes" if d.shape == "patch" else f"slots in the shape of {NAMES[d.shape]}") if d.holes else NAMES[d.shape] + " of metal"
 
 
-def make_mask(el, lat, p, d, w, N):
-    """Boolean metal mask [Nx, Ny] of the (super)cell, pixel centres at (i+.5)dx."""
-    Lx, Ly, sites = cell_geometry(lat, p)
-    Nx = N + N % 2
-    Ny = Nx if lat != "tri" else int(round(Nx * SQ3 / 2)) * 2
-    dx, dy = Lx / Nx, Ly / Ny
-    X, Y = np.meshgrid((np.arange(Nx) + .5) * dx, (np.arange(Ny) + .5) * dy,
-                       indexing="ij")
-    m = np.zeros((Nx, Ny), bool)
-    for sx, sy in sites:
-        for ox in (-Lx, 0, Lx):
-            for oy in (-Ly, 0, Ly):
-                m |= shape(el, X - sx - ox, Y - sy - oy, d, w)
-    if el in APERTURE:
-        m = ~m
-    if not m.any():
-        raise ValueError("Element is smaller than one pixel - increase size or pixels.")
-    return m
-
-
-# ------------------------------------------------------- circuit solver
-def _F(p, w, lam, th):
-    w = min(max(w, 1e-3), .98 * p)
-    b = np.sin(np.pi * w / (2 * p)); b2 = b * b
-    sp = p / lam; ct, st = np.cos(th), np.sin(th)
-    rd = lambda s: max(1 + s * 2 * sp * st - (sp * ct) ** 2, .02)
-    Ap = 1 / np.sqrt(rd(1)) - 1; Am = 1 / np.sqrt(rd(-1)) - 1
-    n = .5 * (1 - b2) ** 2 * ((1 - b2 / 4) * (Ap + Am) + 4 * b2 * Ap * Am)
-    dn = (1 - b2 / 4) + b2 * (1 + b2 / 2 - b2 * b2 / 8) * (Ap + Am) + 2 * b2 ** 3 * Ap * Am
-    return sp * (-np.log(b) + n / dn)
-
-
-def circuit_sparams(el, lat, p, d, w, er, h, th_deg, pol, freqs):
-    th = np.radians(th_deg); pe = p * .9306 if lat == "tri" else p
-    ee = 1 + (er - 1) / 2 * (1 - np.exp(-2 * h / p)); g = max(p - d, .02)
-    s21 = np.zeros(len(freqs), complex); s11 = np.zeros(len(freqs), complex)
-    for i, f in enumerate(freqs):
-        lam = C0 / f
-        if el in ("ring", "loop"):
-            ds = np.pi * (d - w) / 4 if el == "ring" else d
-            XL = ds / pe * _F(pe, 2 * w, lam, th)
-            BC = 4 * ds / pe * _F(pe, g, lam, th) * ee
-            y = -1 / ((XL - 1 / BC) or 1e-9)
-        elif el == "patch":
-            y = 4 * d / pe * _F(pe, g, lam, th) * ee
+def report(d: Design, other: Optional[float] = None) -> str:
+    s = d.summary(); at = f"at {d.theta:g} deg" if d.theta else "straight ahead"; where = f" and {d.theta:g} deg" if d.theta else ", straight ahead"; row = lambda name, text: f"  {name:<23}{text}"
+    L = [f"Frequency selective surface for {d.freq:g} GHz: {_name(d)}, {LATTICES[d.lattice].lower()} lattice", "", "What to build", row("distance", f"{_mm(d.p)} from middle to middle ({d.p / d.lam:.2f} wavelengths)"), row("size", _mm(d.d))]
+    if d.shape in STRIPS:
+        L.append(row(f"width of the {'slots' if d.holes else 'strips'}", _mm(d.w)))
+    L += [row("between neighbours", _mm(s["gap"]))] + [row(name, f"{b.h:g} mm, dielectric constant {b.eps:g}") for name, bs in (("board behind", d.back), ("board in front", d.front)) for b in bs]
+    if d.layers == 2:
+        L.append(row("second layer", f"the same panel turned over, top edge down, {_mm(d.gap)} behind" + (f", dielectric constant {d.foam:g} between them" if d.foam > 1 else "")))
+    L += ["", f"Band that {'passes with less than 3 dB more loss than at its best' if d.holes else 'is blocked by more than 10 dB'}, in GHz (in brackets: {'the middle' if d.layers == 2 and d.holes else 'the best frequency'})", row("", f"{'TE':<30}TM")]
+    for t in sorted({0.0, 30.0, 45.0, 60.0, float(d.theta)}):
+        name = f"{t:g} deg" if t else "straight ahead"
+        if d.second_beam(t) <= d.freq:
+            L.append(row(name, f"a second beam appears below {d.freq:g} GHz"))
         else:
-            y = -1 / (_F(pe, g, lam, th) or 1e-9)
-        y *= 1 / np.cos(th) if pol == "TE" else np.cos(th)
-        s21[i] = 2 / (2 + 1j * y); s11[i] = -1j * y / (2 + 1j * y)
-    return s21, s11
+            a, b = d.found(t); L.append(row(name, f"{_span(d, a):<30}{_span(d, b)}"))
+    pair = lambda v: f"{v[0] + 0.0:.2f} dB TE, {v[1] + 0.0:.2f} dB TM" if d.theta or d._two() else f"{v[1] + 0.0:.2f} dB"
+    L += ["", f"At {d.freq:g} GHz{where}", row("passes", pair(s["through"])), row("reflected", pair(s["back"])), row("lost in the boards", f"{100 * max(s['lost']) + 0.0:.1f} %"), row("circular wave", f"axial ratio {s['circular']:.2f} dB {'behind the surface' if d.holes else 'after the reflection'}")]
+    if other:
+        T, R = d.surface.solve(other, d.theta, d.phi); L += ["", f"At {other:g} GHz{where}"] + ([f"  a second beam appears from {s['second']:.4g} GHz on"] if other >= s["second"] else []) + [row(name, pair([float(decibel(M[i, i])) for i in (0, 1)])) for name, M in (("passes", T), ("reflected", R))] + [row("circular wave", f"axial ratio {axial(T):.2f} dB behind the surface, {axial(R):.2f} dB after the reflection")]
+    return "\n".join(L + ["", f"{'Second beam':<25}from {s['second']:.4g} GHz on {at}" + (f", {s['ahead']:.4g} GHz straight ahead" if d.theta else ""), f"{'Copper 0.02 mm wider':<25}on every edge moves the band by {s['tolerance'] + 0.0:+.1f} %"]) + "\n"
 
 
-# ------------------------------------------------------------ MoM solver
-def _kz(k2, kt2):
-    kz = np.sqrt(np.asarray(k2 - kt2, dtype=complex))
-    kz = np.where(kz.imag > 0, -kz, kz)
-    return np.where(np.abs(kz) < 1e-9, 1e-9 - 1e-9j, kz)
+# --------------------------------------------------------------------------- #
+# pictures
+# --------------------------------------------------------------------------- #
+def _clean(ax):
+    for q in ("top", "right"):
+        ax.spines[q].set_visible(False)
+    ax.grid(True, lw=0.5, color="#DDE3E6"); ax.set_axisbelow(True)
 
 
-def layers(k0, kt2, eps, h):
-    """Per polarisation: (Z_air, Z_down, Z_total, slab transfer denominator)."""
-    kza = _kz(k0 * k0, kt2); out = {}
-    for pol in ("TE", "TM"):
-        Za = k0 / kza if pol == "TE" else kza / k0
-        if h > 0 and abs(eps - 1) > 1e-12:
-            kzd = _kz(k0 * k0 * eps, kt2)
-            Zd = k0 / kzd if pol == "TE" else kzd / (k0 * eps)
-            t = np.tan(kzd * h)
-            Zdn = Zd * (Za + 1j * Zd * t) / (Zd + 1j * Za * t)
-            den = np.cos(kzd * h) + 1j * (Zd / Za) * np.sin(kzd * h)
-        else:
-            Zdn = Za; den = 1 + 0 * Za
-        out[pol] = (Za, Zdn, Za * Zdn / (Za + Zdn), den)
-    return out
+def plot_pattern(fig, d: Design, other=None) -> None:
+    """A part of the surface seen from the front, and a section through it"""
+    from matplotlib.patches import Circle, PathPatch, Rectangle
+    from matplotlib.path import Path
+    fig.clear(); p = d.p; row = p if d.lattice == "square" else p * math.sqrt(3) / 2; o = d.surface.shape.outline(); W, H = 2.05 * p, 1.75 * p; copper, board = "#D9833F", "#DCE8DD"
+    ax = fig.add_axes([0.02, 0.03, 0.50, 0.87]); area = Rectangle((-W, -H), 2 * W, 2 * H, facecolor=copper if d.holes else board, edgecolor="none"); ax.add_patch(area)
+    for j in range(-3, 4):
+        for i in range(-4, 5):
+            at = (i * p + (0 if d.lattice == "square" else (j % 2) * p / 2), j * row)
+            for k, q in enumerate(o):
+                c = (copper, board)[(k + d.holes) % 2]; v = ex.moved(q, at); art = Circle(v[:2], v[2], facecolor=c, edgecolor="none") if isinstance(v, tuple) else PathPatch(Path(v + v[:1]), facecolor=c, edgecolor="none"); ax.add_patch(art); art.set_clip_path(area)
+    line = dict(arrowstyle="<->", color=INK, lw=1.1, shrinkA=0, shrinkB=0); lo, hi = (-d.d / 2, d.d / 2) if d.shape != "tripole" else (0, d.d / 2)
+    for a, b, y, t in ((0, p, H + 0.12 * p, _mm(p)), (lo, hi, -H - 0.12 * p, _mm(d.d) if lo else f"half of {_mm(d.d)}")):
+        ax.annotate("", (a, y), (b, y), arrowprops=line); ax.text((a + b) / 2, y + math.copysign(0.13 * p, y), t, ha="center", va="center", fontsize=9, color=INK)
+        for x in (a, b):
+            ax.plot([x, x], [0, y + math.copysign(0.05 * p, y)], color=INK, lw=0.8, ls=(0, (4, 3)))
+    ax.set_xlim(-W, W); ax.set_ylim(-H - 0.36 * p, H + 0.36 * p); ax.set_aspect("equal"); ax.axis("off"); ax.set_title("Seen from the front" + (f", {'slots' if d.holes else 'strips'} {_mm(d.w)} wide" if d.w else ""), fontsize=11)
+    ax = fig.add_axes([0.56, 0.05, 0.42, 0.85]); L = [(n.replace("_back", ""), e, b - a) for n, e, a, b in ex.layers(d)]                   # from the front to the back
+    if d.layers == 2 and d.foam <= 1:
+        L.insert(len(L) // 2, ("air", 1.0, d.gap))
+    most = max([t for n, _, t in L if n != "copper"] or [1.0]); high = [0.045 if n == "copper" else 0.07 + 0.33 * t / most / (1 + 0.5 * (len(L) > 4)) for n, _, t in L]; y, below = 0.0, 1.0
+    for (name, eps, t), h in zip(L, high):
+        y -= h
+        if name == "copper":
+            for i in range(7 if d.holes else 6):
+                l, r = (max(0, i - 0.27) / 6, min(6, i + 0.27) / 6) if d.holes else ((i + 0.06) / 6, (i + 0.94) / 6); ax.add_patch(Rectangle((l, y), r - l, h, facecolor=copper, edgecolor="none"))
+        elif name != "air":
+            ax.add_patch(Rectangle((0, y), 1, h, facecolor="#F1EFE8" if name == "foam" else "#7FA3A0" if name.startswith("cover") else "#8FB59A", edgecolor="none"))
+        m = y + h / 2; at = min(m, below - 0.075); below = at; ax.plot([1.01, 1.05, 1.07], [m, at, at], color=G, lw=0.8); ax.text(1.09, at, "copper" if name == "copper" else f"air {t:g} mm" if name == "air" else f"{'foam' if name == 'foam' else 'board'} {t:g} mm, {eps:g}", fontsize=9, va="center", color=INK)
+    ax.annotate("", (0.5, 0.02), (0.5, 0.2), arrowprops=dict(arrowstyle="->", color=INK, lw=1.4)); ax.text(0.53, 0.12, "wave", fontsize=9, color=INK, va="center"); ax.set_xlim(0, 1.75); ax.set_ylim(min(-0.85, y - 0.05, below - 0.05), 0.24); ax.axis("off"); ax.set_title("Section, not to scale", fontsize=11, loc="left")
 
 
-class MoM:
-    def __init__(self, el, lat, p, d, w, N=32, M=16):
-        self.Lx, self.Ly, _ = cell_geometry(lat, p)
-        self.mask = make_mask(el, lat, p, d, w, N)
-        Nx, Ny = self.mask.shape; self.dx, self.dy = self.Lx / Nx, self.Ly / Ny
-        m = self.mask
-        ix, jx = np.nonzero(m & np.roll(m, -1, 0))     # x-directed faces
-        iy, jy = np.nonzero(m & np.roll(m, -1, 1))     # y-directed faces
-        self.nx, self.ny = len(ix), len(iy)
-        self.ix, self.jx, self.iy, self.jy = ix, jx, iy, jy
-        self.xf = np.r_[(ix + 1) * self.dx, (iy + .5) * self.dx]
-        self.yf = np.r_[(jx + .5) * self.dy, (jy + 1) * self.dy]
-        self.isx = np.r_[np.ones(self.nx, bool), np.zeros(self.ny, bool)]
-        self.M = M; self.A = self.Lx * self.Ly
-        self.n = self.nx + self.ny
-
-    def _amp(self, kx, ky):
-        sx = np.sinc(kx * self.dx / (2 * np.pi)); sy = np.sinc(ky * self.dy / (2 * np.pi))
-        ex = np.exp(1j * np.outer(self.xf, kx)); ey = np.exp(1j * np.outer(self.yf, ky))
-        isx = self.isx[:, None]
-        a = np.where(isx, sx[None, :] ** 2, sx[None, :]) * ex
-        b = np.where(isx, sy[None, :], sy[None, :] ** 2) * ey
-        return self.dx * self.dy * a[:, :, None] * b[:, None, :]
-
-    def solve(self, f, th_deg=0., pol="TE", er=1., tand=0., h=0., current=False):
-        k0 = 2 * np.pi * f / C0; M = self.M; eps = er * (1 - 1j * tand)
-        kx0 = k0 * np.sin(np.radians(th_deg))
-        # the triangular supercell is longer in y, so it needs more modes there to resolve the pixels
-        My = int(np.ceil(M * self.Ly / self.Lx - 1e-9))
-        kx = kx0 + 2 * np.pi * np.arange(-M, M + 1) / self.Lx
-        ky = 2 * np.pi * np.arange(-My, My + 1) / self.Ly
-        KX, KY = np.meshgrid(kx, ky, indexing="ij"); KX = KX.ravel(); KY = KY.ravel()
-        kt2 = KX ** 2 + KY ** 2; kt = np.sqrt(kt2); ok = kt > 1e-12
-        sk = np.where(ok, kt, 1)
-        tmx = np.where(ok, KX / sk, 1.); tmy = np.where(ok, KY / sk, 0.)
-        tex, tey = -tmy, tmx
-        amp = self._amp(kx, ky).reshape(self.n, -1)
-        isx = self.isx[:, None]
-        PM = amp * np.where(isx, tmx[None, :], tmy[None, :])
-        PE = amp * np.where(isx, tex[None, :], tey[None, :])
-        L = layers(k0, kt2, eps, h)
-        Z = ((PM.conj() * L["TM"][2][None, :]) @ PM.T +
-             (PE.conj() * L["TE"][2][None, :]) @ PE.T) / self.A
-        i0 = M * (2 * My + 1) + My
-        a0 = amp[:, i0]
-        L0 = layers(k0, kx0 ** 2, eps, h)
-        Za, Zdn, Zt, den = L0[pol]
-        E0 = 2 * Zdn / (Zdn + Za); G0 = (Zdn - Za) / (Zdn + Za)
-        d_p = np.where(self.isx, 1., 0.) if pol == "TM" else np.where(self.isx, 0., 1.)
-        V = a0.conj() * d_p * E0
-        I = np.linalg.solve(Z, V)
-        Jx = np.sum(I[self.isx] * a0[self.isx]) / self.A
-        Jy = np.sum(I[~self.isx] * a0[~self.isx]) / self.A
-        Es = {"TM": -L0["TM"][2] * Jx, "TE": -L0["TE"][2] * Jy}
-        q = "TM" if pol == "TE" else "TE"
-        R = G0 + Es[pol]; Rx = Es[q]
-        T = (E0 + Es[pol]) / L0[pol][3]; Tx = Es[q] / L0[q][3]
-        out = dict(S11=R, S21=T, S11x=Rx, S21x=Tx,
-                   Yp=(1 / L0[pol][0]).real, Yq=(1 / L0[q][0]).real)
-        if current:
-            Nx, Ny = self.mask.shape
-            fx = np.zeros((Nx, Ny), complex); fy = np.zeros((Nx, Ny), complex)
-            fx[self.ix, self.jx] = I[:self.nx]; fy[self.iy, self.jy] = I[self.nx:]
-            jx_ = .5 * (fx + np.roll(fx, 1, 0)); jy_ = .5 * (fy + np.roll(fy, 1, 1))
-            out["J"] = np.hypot(np.abs(jx_), np.abs(jy_))
-        return out
-
-    def sweep(self, freqs, th, pol, er, tand, h, cb=None):
-        s21 = np.zeros(len(freqs), complex); s11 = np.zeros(len(freqs), complex)
-        pwr = np.zeros(len(freqs))
-        for i, f in enumerate(freqs):
-            r = self.solve(f, th, pol, er, tand, h)
-            s21[i], s11[i] = r["S21"], r["S11"]
-            pwr[i] = (abs(r["S21"]) ** 2 + abs(r["S11"]) ** 2 +
-                      (abs(r["S21x"]) ** 2 + abs(r["S11x"]) ** 2) * r["Yq"] / r["Yp"])
-            if cb: cb(i + 1, len(freqs))
-        return s21, s11, pwr
+def _marks(ax, d: Design, other, level) -> None:
+    ax.axhline(level, color=INK, lw=0.8, ls=":")
+    for f, c in ((d.freq, INK), (other, G)):
+        if f:
+            ax.axvline(f, color=c, lw=0.8, ls=(0, (5, 4)))
 
 
-# --------------------------------------------------------------- metrics
-def db(x): return 20 * np.log10(np.maximum(np.abs(x), 1e-3))
+def plot_frequency(fig, d: Design, other=None) -> None:
+    fig.clear(); t = d.theta or 45.0; axes = [fig.add_subplot(1, 2, i + 1) for i in (0, 1)]; level = -3 if d.holes else -10
+    f, T, R = d.curve(0.0); ax = axes[0]; ax.plot(f, decibel(T[:, 1, 1]), color=A, lw=2, label="passes"); ax.plot(f, decibel(R[:, 1, 1]), color=B, lw=1.8, ls="--", label="is reflected"); ax.set_title("Straight ahead" + (", field along the direction" if d._two(0.0) else ""), fontsize=11)
+    ax = axes[1]
+    if d.second_beam(t) > d.freq:
+        f, T, _ = d.curve(t); ax.plot(f, decibel(T[:, 0, 0]), color=A, lw=2, label="passes, TE"); ax.plot(f, decibel(T[:, 1, 1]), color=B, lw=1.8, ls="--", label="passes, TM")
+    ax.set_title(f"At {t:g} deg", fontsize=11)
+    for ax in axes:
+        _clean(ax); _marks(ax, d, other, level); ax.set_ylim(-40, 1); ax.set_xlim(0.3 * d.freq, 2 * d.freq); ax.set_xlabel("frequency (GHz)"); ax.set_ylabel("dB"); ax.legend(frameon=False, fontsize=8.5, loc="lower right")
+    fig.tight_layout()
 
 
-def metrics(f, s21, p, lat, th_deg):
-    a = db(s21); mi = int(np.argmin(a)); N = len(f); res = {}
-    res["Min |S21|"] = f"{a[mi]:.1f} dB @ {f[mi]:.2f} GHz"
-    if a[mi] < -10:
-        lo = hi = mi
-        while lo > 0 and a[lo - 1] < -10: lo -= 1
-        while hi < N - 1 and a[hi + 1] < -10: hi += 1
-        res["-10 dB band"] = f"{f[lo]:.2f} - {f[hi]:.2f} GHz (BW {f[hi]-f[lo]:.2f})"
-        if 0 < mi < N - 1 and lo > 0 and hi < N - 1:
-            res["Centre / frac. BW"] = f"{(f[lo]+f[hi])/2:.2f} GHz / {(f[hi]-f[lo])/((f[lo]+f[hi])/2)*100:.1f} %"
-    else:
-        res["-10 dB band"] = "none"
-    c3 = np.nonzero(a < -3)[0]
-    res["First -3 dB"] = f"{f[c3[0]]:.2f} GHz" if len(c3) else "none"
-    res["Grating-lobe onset"] = f"{grating_onset(lat, p, th_deg):.2f} GHz"
-    return res
+def plot_angle(fig, d: Design, other=None) -> None:
+    fig.clear(); axes = [fig.add_subplot(1, 2, i + 1) for i in (0, 1)]; S = np.array(d.angles(step=2.5)); ax = axes[0]; ax.plot(S[:, 0], S[:, 1], color=A, lw=2, label="TE"); ax.plot(S[:, 0], S[:, 2], color=B, lw=2, ls="--", label="TM"); ax.set_title(f"What passes at {d.freq:g} GHz", fontsize=11); ax.set_ylabel("dB"); low = float(S[:, 1:3].min()); ax.set_ylim(*((min(-3, 1.1 * low), 0.1) if d.holes else (-50, 0)))
+    ax = axes[1]; ax.plot(S[:, 0], S[:, 5 if d.holes else 6], color=A, lw=2, label=f"{d.freq:g} GHz, {'behind the surface' if d.holes else 'after the reflection'}")
+    if other and other < d.second_beam(0.0):
+        Q = np.array(d.angles(other, step=2.5)); ax.plot(Q[:, 0], Q[:, 6 if d.holes else 5], color=B, lw=2, ls="--", label=f"{other:g} GHz, {'after the reflection' if d.holes else 'behind the surface'}")
+    ax.set_title("Axial ratio of a circular wave", fontsize=11); ax.set_ylabel("dB"); ax.set_ylim(0, 6)
+    for ax in axes:
+        _clean(ax); ax.set_xlim(0, 75); ax.set_xticks(range(0, 76, 15)); ax.set_xlabel("angle from straight ahead (deg)"); ax.legend(frameon=False, fontsize=8.5)
+    fig.tight_layout()
 
 
-# ------------------------------------------------------- cell drawing
-def centred(a):
-    """Shift an [Nx,Ny] array by half a cell so element 0 sits mid-cell."""
-    return np.roll(a, (a.shape[0] // 2, a.shape[1] // 2), (0, 1))
+PICTURES = (("Pattern", plot_pattern), ("Frequency", plot_frequency), ("Angle", plot_angle))
 
 
-def draw_cell(ax, el, lat, p, d, w, N):
-    """3x3 tiling of the (super)cell; metal gold, dielectric dark. Returns note."""
-    from matplotlib.colors import ListedColormap
-    from matplotlib.patches import Rectangle, Polygon
-    m = make_mask(el, lat, p, d, w, N); Lx, Ly, _ = cell_geometry(lat, p)
-    Nx, Ny = m.shape; dx, dy = Lx / Nx, Ly / Ny
-    ax.clear()
-    ax.imshow(np.tile(centred(m), (3, 3)).T, origin="lower", interpolation="nearest",
-              cmap=ListedColormap(["#2b3340", "#d9ab3e"]), vmin=0, vmax=1,
-              extent=[0, 3 * Lx, 0, 3 * Ly])
-    ax.add_patch(Rectangle((Lx, Ly), Lx, Ly, fill=False, ec="#4fc3f7", ls="--", lw=1.2))
-    if lat == "tri":
-        c = (1.5 * Lx, 1.5 * Ly); r = p / SQ3
-        ax.add_patch(Polygon([(c[0] + r * np.cos(np.pi / 6 + k * np.pi / 3),
-                               c[1] + r * np.sin(np.pi / 6 + k * np.pi / 3)) for k in range(6)],
-                             closed=True, fill=False, ec="#ff7043", lw=1.5))
-    ax.set_title(f"{'Supercell (dashed, 2 elem) + hex cell (orange)' if lat == 'tri' else 'Unit cell (dashed)'}"
-                 f" - mesh {Nx}x{Ny}", fontsize=8)
-    ax.set_xlabel("mm", fontsize=8); ax.tick_params(labelsize=7)
-    wpx = w / min(dx, dy)
-    return f"Strip width = {wpx:.1f} pixels - increase pixels/period (N)" if (
-        el not in ("patch", "cpatch", "grid", "capert") and wpx < 2) else ""
-
-
-# ------------------------------------------------------------------- GUI
-def run_gui():
+# --------------------------------------------------------------------------- #
+# window
+# --------------------------------------------------------------------------- #
+def make_window():
     import tkinter as tk
-    from tkinter import ttk, filedialog, messagebox
-    import matplotlib
-    matplotlib.use("TkAgg")
-    import matplotlib.patches
-    from matplotlib.figure import Figure
+    from tkinter import filedialog, messagebox, ttk
     from matplotlib.backends.backend_tkagg import FigureCanvasTkAgg, NavigationToolbar2Tk
+    from matplotlib.figure import Figure
 
-    PARAMS = [("p", "Period p [mm]", 10), ("d", "Element size d [mm]", 8),
-              ("w", "Strip width w [mm]", 0.8), ("er", "Substrate eps_r", 1.0),
-              ("tand", "Loss tangent", 0.0), ("h", "Substrate h [mm]", 0.0),
-              ("th", "Incidence theta [deg]", 0), ("f1", "Start f [GHz]", 1),
-              ("f2", "Stop f [GHz]", 25), ("nf", "Freq points", 41),
-              ("N", "MoM pixels / period", 32), ("M", "Floquet modes +/-M (>=N/2)", 16)]
+    GROUPS = (("Band", [("Frequency (GHz)", "freq", "10")]), ("Pattern (empty sizes are worked out)", [("Distance (mm)", "p", ""), ("Size (mm)", "d", ""), ("Width of the strips or slots (mm)", "w", "")]),
+              ("Board behind the metal (empty thickness: none)", [("Dielectric constant", "eps", "3.55"), ("Loss tangent", "tan", "0.0027"), ("Thickness (mm)", "h", "0.508")]), ("Board in front of it (empty thickness: none)", [("Dielectric constant", "eps2", "3.55"), ("Loss tangent", "tan2", "0.0027"), ("Thickness (mm)", "h2", "")]),
+              ("Layers", [("Distance (mm), empty: 1/4 wave", "gap", ""), ("Dielectric constant between them", "foam", "1")]), ("Wave", [("Angle from straight ahead (deg)", "theta", "30"), ("Direction (deg)", "phi", "0"), ("Also show (GHz)", "other", "")]), ("Panel for the drawing", [("Width (mm)", "width", "200"), ("Height (mm)", "height", "200")]))
+    ALL = [r for _, rows in GROUPS for r in rows]; EMPTY = ("p", "d", "w", "h", "h2", "gap", "other")
 
-    class App:
-        def __init__(s, root):
-            s.root = root; root.title("FSS Unit Cell Simulator"); s.mom = None; s.res = None
-            lf = ttk.Frame(root, padding=8); lf.grid(row=0, column=0, sticky="ns")
-            def combo(label, values, default):
-                ttk.Label(lf, text=label).pack(anchor="w")
-                v = tk.StringVar(value=default)
-                cb = ttk.Combobox(lf, textvariable=v, values=values, state="readonly")
-                cb.pack(fill="x", pady=(0, 4)); s.combos.append((label, cb))
-                return v
-            s.combos = []
-            s.el = combo("Element", [f"{k}: {v}" for k, v in ELEMENTS.items()], "loop: Square loop")
-            s.lat = combo("Lattice", ["Square", "Triangular"], "Square")
-            s.solver = combo("Solver", ["MoM", "Circuit", "Both"], "MoM")
-            s.pol = combo("Polarisation", ["TE", "TM"], "TE")
-            s.pm = combo("Plot", ["|S| dB", "S21 phase"], "|S| dB")
-            s.v = {}
-            for k, lab, dv in PARAMS:
-                r = ttk.Frame(lf); r.pack(fill="x", pady=1)
-                ttk.Label(r, text=lab, width=24).pack(side="left")
-                s.v[k] = tk.StringVar(value=str(dv)); e = ttk.Entry(r, textvariable=s.v[k], width=8); e.pack(side="right")
-                if k in ("p", "d", "w", "N"):
-                    e.bind("<Return>", s.update_view); e.bind("<FocusOut>", s.update_view)
-            for label, cb in s.combos:
-                if label in ("Element", "Lattice"): cb.bind("<<ComboboxSelected>>", s.update_view)
-            ttk.Button(lf, text="Update view", command=s.update_view).pack(fill="x", pady=(8, 2))
-            ttk.Button(lf, text="Simulate", command=s.simulate).pack(fill="x", pady=2)
-            r = ttk.Frame(lf); r.pack(fill="x")
-            ttk.Label(r, text="Current @ f [GHz]", width=24).pack(side="left")
-            s.fc = tk.StringVar(value=""); ttk.Entry(r, textvariable=s.fc, width=8).pack(side="right")
-            ttk.Button(lf, text="Show current density", command=s.show_current).pack(fill="x", pady=2)
-            ttk.Button(lf, text="Export CSV", command=s.export).pack(fill="x", pady=2)
-            s.status = tk.StringVar(value="Ready"); ttk.Label(lf, textvariable=s.status, wraplength=250).pack(anchor="w", pady=4)
-            s.info = tk.Text(lf, width=34, height=8, font=("Consolas", 9)); s.info.pack(fill="x")
-            rf = ttk.Frame(root); rf.grid(row=0, column=1, sticky="nsew")
-            root.columnconfigure(1, weight=1); root.rowconfigure(0, weight=1)
-            s.fig = Figure(figsize=(10, 6.2), dpi=100)
-            gs = s.fig.add_gridspec(2, 2, width_ratios=[1, 1.5])
-            s.axg = s.fig.add_subplot(gs[0, 0]); s.axc = s.fig.add_subplot(gs[1, 0]); s.axs = s.fig.add_subplot(gs[:, 1])
-            s.cv = FigureCanvasTkAgg(s.fig, rf); s.cv.get_tk_widget().pack(fill="both", expand=True)
-            NavigationToolbar2Tk(s.cv, rf)
-            s.simulate()
+    class App(tk.Tk):
+        def __init__(self):
+            super().__init__(); self.title(TITLE); self.geometry("1320x920"); self.minsize(1080, 820); self.v = {}; self.design = None; self.values = None
+            L = ttk.Frame(self, padding=6); L.pack(side=tk.LEFT, fill=tk.Y); R = ttk.Frame(self, padding=(0, 6, 6, 6)); R.pack(side=tk.LEFT, fill=tk.BOTH, expand=True)
+            self.kind, self.shape, self.lattice, self.layers, self.board = (tk.StringVar(value=t) for t in (KINDS["block"], SHAPES["loop"], LATTICES["square"], LAYERS[1], "RO4003C"))
+            lists = {0: [("This band", self.kind, KINDS.values(), 26)], 1: [("Shape", self.shape, SHAPES.values(), 16), ("Lattice", self.lattice, LATTICES.values(), 16)], 2: [("Material", self.board, list(BOARDS) + ["Other"], 16)], 4: [("Layers", self.layers, LAYERS.values(), 16)]}
+            for i, (title, rows) in enumerate(GROUPS):
+                box = ttk.LabelFrame(L, text=title); box.pack(fill=tk.X, pady=2); box.columnconfigure(1, weight=1); n = 0
+                if i == 0:
+                    n = self._entries(box, rows, n)
+                for text, var, names, wide in lists.get(i, []):
+                    ttk.Label(box, text=text).grid(row=n, column=0, sticky="w", padx=(4, 6), pady=1); c = ttk.Combobox(box, textvariable=var, values=list(names), state="readonly", width=wide); c.grid(row=n, column=1, sticky="ew", padx=(0, 4), pady=1); n += 1
+                    if var is self.board:
+                        c.bind("<<ComboboxSelected>>", self.on_board)
+                if i:
+                    self._entries(box, rows, n)
+            f = ttk.Frame(L); f.pack(fill=tk.X, pady=(4, 0))
+            for i, (t, c) in enumerate((("Calculate", self.on_run), ("Export...", self.on_export), ("Construct in CST", self.on_cst))):
+                f.columnconfigure(i, weight=1); ttk.Button(f, text=t, command=c).grid(row=0, column=i, sticky="ew", padx=2)
+            self.bind("<Return>", lambda _: self.on_run()); self.status = tk.StringVar(); ttk.Label(L, textvariable=self.status, wraplength=330, foreground=INK).pack(fill=tk.X, pady=5)
+            f = ttk.Frame(R); f.pack(side=tk.BOTTOM, fill=tk.X, pady=(4, 0)); self.text = tk.Text(f, height=25, wrap="none", font="TkFixedFont", relief="flat", bg="white", fg=INK); y = ttk.Scrollbar(f, command=self.text.yview); self.text.configure(yscrollcommand=y.set, state="disabled"); y.pack(side=tk.RIGHT, fill=tk.Y); self.text.pack(fill=tk.X, expand=True)
+            self.nb = ttk.Notebook(R); self.nb.pack(fill=tk.BOTH, expand=True); self.tab = {}
+            for t, _ in PICTURES:
+                f = ttk.Frame(self.nb); self.nb.add(f, text=t); fig = Figure(figsize=(9.4, 3.9), dpi=100); cv = FigureCanvasTkAgg(fig, f); NavigationToolbar2Tk(cv, f, pack_toolbar=False).pack(side=tk.BOTTOM, fill=tk.X); cv.get_tk_widget().pack(fill=tk.BOTH, expand=True); self.tab[t] = (fig, cv)
+            self.protocol("WM_DELETE_WINDOW", self.destroy); self.after(50, self.on_run)
 
-        def prm(s):
-            o = {k: float(s.v[k].get()) for k, _, _ in PARAMS}
-            o["nf"] = int(o["nf"]); o["N"] = int(o["N"]); o["M"] = int(o["M"])
-            o["el"] = s.el.get().split(":")[0]; o["lat"] = "tri" if s.lat.get() == "Triangular" else "sq"
-            o["pol"] = s.pol.get()
-            o["d"] = min(o["d"], o["p"] * .98); o["w"] = min(o["w"], o["d"] / 2)
-            return o
+        def _entries(self, box, rows, n):
+            for text, key, value in rows:
+                ttk.Label(box, text=text).grid(row=n, column=0, sticky="w", padx=(4, 6), pady=1); self.v[key] = tk.StringVar(value=value); ttk.Entry(box, textvariable=self.v[key], width=10).grid(row=n, column=1, sticky="ew", padx=(0, 4), pady=1); n += 1
+            return n
 
-        def draw_geo(s, o):
-            return draw_cell(s.axg, o["el"], o["lat"], o["p"], o["d"], o["w"], max(o["N"], 16))
+        def on_board(self, _=None):
+            """A board from the list brings its own figures"""
+            if self.board.get() in BOARDS:
+                for k, q in zip(("eps", "tan"), BOARDS[self.board.get()]):
+                    self.v[k].set(f"{q:g}")
 
-        def update_view(s, *_):
-            if not hasattr(s, "cv"): return
+        def number(self, key):
+            name = next(t for t, k, _ in ALL if k == key).split(" (")[0].split(",")[0]; t = self.v[key].get().strip()
+            if not t and key in EMPTY:
+                return None
             try:
-                o = s.prm(); warn = s.draw_geo(o); s.cv.draw()
-                s.status.set(warn or "View updated (geometry only)")
-            except Exception as e:
-                s.status.set(f"View error: {e}")
+                v = float(t.replace(",", "."))
+                if math.isfinite(v):
+                    return v
+            except ValueError:
+                pass
+            raise DesignError(f"{name}: '{t}' is not a number.")
 
-        def simulate(s):
+        def attempt(self, job):
+            """Runs a button.  Anything that goes wrong is shown, not swallowed"""
+            self.configure(cursor="watch"); self.update_idletasks()
             try:
-                o = s.prm(); s.o = o
-                if o["f2"] <= o["f1"]: raise ValueError("Stop f must exceed start f")
-                f = np.linspace(o["f1"], o["f2"], max(o["nf"], 2)); mode = s.solver.get()
-                s.draw_geo(o); s.res = {"f": f}
-                if mode in ("Circuit", "Both"):
-                    if o["el"] in CIRCUIT_OK:
-                        s.res["circ"] = circuit_sparams(o["el"], o["lat"], o["p"], o["d"], o["w"], o["er"], o["h"], o["th"], o["pol"], f)
-                    elif mode == "Circuit":
-                        raise ValueError("No circuit model for this element - use MoM")
-                if mode in ("MoM", "Both"):
-                    s.status.set("Building MoM mesh..."); s.root.update()
-                    s.mom = MoM(o["el"], o["lat"], o["p"], o["d"], o["w"], o["N"], o["M"])
-                    def cb(i, n): s.status.set(f"MoM {i}/{n}  ({s.mom.n} unknowns)"); s.root.update()
-                    a, b, pw = s.mom.sweep(f, o["th"], o["pol"], o["er"], o["tand"], o["h"], cb)
-                    s.res["mom"] = (a, b); s.res["pw"] = pw
-                s.plot(); s.axc.clear(); s.axc.set_title("Current density (press button)", fontsize=9); s.cv.draw()
-                msg = "Done"
-                if "pw" in s.res and o["tand"] == 0:
-                    ok = f < grating_onset(o["lat"], o["p"], o["th"]) * .98
-                    if ok.any(): msg += f" | max power-balance error {np.max(np.abs(1 - s.res['pw'][ok])):.1e}"
-                if "mom" in s.res and o["M"] < o["N"] / 2.2:
-                    msg += " | WARNING: M too small for N, MoM under-converged (use M >= N/2)"
-                s.status.set(msg)
-            except Exception as e:
-                messagebox.showerror("Error", str(e)); s.status.set("Error")
+                job()
+            except (DesignError, ValueError, RuntimeError, OSError) as e:
+                self.status.set(str(e)); messagebox.showerror(TITLE, str(e))
+            except Exception as e:                                          # for example an error message of CST
+                self.status.set(f"{type(e).__name__}: {e}"); messagebox.showerror(TITLE, f"{type(e).__name__}: {e}")
+            finally:
+                self.configure(cursor="")
 
-        def plot(s):
-            o, f, ax = s.o, s.res["f"], s.axs; ax.clear(); ph = s.pm.get() == "S21 phase"
-            for key, ls, lab in (("mom", "-", "MoM"), ("circ", "--", "Circuit")):
-                if key not in s.res: continue
-                a, b = s.res[key]
-                if ph: ax.plot(f, np.degrees(np.unwrap(np.angle(a))), ls, label=f"S21 {lab}")
-                else:
-                    ax.plot(f, db(a), ls, color="C0", label=f"S21 {lab}"); ax.plot(f, db(b), ls, color="C1", label=f"S11 {lab}")
-            fgl = grating_onset(o["lat"], o["p"], o["th"])
-            if fgl < f[-1]: ax.axvspan(max(fgl, f[0]), f[-1], color="grey", alpha=.15, label="grating lobes")
-            ax.set_xlabel("Frequency [GHz]"); ax.set_ylabel("deg" if ph else "dB"); ax.grid(alpha=.3)
-            if not ph: ax.set_ylim(-40, 2)
-            ax.legend(fontsize=8); ax.set_title(f"{ELEMENTS[o['el']]}, {s.lat.get()} lattice, {o['pol']}, theta={o['th']:.0f} deg", fontsize=10)
-            key = "mom" if "mom" in s.res else "circ"
-            s.info.delete("1.0", "end")
-            for k, v in metrics(f, s.res[key][0], o["p"], o["lat"], o["th"]).items(): s.info.insert("end", f"{k}:\n  {v}\n")
-            a = db(s.res[key][0]); s.fc.set(f"{f[int(np.argmin(a))]:.2f}")
-            s.fig.tight_layout(); s.cv.draw()
+        def say(self, t):
+            self.status.set(t); self.update_idletasks()
 
-        def show_current(s):
-            if s.mom is None: return messagebox.showinfo("Current", "Run the MoM solver first")
-            o = s.o; r = s.mom.solve(float(s.fc.get()), o["th"], o["pol"], o["er"], o["tand"], o["h"], current=True)
-            J = r["J"]; s.axc.clear()
-            s.axc.imshow(centred(J).T, origin="lower", cmap="inferno", extent=[0, s.mom.Lx, 0, s.mom.Ly])
-            s.axc.set_title(f"|J| at {s.fc.get()} GHz", fontsize=9); s.axc.set_xlabel("mm"); s.axc.tick_params(labelsize=7)
-            s.cv.draw()
+        def run(self):
+            """Works the surface out again if a field has changed"""
+            key = lambda names, name: next(k for k, t in names.items() if t == name); v = {k: self.number(k) for k in self.v}; v.update(kind=key(KINDS, self.kind.get()), shape=key(SHAPES, self.shape.get()), lattice=key(LATTICES, self.lattice.get()), layers=key(LAYERS, self.layers.get())); same = {k: q for k, q in v.items() if k not in ("width", "height")}
+            self.panel = (v["width"], v["height"])
+            if self.design is not None and same == self.values:
+                return self.design
+            self.say("Working..."); d = Design(v["freq"], v["shape"], v["kind"] == "pass", v["lattice"], v["p"], v["d"], v["w"] if v["shape"] in STRIPS else None, boards(v["eps"], v["tan"], v["h"]), boards(v["eps2"], v["tan2"], v["h2"]), v["layers"], v["gap"], v["foam"], v["theta"], v["phi"]); check_other(v["other"]); text = report(d, v["other"])
+            for t, draw in PICTURES:
+                draw(self.tab[t][0], d, v["other"]); self.tab[t][1].draw_idle()
+            self.design, self.values = d, same; self.text.configure(state="normal"); self.text.delete("1.0", "end"); self.text.insert("1.0", text); self.text.configure(state="disabled"); self.status.set("Done."); return d
 
-        def export(s):
-            if not s.res: return
-            fn = filedialog.asksaveasfilename(defaultextension=".csv")
-            if not fn: return
-            cols = ["f_GHz"]; data = [s.res["f"]]
-            for key in ("mom", "circ"):
-                if key in s.res:
-                    a, b = s.res[key]; cols += [f"S21_dB_{key}", f"S21_phase_deg_{key}", f"S11_dB_{key}"]
-                    data += [db(a), np.degrees(np.angle(a)), db(b)]
-            np.savetxt(fn, np.column_stack(data), delimiter=",", header=",".join(cols), comments="")
+        # -- buttons
+        def on_run(self):
+            self.attempt(self.run)
 
-    root = tk.Tk(); App(root); root.mainloop()
+        def on_export(self):
+            def job():
+                d = self.run(); q = filedialog.asksaveasfilename(title="Name for all files", initialfile="fss")
+                if q:
+                    self.status.set("Written: " + ", ".join(os.path.basename(n) for n in ex.export_all(q, d, *self.panel)))
+            self.attempt(job)
+
+        def on_cst(self):
+            self.attempt(lambda: (ex.construct_in_cst(self.run(), progress=self.say), self.status.set("The model is open in CST. Check the mesh, then start the solver.")))
+
+    return App()
+
+
+# --------------------------------------------------------------------------- #
+# command line
+# --------------------------------------------------------------------------- #
+def boards(eps: float, tan: float, h: Optional[float]) -> List[Board]:
+    return [Board(eps, tan, h)] if h else []
+
+
+def check_other(f: Optional[float]) -> None:
+    if f is not None and not 0.1 <= f <= 200:
+        raise DesignError("The other frequency must be 0.1 to 200 GHz.")
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    p = argparse.ArgumentParser(description="Designer for frequency selective surfaces. Without options the window opens.", formatter_class=lambda prog: argparse.HelpFormatter(prog, max_help_position=30))
+    p.add_argument("--freq", type=float, default=10, help="frequency in GHz (10)"); p.add_argument("--band", choices=list(KINDS), default="block", help="block: pieces of metal block it.  pass: holes in metal pass it (block)"); p.add_argument("--shape", choices=list(SHAPES), default="loop", help="shape of the pieces or holes (loop)"); p.add_argument("--lattice", choices=list(LATTICES), default="square", help="(square)")
+    p.add_argument("--p", type=float, help="from middle to middle in mm (worked out)"); p.add_argument("--d", type=float, help="size of a piece or hole in mm (worked out)"); p.add_argument("--w", type=float, help="width of the strips or slots in mm (8 %% of the size)")
+    p.add_argument("--board", choices=list(BOARDS), default="RO4003C", help="board behind the metal (RO4003C)"); p.add_argument("--eps", type=float, help="dielectric constant, if it is another board"); p.add_argument("--tan", type=float, help="its loss tangent"); p.add_argument("--height", type=float, default=0.508, help="its thickness in mm, 0: no board (0.508)"); p.add_argument("--cover", type=float, nargs=3, metavar=("EPS", "TAN", "H"), help="a board in front of the metal too")
+    p.add_argument("--layers", type=int, choices=(1, 2), default=1, help="2: a second, mirrored panel (1)"); p.add_argument("--gap", type=float, help="its distance in mm (a quarter of a wave)"); p.add_argument("--foam", type=float, default=1.0, help="dielectric constant between the panels (1)")
+    p.add_argument("--theta", type=float, default=0, help="angle of the wave from straight ahead in degrees, 0 to 75 (0)"); p.add_argument("--phi", type=float, default=0, help="its direction in degrees, 0: along the rows (0)"); p.add_argument("--other", type=float, help="another frequency to show, in GHz"); p.add_argument("--panel", type=float, nargs=2, default=(200, 200), metavar=("W", "H"), help="size of the panel in the files, in mm (200 200)")
+    p.add_argument("--out", metavar="NAME", help="writes all files with this name"); p.add_argument("--png", metavar="FILE", help="saves the pictures: FILE_pattern.png ..."); p.add_argument("--cst", action="store_true", help="builds one cell in CST (Windows)")
+    argv = sys.argv[1:] if argv is None else argv; q = p.parse_args(argv)
+    if not argv:
+        make_window().mainloop(); return 0
+    try:
+        eps, tan = BOARDS[q.board]; check_other(q.other)
+        d = Design(q.freq, q.shape, q.band == "pass", q.lattice, q.p, q.d, q.w if q.shape in STRIPS else None, boards(q.eps or eps, tan if q.tan is None else q.tan, q.height), boards(*q.cover) if q.cover else [], q.layers, q.gap, q.foam, q.theta, q.phi); print(report(d, q.other))
+        if q.out:
+            print("Written: " + ", ".join(ex.export_all(q.out, d, *q.panel)))
+        if q.png:
+            import matplotlib
+            matplotlib.use("Agg")
+            from matplotlib.figure import Figure
+            base, end = os.path.splitext(q.png)
+            for name, draw in PICTURES:
+                fig = Figure(figsize=(10.5, 4.6), dpi=130); draw(fig, d, q.other); fig.savefig(f"{base}_{name.lower()}{end or '.png'}")
+        if q.cst:
+            ex.construct_in_cst(d, progress=print)
+    except (DesignError, RuntimeError, OSError) as e:
+        print(f"Not done: {e}", file=sys.stderr); return 1
+    return 0
 
 
 if __name__ == "__main__":
-    run_gui()
+    sys.exit(main())

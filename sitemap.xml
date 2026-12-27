@@ -2,6 +2,8 @@
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://openantennalab.com/</loc></url>
   <url><loc>https://openantennalab.com/5G-NTN.html</loc></url>
+  <url><loc>https://openantennalab.com/ARRAY.html</loc></url>
+  <url><loc>https://openantennalab.com/FSS.html</loc></url>
   <url><loc>https://openantennalab.com/CASSEGRAIN.html</loc></url>
   <url><loc>https://openantennalab.com/Calculators.html</loc></url>
   <url><loc>https://openantennalab.com/Deep-Space.html</loc></url>
@@ -12,6 +14,7 @@
   <url><loc>https://openantennalab.com/SGH.html</loc></url>
   <url><loc>https://openantennalab.com/SLOT.html</loc></url>
   <url><loc>https://openantennalab.com/Software.html</loc></url>
+  <url><loc>https://openantennalab.com/YAGI.html</loc></url>
   <url><loc>https://openantennalab.com/sdr/</loc></url>
   <url><loc>https://openantennalab.com/sdr/aircraft.html</loc></url>
   <url><loc>https://openantennalab.com/sdr/gnuradio.html</loc></url>

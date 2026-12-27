@@ -200,27 +200,45 @@
 
       <article class="tool" id="fss">
         <div>
-          <h3>Frequency selective surface design tool</h3>
+          <h3>Frequency selective surface designer</h3>
           <p class="needs">Python</p>
-          <p>Simulates one cell of a periodic surface and plots what it transmits and reflects. Choose from ten shapes, including rings, loops, patches, crosses, tripoles and slots, on a square or triangular lattice.</p>
-          <p>It has its own method of moments solver, supports a substrate and angled incidence, and can show the current on the element.</p>
-          <p class="callout"><strong>Updated December 2026.</strong> Earlier versions gave wrong results for triangular lattices. If you used that option, run your design again. Square lattices are not affected.</p>
+          <p>Finds the sizes of a pattern that blocks or passes a band: loops, rings, crosses, Jerusalem crosses, tripoles, squares or round pieces, as metal or as holes in metal. The lattice can be square or triangular, with boards on both sides and with one or two layers.</p>
+          <p>It shows what passes and what is reflected for TE, TM and circular waves at all angles, and saves STEP, DXF, Gerber, S‑parameter and CST files. The CST macro has not been tested with a real CST installation yet. A calculator in the browser and more about the method are on the <a href="FSS.html">page of this tool</a>.</p>
+          <p class="callout"><strong>Updated December 2026.</strong> The solver is new, and the tool now finds the sizes itself. Earlier versions were off by several percent, and with thin rings and strips on a board by far more. If you used one, run your design again.</p>
         <div class="filebox" data-root="Codes/Frequency Selective Surface Design Tool/" data-zip="fss-tool" data-short>
           <ul class="files">
-            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="21375">fss_tool.py</a></div><span>21 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/README.md" download data-size="6380">README.md</a></div><span>6 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss.py" download data-size="41273">fss.py</a></div><span>40 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_export.py" download data-size="25501">fss_export.py</a></div><span>25 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/fss_tool.py" download data-size="23317">fss_tool.py</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/test_fss.py" download data-size="11250">test_fss.py</a></div><span>11 KB</span></li>
+          </ul>
+          <h3>Folder 10 GHz example</h3>
+          <ul class="files">
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz.dxf" download data-size="408406">fss_10GHz.dxf</a></div><span>399 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz.step" download data-size="641324">fss_10GHz.step</a></div><span>626 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_angles.csv" download data-size="4574">fss_10GHz_angles.csv</a></div><span>4 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_copper.gbr" download data-size="37820">fss_10GHz_copper.gbr</a></div><span>37 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_cst.bas" download data-size="5132">fss_10GHz_cst.bas</a></div><span>5 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_frequency.csv" download data-size="23543">fss_10GHz_frequency.csv</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_outline.gbr" download data-size="280">fss_10GHz_outline.gbr</a></div><span>280 B</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_te.s2p" download data-size="23469">fss_10GHz_te.s2p</a></div><span>23 KB</span></li>
+            <li><div><a href="Codes/Frequency%20Selective%20Surface%20Design%20Tool/10%20GHz%20example/fss_10GHz_tm.s2p" download data-size="23361">fss_10GHz_tm.s2p</a></div><span>23 KB</span></li>
           </ul>
         </div>
           <h4>How to run it</h4>
           <ol>
-            <li>Download the file.</li>
-            <li><code>pip install numpy matplotlib</code></li>
+            <li>Download the ZIP and unzip it.</li>
+            <li><code>pip install -r requirements.txt</code></li>
             <li><code>python fss_tool.py</code></li>
+            <li>Enter the band, the shape and the boards, and press <strong>Calculate</strong>. Sizes that you leave empty are worked out.</li>
           </ol>
         </div>
         <div>
           <figure>
             <div data-chart="fss"></div>
-            <figcaption>The default square loop, 8 mm wide on a 10 mm grid, blocks a band around 13 GHz. <a href="assets/img/tool-fss.png">See the tool's window</a>.</figcaption>
+            <figcaption>What passes the pattern that the window opens with, for waves from 30°. Its square loops of 6.4 mm block 8.2 to 12.0 GHz by more than 10 dB. <a href="assets/img/tool-fss.png">See the tool's window</a>.</figcaption>
           </figure>
         </div>
       </article>
@@ -383,6 +401,9 @@
       <a href="SLOT.html">Slotted waveguide</a>
       <a href="HELIX.html">Helical antenna</a>
       <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
       <a href="Software.html">Software tools</a>
       <a href="Calculators.html">Calculators</a>
       <a href="sdr/index.html">SDR Lab</a>
@@ -396,7 +417,7 @@
   </div>
 </footer>
 
-<script src="files.js?v=3"></script>
+<script src="files.js?v=4"></script>
 <script src="assets/charts.js?v=2"></script>
 </body>
 </html>

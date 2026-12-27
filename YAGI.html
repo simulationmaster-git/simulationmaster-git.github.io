@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yagi antenna | Antenna Lab</title>
+  <meta name="description" content="Free Yagi antenna calculator with 3 to 20 rods for a 50 ohm cable. A solver in your browser finds every length, gain, pattern and S11. With printable holders, a Python tool, and STEP, STL, NEC and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/YAGI.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Yagi antenna | Antenna Lab" />
+  <meta property="og:description" content="Free Yagi antenna calculator with 3 to 20 rods for a 50 ohm cable. A solver in your browser finds every length, gain, pattern and S11. With printable holders, a Python tool, and STEP, STL, NEC and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/YAGI.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Yagi antenna</p>
+      <h1>Yagi antenna</h1>
+      <p class="lead">A row of metal rods on a boom that makes one narrow beam. The calculator finds the length and the place of every rod and simulates the antenna in your browser. The Python tool saves the CAD and CST files.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design your own</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="yagi" data-yaw="-50" data-pitch="24" data-label="Yagi antenna for 437 MHz with 7 rods on a wooden boom">
+        <img src="assets/img/yagi.webp" alt="Yagi antenna for 437 MHz with 7 rods on a wooden boom" />
+      </div>
+      <div class="controls" data-controls="yagi" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" data-view="front" aria-pressed="false">Side</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">The model above is for 437 MHz, where many small satellites transmit. It has 7 rods on a boom 1165 mm long, 13 dBi of gain and a beam 42° × 48° wide. All its files are in the folder <code>437 MHz example</code>: STEP and STL models, holders to print, a cutting list, and input files for CST and NEC-2.</p>
+        <p class="fine">For another frequency or more rods, use the calculator below, or the Python tool, which writes the same set of files for your own antenna.</p>
+        <p class="fine">The cable is soldered straight to the driven rod. These sizes were chosen so that it needs no matching circuit.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Yagi Antenna/" data-zip="yagi-antenna" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Yagi%20Antenna/README.md" download data-size="4984">README.md</a></div><span>5 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/test_yagi_antenna.py" download data-size="7929">test_yagi_antenna.py</a></div><span>8 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/yagi_antenna.py" download data-size="16195">yagi_antenna.py</a></div><span>16 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/yagi_antenna_export.py" download data-size="28390">yagi_antenna_export.py</a></div><span>28 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/yagi_antenna_tool.py" download data-size="15063">yagi_antenna_tool.py</a></div><span>15 KB</span></li>
+          </ul>
+          <h3>Folder 437 MHz example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz.nec" download data-size="680">yagi_437MHz.nec</a></div><span>680 B</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz.step" download data-size="27092">yagi_437MHz.step</a></div><span>26 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz.stl" download data-size="37484">yagi_437MHz.stl</a></div><span>37 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz_cst.bas" download data-size="7229">yagi_437MHz_cst.bas</a></div><span>7 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz_holders.stl" download data-size="60284">yagi_437MHz_holders.stl</a></div><span>59 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz_list.csv" download data-size="250">yagi_437MHz_list.csv</a></div><span>250 B</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz_pattern.csv" download data-size="3822">yagi_437MHz_pattern.csv</a></div><span>4 KB</span></li>
+            <li><div><a href="designs/Yagi%20Antenna/437%20MHz%20example/yagi_437MHz_sweep.csv" download data-size="1293">yagi_437MHz_sweep.csv</a></div><span>1 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own Yagi</h2>
+      <p class="intro">Enter a frequency, the number of rods and how thick they are. The calculator finds the cutting list, then works out the currents on all rods.</p>
+      <div class="calc">
+        <form id="yagi-form">
+          <div class="field">
+            <label for="freq">Design frequency (MHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="437" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="rods">Number of rods</label>
+            <input id="rods" type="text" inputmode="numeric" value="7" autocomplete="off" aria-describedby="rods-help" />
+            <small id="rods-help">3 to 20, with the reflector and the driven rod. More rods give more gain and a longer boom.</small>
+          </div>
+          <div class="field">
+            <label for="rod">Thickness of the rods (mm)</label>
+            <input id="rod" type="text" inputmode="decimal" value="4" autocomplete="off" aria-describedby="rod-help" />
+            <small id="rod-help">The lengths depend on it, so enter what you really have.</small>
+          </div>
+          <div class="field">
+            <label for="mount">Boom</label>
+            <select id="mount" aria-describedby="mount-help">
+              <option value="0" selected>Wood or plastic</option>
+              <option value="1">Metal, rods above it</option>
+              <option value="2">Metal, rods through it, insulated</option>
+              <option value="3">Metal, rods through it, touching</option>
+            </select>
+            <small id="mount-help">A metal boom makes the rods act shorter, so they are cut longer.</small>
+          </div>
+          <div class="field">
+            <label for="boom">Width of the boom (mm)</label>
+            <input id="boom" type="text" inputmode="decimal" value="15" autocomplete="off" aria-describedby="boom-help" />
+            <small id="boom-help">A square bar or tube. Thickness and width follow the frequency until you enter your own.</small>
+          </div>
+          <p class="problem" id="yagi-problem" role="status"></p>
+        </form>
+        <div>
+          <div id="yagi-out" hidden>
+            <div class="chamber" id="yagi-stage">
+              <div class="viewer" id="yagi-view" data-yaw="-50" data-pitch="24" data-label="The Yagi antenna you designed"></div>
+            </div>
+            <div class="results">
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <thead><tr><th scope="col">Rod</th><th scope="col">Place (mm)</th><th scope="col">Length (mm)</th></tr></thead>
+                  <tbody id="cuts"></tbody>
+                </table>
+                <p class="fine" id="s-cable" style="margin-top:0.75rem"></p>
+              </div>
+              <div>
+                <h3>What to expect</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Length of the boom</th><td id="s-boom"></td></tr>
+                    <tr><th scope="row">Gain</th><td id="r-g"></td></tr>
+                    <tr><th scope="row">Beam width</th><td id="r-b"></td></tr>
+                    <tr><th scope="row">Strongest side lobe</th><td id="r-l"></td></tr>
+                    <tr><th scope="row">Strongest lobe behind</th><td id="r-k"></td></tr>
+                    <tr><th scope="row">S11</th><td id="r-s"></td></tr>
+                    <tr><th scope="row">Gain at most 1 dB lower</th><td id="r-1"></td></tr>
+                    <tr><th scope="row">S11 below −10 dB</th><td id="r-10"></td></tr>
+                  </tbody>
+                </table>
+                <p class="fine" style="margin-top:0.75rem">The first beam width is in the plane of the rods, the second one across it.</p>
+              </div>
+              <div>
+                <h3>Pattern</h3>
+                <div id="yagi-pattern"></div>
+              </div>
+              <div>
+                <h3>Gain over frequency</h3>
+                <div id="yagi-gain"></div>
+              </div>
+              <div>
+                <h3>Front to back ratio over frequency</h3>
+                <div id="yagi-back"></div>
+              </div>
+              <div>
+                <h3>S11 over frequency</h3>
+                <div id="yagi-s11"></div>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="list">Download cutting list (CSV)</button>
+              <button class="button" type="button" id="holders">Download holders for 3D printing (STL)</button>
+              <button class="button" type="button" id="stl">Download antenna (STL)</button>
+            </div>
+            <p class="fine" id="s-note" style="margin-top:0.75rem"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: a search found one antenna for every number of rods, with the most gain for a 50 Ω input, side lobes about 15 dB and lobes behind about 20 dB below the beam. The calculator fits it to your rods and boom, and finds the currents with the method of moments. As a check, NEC-2 gives the same gain within 0.1 dB for twelve antennas of 3 to 20 rods. Six antennas that the US National Bureau of Standards measured in 1976 come out within 0.25 dB, except the one with 3 rods, which is 0.4 dB off. The effect of a metal boom comes from finite element simulations of square tubes, and agrees within 0.5 mm with a rod that a radio amateur, VK2KU, measured at 432 MHz. The plastic holders, the cable, the ground and rain are left out.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>How to build it</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <ol class="steps" style="margin-top:0">
+            <li>Cut the rods to the list and mark their places on the boom.</li>
+            <li>Print the holders. A 3 mm screw through one cheek holds each of them on the boom, and a drop of glue holds the rod.</li>
+            <li>Push the halves of the driven rod in from both ends until they meet the wall in the middle.</li>
+            <li>Solder the inner conductor of a 50 Ω coaxial cable to one half and the screen to the other. Keep both wires as short as you can.</li>
+            <li>Lead the cable back along the boom, and put a few clip-on ferrite cores over it next to the driven rod. They keep current off the outside of the cable, which would spoil the pattern.</li>
+            <li>Start with a driven rod that is a little too long. Measure S11 and shorten both halves evenly until it is lowest at your frequency. This does not change the pattern.</li>
+          </ol>
+          <p class="fine" style="margin-top:1.25rem">At 437 MHz, errors of half a millimetre change the gain by less than 0.05 dB. If all rods are 2% too long, S11 rises to −12 dB.</p>
+        </div>
+        <figure>
+          <div>
+            <svg viewBox="0 0 380 236" width="560" height="348" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="The driven rod seen from above: two halves of a rod lie in a plastic holder on the boom with a gap between them. The inner conductor of the cable is soldered to one half and the screen to the other. Ferrite cores sit on the cable below">
+              <rect x="164" y="0" width="52" height="236" fill="#cfa468"/>
+              <rect x="88" y="74" width="204" height="40" rx="2" fill="#e9e6dc" stroke="#9aa3b5"/>
+              <rect x="0" y="87" width="176" height="14" fill="#c06a35"/><rect x="204" y="87" width="176" height="14" fill="#c06a35"/>
+              <path d="M184 142V122L166 101" fill="none" stroke="#7a3a12" stroke-width="3.4" stroke-linejoin="round" stroke-linecap="round"/><path d="M196 142V122L214 101" fill="none" stroke="#6b7486" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="166" cy="100" r="4.6" fill="#d9dde5"/><circle cx="214" cy="100" r="4.6" fill="#d9dde5"/>
+              <rect x="182" y="140" width="16" height="96" rx="3" fill="#2f3542"/><path d="M174 156h32v17h-32zM174 176h32v17h-32zM174 196h32v17h-32z" fill="#565d6e"/>
+              <path d="M176 82V52M204 82V52M165 57h11M215 57h-11" stroke="#1b2233" stroke-width="1.1" fill="none"/><path d="M176 57l-8-3v6zM204 57l8-3v6z" fill="#1b2233"/><text x="224" y="61">gap</text>
+              <text x="2" y="64">half of the driven rod</text><text x="150" y="134" text-anchor="end">inner conductor</text><text x="224" y="134">screen</text>
+              <text x="224" y="189">ferrite cores</text><text x="224" y="229">50 Ω coaxial cable</text><text x="156" y="16" text-anchor="end">boom</text><text x="376" y="110" text-anchor="end" dy="6">holder</text>
+              <path d="M330 111h-38" stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg>
+          </div>
+          <figcaption class="fine" style="margin-top:0.75rem">The driven rod seen from above, with the directors further up.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="satellites">
+    <div class="wrap columns">
+      <div>
+        <h2>For satellites</h2>
+        <p style="margin-top:1rem">One set of rods sends and receives linear polarisation, in the direction of the rods. The signal of a satellite turns on its way through the ionosphere, and many satellites use circular polarisation. With one set you lose 3 dB on a circular signal, and more when a linear one stands across the rods.</p>
+        <p style="margin-top:0.8rem">Two sets at right angles fix that. Put the second one on the same boom, a quarter of a wavelength further forward (17 cm at 437 MHz), and join both driven rods with a splitter and two cables of the same length. The result is circular polarisation. To change from right-hand to left-hand, swap the two wires on one driven rod.</p>
+      </div>
+      <div>
+        <h2>Try it with a receiver</h2>
+        <ul class="steps">
+          <li>The Space Station sends short texts near 437 MHz. The project <a href="sdr/gnuradio.html#packet">Packets from the Space Station</a> decodes them with a cheap receiver stick. With 5 to 7 rods the beam is wide enough to follow a pass by hand.</li>
+          <li>For the <a href="sdr/gnuradio.html#meteors">meteor counter</a>, enter 143.05 MHz and 3 to 5 rods.</li>
+          <li>For higher frequencies, a <a href="HELIX.html">helical antenna</a> gives circular polarisation with a single wire.</li>
+          <li>You can measure the pattern of your antenna with <a href="sdr/pattern.html">a receiver stick and a steady signal</a>.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <h2>How to use the files</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python tool</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python yagi_antenna_tool.py</code>.</li>
+            <li>Enter the frequency, the number of rods and their thickness, and press <strong>Calculate</strong>.</li>
+            <li>Press <strong>Export...</strong> for the STEP and STL models, the holders, the cutting list, the NEC and CST files and the curves (CSV).</li>
+          </ol>
+        </div>
+        <div>
+          <h3>CST Studio Suite</h3>
+          <ol class="steps">
+            <li>Open a new, empty Microwave Studio project.</li>
+            <li>Open the file ending in <code>_cst.bas</code> in the VBA macro editor and run it. It builds the antenna with a 50 Ω port.</li>
+            <li>On Windows, <strong>Construct in CST</strong> in the Python tool does the same directly. It needs <code>pip install pywin32</code>.</li>
+          </ol>
+          <p class="callout">The macro and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20Yagi%20antenna">send the message by email</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured gain, pattern and S11.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=4"></script>
+<script src="assets/viewer.js?v=3"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/yagi-antenna.js?v=1"></script>
+<script src="assets/yagi-shape.js?v=1"></script>
+<script src="assets/yagi.js?v=1"></script>
+</body>
+</html>

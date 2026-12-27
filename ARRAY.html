@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Phased array | Antenna Lab</title>
+  <meta name="description" content="Free phased array calculator. A full-wave solver in your browser finds the patches for your board, then shows gain, side lobes, S11, G/T and EIRP while you steer the beam. With a Python tool, and STEP, DXF, Gerber and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/ARRAY.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Phased array | Antenna Lab" />
+  <meta property="og:description" content="Free phased array calculator. A full-wave solver in your browser finds the patches for your board, then shows gain, side lobes, S11, G/T and EIRP while you steer the beam. With a Python tool, and STEP, DXF, Gerber and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/ARRAY.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Phased array</p>
+      <h1>Flat panel phased array</h1>
+      <p class="lead">A flat board with many small patches that steers its beam without moving. The calculator finds the patches for your board and shows what the panel does as you point the beam. The Python tool saves the CAD, board and CST files.</p>
+      <div class="actions">
+        <a class="button" href="#files-section">Download files</a>
+        <a class="button quiet" href="#calculator">Design your own</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="array" data-yaw="-30" data-pitch="24" data-zoom="1.62" data-label="Flat panel of 8 by 8 patches for 10 GHz. Its beam follows one satellite, then jumps to the next">
+        <img src="assets/img/array.webp" alt="Flat panel of 8 by 8 patches for 10 GHz with its beam pointed at a satellite" />
+      </div>
+      <p class="note"><span>The beam jumps from satellite to satellite.</span></p>
+      <div class="controls" data-controls="array" role="group" aria-label="Views" style="margin-top:0.7rem" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" data-view="front" aria-pressed="false">Side</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">The panel above is for 10 GHz. It has 8 × 8 patches on a board of 120 × 120 mm, 22.9 dBi of gain and a beam 13° wide. All its files are in the folder <code>10 GHz example</code>: STEP and STL models, a drawing, Gerber and drill files for a board maker, the phases for a beam at 30°, and macros for CST.</p>
+        <p class="fine">For another frequency, board or size, use the calculator below, or the Python tool, which writes the same set of files for your own panel.</p>
+        <p class="fine">Panels like this are in satellite terminals, 5G base stations and radars. The files here cover the antenna itself. The phase shifters and amplifiers go on a second board behind it.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Phased Array Antenna/" data-zip="phased-array-antenna" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Phased%20Array%20Antenna/README.md" download data-size="5772">README.md</a></div><span>6 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/phased_array.py" download data-size="26124">phased_array.py</a></div><span>26 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/phased_array_export.py" download data-size="28876">phased_array_export.py</a></div><span>28 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/phased_array_tool.py" download data-size="20736">phased_array_tool.py</a></div><span>20 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/test_phased_array.py" download data-size="8542">test_phased_array.py</a></div><span>8 KB</span></li>
+          </ul>
+          <h3>Folder 10 GHz example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz.drl" download data-size="1206">panel_10GHz.drl</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz.dxf" download data-size="24059">panel_10GHz.dxf</a></div><span>23 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz.step" download data-size="836851">panel_10GHz.step</a></div><span>817 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz.stl" download data-size="697684">panel_10GHz.stl</a></div><span>681 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_cell_cst.bas" download data-size="7197">panel_10GHz_cell_cst.bas</a></div><span>7 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_ground.gbr" download data-size="3338">panel_10GHz_ground.gbr</a></div><span>3 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_outline.gbr" download data-size="279">panel_10GHz_outline.gbr</a></div><span>279 B</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_panel_cst.bas" download data-size="66646">panel_10GHz_panel_cst.bas</a></div><span>65 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_pattern.csv" download data-size="7719">panel_10GHz_pattern.csv</a></div><span>8 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_phases.csv" download data-size="1939">panel_10GHz_phases.csv</a></div><span>2 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_steering.csv" download data-size="1228">panel_10GHz_steering.csv</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Phased%20Array%20Antenna/10%20GHz%20example/panel_10GHz_top.gbr" download data-size="1669">panel_10GHz_top.gbr</a></div><span>2 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="how">
+    <div class="wrap">
+      <h2>How it steers</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <ul class="steps" style="margin-top:0">
+            <li>Every patch sends a wave. All waves add up in the direction where they arrive in step. That is the beam.</li>
+            <li>If each patch sends a little later than its neighbour, that direction leans to one side. With patches half a wavelength apart, a step of 90° points the beam 30° away from straight ahead.</li>
+            <li>Only the phases change, so the beam jumps to a new place in far less than a thousandth of a second.</li>
+            <li>Seen from the side, the panel looks smaller. The gain drops when the beam is steered, here by 0.7 dB at 30° and 4 dB at 60°.</li>
+            <li>With patches too far apart, the waves are also in step in a second direction, and a second beam appears.</li>
+            <li>It takes many patches to replace a dish. The gain of a 60 cm dish at 12 GHz needs about 1200 of them.</li>
+          </ul>
+        </div>
+        <figure>
+          <div>
+            <svg viewBox="0 0 380 236" width="560" height="348" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Eight patches in a row. Each one sends a quarter of a period later than its neighbour on the left. The circular waves of all patches touch one straight line that leans to the right, and the beam leaves at right angles to it, 30 degrees beside straight ahead">
+              <path d="M-4.6 21.0A168.0 168.0 0 0 1 197.5 137.7M38.0 39.4A149.0 149.0 0 0 1 217.2 142.9M80.6 57.9A130.0 130.0 0 0 1 237.0 148.2M123.1 76.3A111.0 111.0 0 0 1 256.7 153.4M165.7 94.7A92.0 92.0 0 0 1 276.4 158.6M208.3 113.2A73.0 73.0 0 0 1 296.2 163.9M250.9 131.6A54.0 54.0 0 0 1 315.9 169.1M293.5 150.0A35.0 35.0 0 0 1 335.6 174.4" fill="none" stroke="currentColor" stroke-width="1" opacity="0.45"/>
+              <rect x="17" y="189" width="304" height="10" fill="#7fa88c"/><rect x="25.0" y="184" width="22" height="5" fill="#d9833f"/><text x="36.0" y="215" text-anchor="middle">0°</text><rect x="63.0" y="184" width="22" height="5" fill="#d9833f"/><text x="74.0" y="215" text-anchor="middle">−90°</text><rect x="101.0" y="184" width="22" height="5" fill="#d9833f"/><text x="112.0" y="215" text-anchor="middle">−180°</text><rect x="139.0" y="184" width="22" height="5" fill="#d9833f"/><text x="150.0" y="215" text-anchor="middle">−270°</text><rect x="177.0" y="184" width="22" height="5" fill="#d9833f"/><text x="188.0" y="215" text-anchor="middle">0°</text><rect x="215.0" y="184" width="22" height="5" fill="#d9833f"/><text x="226.0" y="215" text-anchor="middle">−90°</text><rect x="253.0" y="184" width="22" height="5" fill="#d9833f"/><text x="264.0" y="215" text-anchor="middle">−180°</text><rect x="291.0" y="184" width="22" height="5" fill="#d9833f"/><text x="302.0" y="215" text-anchor="middle">−270°</text>
+              <path d="M88.8 20.5L346.9 169.5" stroke="var(--line-1)" stroke-width="2.6" fill="none"/>
+              <path d="M169.0 178.0L263.5 14.3" stroke="var(--line-2)" stroke-width="3" fill="none"/><path d="M267.0 8.3L256.2 17.0L264.8 22.0z" fill="var(--line-2)"/>
+              <path d="M169.0 178V28" stroke="currentColor" stroke-width="1" stroke-dasharray="4 3" fill="none"/><path d="M169.0 60A118 118 0 0 1 228.0 75.8" stroke="currentColor" stroke-width="1" fill="none"/>
+              <text x="196.0" y="57">30°</text><text x="275.0" y="18.3">beam</text><text x="82.8" y="12.5">all waves in step</text><text x="17" y="233">phase of each patch</text>
+            </svg>
+          </div>
+          <figcaption class="fine" style="margin-top:0.75rem">One row of the panel, seen from the side.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Design your own panel</h2>
+      <p class="intro">Enter a frequency, the number of patches and a board. The calculator finds the patches, with the effect that all of them have on each other. Then point the beam and see what changes.</p>
+      <div class="calc">
+        <form id="array-form">
+          <div class="field">
+            <label for="freq">Design frequency (GHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="freq-help" />
+            <small id="freq-help">1 to 40 GHz.</small>
+          </div>
+          <div class="fields" style="margin-bottom:-0.9rem">
+            <div class="field"><label for="nx">Patches in a row</label><input id="nx" type="text" inputmode="numeric" value="8" autocomplete="off" aria-describedby="nx-help" /><small id="nx-help">2 to 64.</small></div>
+            <div class="field"><label for="ny">Rows</label><input id="ny" type="text" inputmode="numeric" value="8" autocomplete="off" /></div>
+          </div>
+          <div class="field">
+            <label for="step">From patch to patch (mm)</label>
+            <input id="step" type="text" inputmode="decimal" value="15" autocomplete="off" aria-describedby="step-help" />
+            <small id="step-help">Follows the frequency at half a wavelength until you enter your own. Wider gives more gain, but sooner a second beam.</small>
+          </div>
+          <div class="field">
+            <label for="board">Board</label>
+            <select id="board">
+              <option value="RO4003C" selected>RO4003C (3.55)</option>
+              <option value="RT/duroid 5880">RT/duroid 5880 (2.2)</option>
+              <option value="FR-4">FR-4 (4.3)</option>
+              <option value="">Other</option>
+            </select>
+          </div>
+          <div class="field" id="f-eps" hidden>
+            <label for="eps">Dielectric constant</label>
+            <input id="eps" type="text" inputmode="decimal" value="3.55" autocomplete="off" />
+          </div>
+          <div class="field" id="f-tan" hidden>
+            <label for="tan">Loss tangent</label>
+            <input id="tan" type="text" inputmode="decimal" value="0.0027" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="h">Thickness of the board (mm)</label>
+            <input id="h" type="text" inputmode="decimal" value="1.524" autocomplete="off" aria-describedby="h-help" />
+            <small id="h-help"></small>
+          </div>
+          <div class="field">
+            <label for="side">Side lobes</label>
+            <select id="side" aria-describedby="side-help">
+              <option value="0" selected>All patches alike, most gain</option>
+              <option value="20">20 dB down</option>
+              <option value="25">25 dB down</option>
+              <option value="30">30 dB down</option>
+              <option value="35">35 dB down</option>
+            </select>
+            <small id="side-help">Lower side lobes need weaker patches at the edges.</small>
+          </div>
+          <div class="field">
+            <label for="bits">Phase shifters</label>
+            <select id="bits" aria-describedby="bits-help">
+              <option value="0" selected>Any phase</option>
+              <option value="6">6 bits, steps of 5.6°</option>
+              <option value="5">5 bits, steps of 11.25°</option>
+              <option value="4">4 bits, steps of 22.5°</option>
+              <option value="3">3 bits, steps of 45°</option>
+              <option value="2">2 bits, steps of 90°</option>
+            </select>
+            <small id="bits-help">Coarse steps add side lobes and cost some gain.</small>
+          </div>
+          <div class="fields" style="margin-bottom:-0.9rem">
+            <div class="field"><label for="noise">Noise figure (dB)</label><input id="noise" type="text" inputmode="decimal" value="2" autocomplete="off" aria-describedby="noise-help" /><small id="noise-help">Of the receivers, for <span style="white-space:nowrap">G/T</span>.</small></div>
+            <div class="field"><label for="power">Power per patch (dBm)</label><input id="power" type="text" inputmode="decimal" value="20" autocomplete="off" aria-describedby="power-help" /><small id="power-help">Of the strongest one, for EIRP.</small></div>
+          </div>
+          <p class="problem" id="array-problem" role="status"></p>
+          <p class="fine" id="o-state" role="status" style="min-height:3.2em"></p>
+        </form>
+        <div>
+          <div id="array-out" hidden>
+            <div class="chamber" id="array-stage">
+              <div class="viewer" id="array-view" data-yaw="-30" data-pitch="24" data-zoom="2" data-label="The panel you designed, with its beam"></div>
+            </div>
+            <div class="results">
+              <div>
+                <h3>Point the beam</h3>
+                <div class="field slider"><label for="theta">Angle from straight ahead: <output id="theta-out" for="theta"></output></label><input id="theta" type="range" min="0" max="75" step="1" value="30" /></div>
+                <div class="field slider"><label for="phi">Direction: <output id="phi-out" for="phi"></output></label><input id="phi" type="range" min="-180" max="180" step="1" value="0" aria-describedby="phi-help" /><small id="phi-help">0° is along the rows, 90° across them.</small></div>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Phase along a row</th><td id="s-x"></td></tr>
+                    <tr><th scope="row">Phase across the rows</th><td id="s-y"></td></tr>
+                  </tbody>
+                </table>
+                <p class="fine" style="margin-top:0.5rem">Minus means that the next patch sends later.</p>
+              </div>
+              <div>
+                <h3>Gain over the whole sky</h3>
+                <canvas id="sky" width="720" height="720" role="img" aria-label="Map of the sky in front of the panel. Dark is strong. The sliders do the same as a click on the map" style="display:block;width:100%;max-width:21rem;height:auto;aspect-ratio:1/1;cursor:crosshair;touch-action:pan-y"></canvas>
+                <p class="fine" style="margin-top:0.5rem">Straight ahead is in the middle, the horizon at the edge. Click on the map to point the beam there. The faintest colour is 40 dB below the beam.</p>
+              </div>
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Panel</th><td id="s-size"></td></tr>
+                    <tr><th scope="row">Patch</th><td id="s-patch"></td></tr>
+                    <tr><th scope="row">From patch to patch</th><td id="s-step"></td></tr>
+                    <tr><th scope="row">Feed pin</th><td id="s-pin"></td></tr>
+                    <tr><th scope="row">Place of the pin</th><td id="s-feed"></td></tr>
+                    <tr><th scope="row">Opening in the ground plane</th><td id="s-hole"></td></tr>
+                    <tr><th scope="row">S11 below −10 dB</th><td id="r-band"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>What to expect from this beam</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Gain</th><td id="r-gain"></td></tr>
+                    <tr><th scope="row">Lost by steering</th><td id="r-loss"></td></tr>
+                    <tr><th scope="row">Beam width</th><td id="r-width"></td></tr>
+                    <tr><th scope="row">Strongest other lobe</th><td id="r-side"></td></tr>
+                    <tr><th scope="row">S11, all patches on</th><td id="r-s11"></td></tr>
+                    <tr><th scope="row">Second beam</th><td id="r-second"></td></tr>
+                    <tr><th scope="row">G/T</th><td id="r-gt"></td></tr>
+                    <tr><th scope="row">EIRP</th><td id="r-eirp"></td></tr>
+                    <tr><th scope="row">Dish with the same gain</th><td id="r-dish"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>Cut through the beam</h3>
+                <div id="array-cut"></div>
+                <p class="fine" style="margin-top:0.5rem">In the plane of steering, 0° is straight ahead. Across it, 0° is the beam.</p>
+              </div>
+              <div>
+                <h3>Gain when steered</h3>
+                <div id="array-scan"></div>
+              </div>
+              <div>
+                <h3>S11 when steered</h3>
+                <div id="array-match"></div>
+              </div>
+              <div>
+                <h3>S11 over frequency, straight ahead</h3>
+                <div id="array-s11"></div>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="dxf">Download board drawing (DXF)</button>
+              <button class="button" type="button" id="csv">Download phases for this beam (CSV)</button>
+            </div>
+            <p class="fine" style="margin-top:0.75rem">For Gerber and drill files, STEP models and CST macros, use the Python tool.</p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: the spectral method of moments solves one patch with its feed pin in an endless panel. That includes the effect of all patches on each other and the waves that run along the board. The panel is the pattern of that patch times the sum over all patches. As a check, the finished 10 GHz patch was simulated with finite elements. S11 was −29 dB at 10 GHz, agreed within 0.3 dB at four frequencies beside it, and within 1 dB with the beam steered along the rows up to 60°. A complete 8 × 8 panel, solved with all its patches and edges, has the same gain within 0.15 dB up to 30°. It has 0.4 dB less at 45° and 0.8 dB less at 60°. G/T counts the sky as 30 K. Errors of the phase shifters, the lines behind the panel, its frame and a cover are left out.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>From the files to a board</h2>
+      <ol class="steps">
+        <li>Send the Gerber and drill files from the Python tool to a board maker, and order the board material and thickness from the table. The dielectric constant matters: 1% more puts the frequency about half a percent lower.</li>
+        <li>The front has the patches, the back is the ground plane. Every patch has a plated pin that leaves through a round opening in the ground plane. Pin and opening carry on as a 50 Ω coaxial line.</li>
+        <li>For a first test, make a small panel and solder a coaxial connector behind every patch. S11 in the table counts with all patches on. One patch alone measures differently, because its neighbours are silent.</li>
+        <li>For a complete antenna, put the phase shifters and amplifiers on a second board behind the first. There are chips that feed four or eight patches each.</li>
+        <li>This panel has linear polarisation along the rows. Many satellites need circular polarisation, most of those in Ka-band among them. That takes a second pin per patch, turned by 90° and fed a quarter of a period later.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="use">
+    <div class="wrap">
+      <h2>How to use the files</h2>
+      <div class="columns" style="margin-top:1.25rem">
+        <div>
+          <h3>Python tool</h3>
+          <ol class="steps">
+            <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+            <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python phased_array_tool.py</code>.</li>
+            <li>Enter the frequency, the number of patches, the board and the beam, and press <strong>Calculate</strong>.</li>
+            <li>Press <strong>Export...</strong> for the STEP and STL models, the DXF, Gerber and drill files, the CST macros, the phases and the curves (CSV).</li>
+          </ol>
+        </div>
+        <div>
+          <h3>CST Studio Suite</h3>
+          <ol class="steps">
+            <li>Open a new, empty Microwave Studio project, then open a macro in the VBA editor and run it.</li>
+            <li><code>_cell_cst.bas</code> builds one patch in an endless panel. Its parameters <code>theta</code> and <code>phi</code> steer the beam.</li>
+            <li><code>_panel_cst.bas</code> builds the whole panel with a 50 Ω port behind every patch and the phases of your beam.</li>
+            <li>On Windows, <strong>Construct in CST</strong> in the Python tool builds the whole panel directly. It needs <code>pip install pywin32</code>.</li>
+          </ol>
+          <p class="callout">The macros and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20phased%20array">send the message by email</a>.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured gain, patterns and S11.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=4"></script>
+<script src="assets/viewer.js?v=3"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/array-antenna.js?v=1"></script>
+<script src="assets/array-shape.js?v=1"></script>
+<script src="assets/array.js?v=1"></script>
+</body>
+</html>

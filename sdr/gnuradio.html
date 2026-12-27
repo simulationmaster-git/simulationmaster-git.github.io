@@ -123,7 +123,7 @@
         <p>Radio amateurs send short texts and positions as bursts of two tones. The International Space Station repeats them for everyone below. The project finds the bursts, throws away the damaged ones and shows sender, position and text. It also keeps them in a file.</p>
         <p>The channel list has the Space Station and the ground channels of Europe, the Americas and Australia. In December 2026 the Space Station used 437.825&nbsp;MHz, while its radio was still being tested. <a href="https://www.ariss.org/current-status-of-iss-stations.html">ARISS</a> posts the current state.</p>
         <h3>You need</h3>
-        <p>An upright dipole outside, with arms of 16&nbsp;cm for 437&nbsp;MHz or 49&nbsp;cm for 145&nbsp;MHz.</p>
+        <p>An upright dipole outside, with arms of 16&nbsp;cm for 437&nbsp;MHz or 49&nbsp;cm for 145&nbsp;MHz. A <a href="../YAGI.html">Yagi</a> that you turn by hand hears the Space Station better.</p>
         <h3>Try this</h3>
         <p>Begin with a ground channel, where something passes by all day near most towns. For the Space Station, look up a pass that climbs above 30 degrees. As it flies over, the bursts slide from right to left through the picture: that is the Doppler effect.</p>
         <div class="row"><a class="button small" href="gnuradio/packet-radio/packet_radio.grc" download>Download</a><a class="button plain small" href="gnuradio/packet-radio/packet_radio_demo.grc" download>Download the demo</a></div>
@@ -140,7 +140,7 @@
         <h2>Meteor counter</h2>
         <p>A meteor leaves a trail that reflects radio waves. GRAVES, a French radar that watches objects in space, sends a steady signal on 143.050&nbsp;MHz. In most of Europe it is below the horizon, so you only hear it when something in the sky reflects it. A meteor sounds like a short ping. The project counts them and writes the time, length, strength and pitch of each echo to a CSV file.</p>
         <h3>You need</h3>
-        <p>A dipole outside with arms of 50&nbsp;cm, or better a small Yagi, aimed at the sky over southern France. Outside Europe, type in another steady transmitter that is too far away to hear directly.</p>
+        <p>A dipole outside with arms of 50&nbsp;cm, or better a small <a href="../YAGI.html#calculator">Yagi</a>, aimed at the sky over southern France. Outside Europe, type in another steady transmitter that is too far away to hear directly.</p>
         <h3>Try this</h3>
         <p>Leave it on overnight. Most meteors come between midnight and noon, when your side of the Earth faces forward. Echoes of more than eight seconds are listed as aircraft and not counted.</p>
         <div class="row"><a class="button small" href="gnuradio/meteor-echoes/meteor_echoes.grc" download>Download</a><a class="button plain small" href="gnuradio/meteor-echoes/meteor_echoes_demo.grc" download>Download the demo</a></div>

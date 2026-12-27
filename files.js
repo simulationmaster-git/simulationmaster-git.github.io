@@ -20,6 +20,7 @@
   var TYPES = {
     stp: 'STEP 3D model', step: 'STEP 3D model', stl: '3D mesh', dxf: 'Drawing (DXF)',
     pdf: 'Drawing (PDF)',
+    gbr: 'Board layer (Gerber)', drl: 'Drill file (Excellon)',
     cst: 'CST Studio Suite project', bas: 'CST macro', ffs: 'CST far-field source', nec: 'NEC-2 model',
     sldasm: 'SolidWorks assembly', sldprt: 'SolidWorks part', slddrw: 'SolidWorks drawing',
     s1p: 'Touchstone S-parameters', s2p: 'Touchstone S-parameters', csv: 'Data (CSV)',
