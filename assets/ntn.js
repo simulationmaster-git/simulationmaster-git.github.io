@@ -120,13 +120,13 @@
     if (paused) { before = 0; return; }
     if (before) clock += Math.min(100, time - before) / 1000 * SPEED;
     before = time;
-    show();
+    if (parts) show();
     requestAnimationFrame(step);
   }
   function toggle() {
     paused = !paused;
     box.title = paused ? 'Click to go on' : 'Click to pause';
-    show();
+    if (parts) show();
     if (!paused) requestAnimationFrame(step);
   }
 
@@ -137,6 +137,5 @@
   box.title = 'Click to pause';
   box.addEventListener('click', toggle);
   box.addEventListener('keydown', function (e) { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); toggle(); } });
-  if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) toggle();       // stands still until it is clicked
-  else requestAnimationFrame(step);
+  requestAnimationFrame(step);                               // it moves on every device, also on one that asks for less motion: a click stops it
 })(typeof window !== 'undefined' ? window : globalThis);
