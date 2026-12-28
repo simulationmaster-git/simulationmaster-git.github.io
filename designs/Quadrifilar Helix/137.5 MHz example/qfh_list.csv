@@ -1,0 +1,24 @@
+part,mm,remark
+small loop: height,687.0,from the middle of the upper arms to the middle of the lower arm
+small loop: width,302.3,from middle to middle
+small loop: wire in one piece,2234.4,both ends at the top; 6.4 mm away from the middle of the mast
+small loop: bend 1,141.3,from one end of the straight wire to the middle of the bend
+small loop: bend 2,969.5,from one end of the straight wire to the middle of the bend
+small loop: bend 3,1264.9,from one end of the straight wire to the middle of the bend
+small loop: bend 4,2093.1,from one end of the straight wire to the middle of the bend
+small loop: upper arms,144.7,two pieces; if made of pipe with elbows; from the end to the middle of the corner
+small loop: sides,835.1,two pieces; along the pipe; from corner to corner
+small loop: lower arm,302.3,one piece; from corner to corner
+large loop: height,723.0,from the middle of the upper arms to the middle of the lower arm
+large loop: width,318.1,from middle to middle
+large loop: wire in one piece,2353.9,both ends at the top; 6.4 mm away from the middle of the mast
+large loop: bend 1,149.2,from one end of the straight wire to the middle of the bend
+large loop: bend 2,1021.3,from one end of the straight wire to the middle of the bend
+large loop: bend 3,1332.6,from one end of the straight wire to the middle of the bend
+large loop: bend 4,2204.7,from one end of the straight wire to the middle of the bend
+large loop: upper arms,152.7,two pieces; if made of pipe with elbows; from the end to the middle of the corner
+large loop: sides,878.9,two pieces; along the pipe; from corner to corner
+large loop: lower arm,318.1,one piece; from corner to corner
+mast: hole for the small loop,674.9,from the top edge of a mast of 40 mm to the middle of the hole; with the printed head
+mast: hole for the large loop,710.9,from the top edge of a mast of 40 mm to the middle of the hole; with the printed head
+radius of the corners,16.0,to the middle of the wire

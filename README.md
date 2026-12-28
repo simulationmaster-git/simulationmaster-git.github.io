@@ -10,10 +10,12 @@ This repository is a GitHub Pages user site. Files in the repository root are se
 
 | Design | Page | What you get |
 |--------|------|--------------|
+| Simple antennas | `SIMPLE.html` | Calculator for ground plane, dipole, J-pole and collinear antennas from bare or insulated wire, a Python designer, and four examples |
 | Standard gain horn | `SGH.html` | X-band horn on a WR-90 flange, and a horn calculator |
 | 2.4 GHz patch antenna | `PATCH.html` | Inset-fed patch with an SMA connector, and a patch calculator |
 | Slotted waveguide antenna | `SLOT.html` | Slot calculator, and Python and MATLAB designers that build an edge-slotted waveguide in CST |
 | Helical antenna | `HELIX.html` | Calculator with a method-of-moments solver, a Python designer, and a 2.4 GHz example with a printable holder |
+| Quadrifilar helix antenna | `QFH.html` | Calculator for the satellite antenna with two loops, a Python designer, and a 137.5 MHz example with a printable head |
 | Cassegrain antenna | `CASSEGRAIN.html` | Calculator with physical optics and an ITU sidelobe check, a Python designer, and a 4.5 m example for 14 GHz |
 | Yagi antenna | `YAGI.html` | Calculator with a method-of-moments solver, a Python designer, and a 437 MHz example with printable holders |
 | Flat panel phased array | `ARRAY.html` | Calculator with a full-wave solver and beam steering, a Python designer, and a 10 GHz example with files for the board maker |
@@ -38,7 +40,7 @@ Listed on `Software.html`, linked from the home page.
 
 ## Calculators
 
-`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The antenna calculators are on the design pages: `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html` and `ARRAY.html`.
+`Calculators.html` runs in the browser: link budget, receiver noise figure, power density and field strength, dish antenna, microstrip, rectangular waveguide, waveguide modes (rectangular and circular), coaxial line, VSWR and return loss, matching network, attenuator, power units and wavelength. The antenna calculators are on the design pages.
 
 ## Modulation
 
@@ -55,7 +57,7 @@ Listed on `Software.html`, linked from the home page.
 ## Repository contents
 
 - `index.html`: home page
-- `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html`, `FSS.html`: design pages
+- `SIMPLE.html`, `SGH.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `QFH.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html`, `FSS.html`: design pages
 - `Software.html`: software tools page
 - `Calculators.html`: RF calculators
 - `Modulation.html`: modulation comparison
@@ -69,6 +71,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/slot-array.js`: formulas for the slotted waveguide calculator, the same as in the Python designer; `slot.js` connects them to the page
 - `assets/helix-antenna.js`, `assets/cassegrain-antenna.js`: solvers for the helix and the Cassegrain, the same as in the Python designers. They run in a background thread. `helix-shape.js` makes the shapes of the helix, `helix.js` and `cassegrain.js` connect everything to the pages
 - `assets/yagi-antenna.js`, `assets/array-antenna.js`: solvers for the Yagi and the phased array, the same as in the Python designers. `yagi-shape.js` and `array-shape.js` make their shapes and files, `yagi.js` and `array.js` connect everything to the pages
+- `assets/wire-solver.js`: currents on bare and insulated wires, for the simple antennas and the quadrifilar helix. `simple-antennas.js` and `qfh-antenna.js` find the sizes with it, the same as the Python designers. `wire-shape.js`, `simple-shape.js` and `qfh-shape.js` make the shapes and files, `simple.js` and `qfh.js` connect everything to the pages
 - `assets/fss-surface.js`: solver for frequency selective surfaces, the same as in the Python designer. `fss-shape.js` makes the shapes, waves and drawings, `fss.js` connects them to the page
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
@@ -89,11 +92,13 @@ Listed on `Software.html`, linked from the home page.
 
 **Add a page.** List its address in `sitemap.xml`, so that search engines find it.
 
-**Add simulation results.** `PATCH.html`, `SLOT.html`, `HELIX.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html` and `FSS.html` contain a commented-out Results section to fill in.
+**Add simulation results.** `SIMPLE.html`, `PATCH.html`, `SLOT.html`, `HELIX.html`, `QFH.html`, `CASSEGRAIN.html`, `YAGI.html`, `ARRAY.html` and `FSS.html` contain a commented-out Results section to fill in.
 
 ## Contact
 
-Questions, corrections or ideas for a new design: sdm.simulation@gmail.com
+Show what you built, ask a question or suggest a design in the [discussions](https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions). Or write to sdm.simulation@gmail.com
+
+The pages link to the categories Show and tell and Q&A. If you rename or delete one of them, change the links in the section "Built one?" of the design pages and in the section Contact of the home page.
 
 ## Disclaimer
 

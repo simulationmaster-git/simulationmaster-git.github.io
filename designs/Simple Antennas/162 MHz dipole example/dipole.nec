@@ -1,0 +1,12 @@
+CM Dipole antenna for 162 MHz, wire of 4 mm.  Written by simple_antennas_tool.py
+CM The antenna stands along z in free space.
+CE
+GW 1,41,0.000000,0.000000,-0.438259,0.000000,0.000000,0.438259,0.002000
+GE 0
+LD 5,0,0,0,5.8e+07
+EX 0,1,21,0,1.0,0.0
+FR 0,1,0,0,162,0
+RP 0,91,8,1000,0.0,0.0,2.0,45.0
+FR 0,25,0,0,142.56,1.62
+RP 0,1,1,1000,90.0,0.0,1.0,1.0
+EN

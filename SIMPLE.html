@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Simple antennas: ground plane, dipole, J-pole and collinear | Antenna Lab</title>
+  <meta name="description" content="Free calculator for antennas made of wire: ground plane, dipole, J-pole and collinear. Lengths for bare or insulated wire at 868, 915, 1090, 162, 433 MHz and any other frequency from 50 to 3000 MHz, with SWR, gain, printable parts and a Python tool." />
+  <link rel="canonical" href="https://openantennalab.com/SIMPLE.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Simple antennas: ground plane, dipole, J-pole and collinear | Antenna Lab" />
+  <meta property="og:description" content="Free calculator for antennas made of wire: ground plane, dipole, J-pole and collinear. Lengths for bare or insulated wire at 868, 915, 1090, 162, 433 MHz and any other frequency from 50 to 3000 MHz, with SWR, gain, printable parts and a Python tool." />
+  <meta property="og:url" content="https://openantennalab.com/SIMPLE.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Simple antennas</p>
+      <h1>Simple antennas</h1>
+      <p class="lead">Four antennas you can make from a piece of wire: ground plane, dipole, J-pole and collinear. Choose what you want to receive or send, and the calculator gives you every length for the wire you have.</p>
+      <div class="actions">
+        <a class="button" href="#calculator">Find your lengths</a>
+        <a class="button quiet" href="#files-section">Download files</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="simple" data-yaw="-24" data-pitch="7" data-label="Ground plane, dipole, J-pole and collinear antenna for 868 MHz side by side, 134, 161, 249 and 483 mm high">
+        <img src="assets/img/simple.webp" alt="Ground plane, dipole, J-pole and collinear antenna for 868 MHz side by side, 134, 161, 249 and 483 mm high" />
+      </div>
+      <div class="controls" data-controls="simple" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Front</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="choose">
+    <div class="wrap">
+      <h2>Which one to build</h2>
+      <p class="intro">All four stand upright and work in every direction around them. The picture above shows them at the same scale, for 868&nbsp;MHz. If this is your first antenna, build the ground plane.</p>
+      <div class="columns" style="margin-top:1.5rem">
+        <div>
+          <table>
+            <thead><tr><th scope="col">Antenna</th><th scope="col">Gain</th><th scope="col">Height at 868&nbsp;MHz</th><th scope="col">Works over</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ground plane</th><td>1.9&nbsp;dBi</td><td>13&nbsp;cm</td><td>16%</td></tr>
+              <tr><th scope="row">Dipole</th><td>2.1&nbsp;dBi</td><td>16&nbsp;cm</td><td>10%</td></tr>
+              <tr><th scope="row">J-pole</th><td>2.2&nbsp;dBi</td><td>25&nbsp;cm</td><td>5%</td></tr>
+              <tr><th scope="row">Collinear, 2 parts</th><td>5.0&nbsp;dBi</td><td>48&nbsp;cm</td><td>6%</td></tr>
+              <tr><th scope="row">Collinear, 4 parts</th><td>6.1&nbsp;dBi</td><td>89&nbsp;cm</td><td>7%</td></tr>
+            </tbody>
+          </table>
+          <p class="fine" style="margin-top:0.75rem">Gain towards the horizon. The last column is the width of the frequency range with an SWR below 2 and at most 1&nbsp;dB less gain. A narrow range means that the lengths have to be right.</p>
+        </div>
+        <ul class="steps" style="margin-top:0;align-content:start">
+          <li><strong>Ground plane.</strong> One wire up and a few down, soldered to a socket. It works over a wide range, so small errors do not matter.</li>
+          <li><strong>Dipole.</strong> Two wires in one line. The cable has to leave square to them, so it needs an arm. Good in a window or on a balcony.</li>
+          <li><strong>J-pole.</strong> One piece of wire with two bends and nothing below, so it fits into a plastic tube. At 868&nbsp;MHz the cable has to sit in the right place to about a millimetre.</li>
+          <li><strong>Collinear.</strong> A J with more straight parts on top. It takes its gain from above and below and sends it to the horizon. Good for a high place with a wide view.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Find your lengths</h2>
+      <p class="intro">Choose the use, the antenna and your wire. The calculator works out the currents on the wires and finds the lengths that fit a 50&nbsp;Ω cable.</p>
+      <div class="calc">
+        <form id="simple-form">
+          <div class="field">
+            <label for="use">What for</label>
+            <select id="use">
+              <option value="1090" selected>Aircraft positions (1090 MHz)</option>
+              <option value="868" data-from="863" data-to="870">LoRa, Meshtastic: Europe (868 MHz)</option>
+              <option value="915" data-from="902" data-to="928">LoRa, Meshtastic: America (915 MHz)</option>
+              <option value="433.9" data-from="433.05" data-to="434.79">LoRa, remote controls (433 MHz)</option>
+              <option value="162">Ships, AIS (162 MHz)</option>
+              <option value="127" data-from="118" data-to="137">Aircraft voice (118 to 137 MHz)</option>
+              <option value="403" data-from="400" data-to="406">Weather balloons (403 MHz)</option>
+              <option value="98" data-from="88" data-to="108">FM radio (88 to 108 MHz)</option>
+              <option value="145" data-from="144" data-to="146">Amateur radio, 2 m (145 MHz)</option>
+              <option value="435" data-from="430" data-to="440">Amateur radio, 70 cm (435 MHz)</option>
+              <option value="2442" data-from="2400" data-to="2483">Wi-Fi, Bluetooth (2.4 GHz)</option>
+              <option value="own">My own frequency</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="freq">Frequency (MHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="1090" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="kind">Antenna</label>
+            <select id="kind">
+              <option value="0" selected>Ground plane</option>
+              <option value="1">Dipole</option>
+              <option value="2">J-pole</option>
+              <option value="3">Collinear</option>
+            </select>
+          </div>
+          <div class="field" id="f-parts" hidden>
+            <label for="parts">Straight parts</label>
+            <select id="parts"><option value="2" selected>2</option><option value="3">3</option><option value="4">4</option></select>
+          </div>
+          <div class="field">
+            <label for="cover">Wire</label>
+            <select id="cover" aria-describedby="cover-help">
+              <option value="bare" selected>Bare wire or rod</option>
+              <option value="pvc">With PVC insulation, like house wire</option>
+              <option value="pe">With polyethylene insulation</option>
+            </select>
+            <small id="cover-help">Insulated wire has to be 4 to 8% shorter.</small>
+          </div>
+          <div class="field">
+            <label for="wire">Thickness of the metal (mm)</label>
+            <input id="wire" type="text" inputmode="decimal" value="2" autocomplete="off" />
+          </div>
+          <div class="field" id="f-coat" hidden>
+            <label for="coat">Thickness with the insulation (mm)</label>
+            <input id="coat" type="text" inputmode="decimal" value="3.4" autocomplete="off" />
+          </div>
+          <div class="field" id="f-radials">
+            <label for="radials">Number of lower wires</label>
+            <input id="radials" type="text" inputmode="numeric" value="4" autocomplete="off" />
+          </div>
+          <div class="field" id="f-slope">
+            <label for="slope">Slope of the lower wires (°)</label>
+            <input id="slope" type="text" inputmode="decimal" value="45" autocomplete="off" aria-describedby="slope-help" />
+            <small id="slope-help">45° fits a 50&nbsp;Ω cable. Flat wires (0°) give an SWR of about 2.2.</small>
+          </div>
+          <div class="field" id="f-gap" hidden>
+            <label for="gap">Distance of the two wires (mm)</label>
+            <input id="gap" type="text" inputmode="decimal" value="10" autocomplete="off" aria-describedby="gap-help" />
+            <small id="gap-help">From middle to middle, at the lower end.</small>
+          </div>
+          <p class="problem" id="simple-problem" role="status"></p>
+        </form>
+        <div>
+          <div id="simple-out" hidden>
+            <div class="chamber" id="simple-stage">
+              <div class="viewer" id="simple-view" data-yaw="-28" data-pitch="10" data-label="The antenna you designed"></div>
+              <div class="controls" id="simple-look" role="group" aria-label="Views of the antenna" style="margin-bottom:0.4rem" hidden>
+                <button type="button" id="far" aria-pressed="true">Whole antenna</button>
+                <button type="button" id="near" aria-pressed="false">Lower end</button>
+              </div>
+            </div>
+            <div class="results">
+              <div>
+                <h3>What to build</h3>
+                <table>
+                  <thead><tr><th scope="col">Part</th><th scope="col">Length (mm)</th></tr></thead>
+                  <tbody id="cuts"></tbody>
+                </table>
+                <p class="fine" id="s-hint" style="margin-top:0.75rem"></p>
+              </div>
+              <div>
+                <h3>What to expect</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Height</th><td id="r-h"></td></tr>
+                    <tr><th scope="row">Gain towards the horizon</th><td id="r-g"></td></tr>
+                    <tr><th scope="row">Highest gain</th><td id="r-m"></td></tr>
+                    <tr><th scope="row">Around the antenna</th><td id="r-u"></td></tr>
+                    <tr><th scope="row">SWR</th><td id="r-s"></td></tr>
+                    <tr><th scope="row">SWR below 2</th><td id="r-2"></td></tr>
+                    <tr id="band" hidden><th scope="row"></th><td id="r-b"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>Pattern</h3>
+                <div id="simple-pattern"></div>
+              </div>
+              <div>
+                <h3>SWR over frequency</h3>
+                <div id="simple-swr"></div>
+              </div>
+              <div>
+                <h3>Gain over frequency</h3>
+                <div id="simple-gain"></div>
+              </div>
+              <div>
+                <h3>What the numbers mean</h3>
+                <p class="fine"><strong>Gain in dBi</strong> compares the antenna with one that sends evenly in all directions. With 6&nbsp;dB more, a signal reaches twice as far, as long as nothing stands in the way.</p>
+                <p class="fine" style="margin-top:0.6rem"><strong>SWR</strong> says how well the antenna fits the cable. 1 is perfect. An SWR of 2 loses 0.5&nbsp;dB and an SWR of 3 loses 1.2&nbsp;dB, which a receiver hardly notices. A transmitter should see less than 2.</p>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="list">Download list (CSV)</button>
+              <button class="button" type="button" id="part">Download clip for 3D printing (STL)</button>
+              <button class="button" type="button" id="nec">Download NEC file</button>
+              <button class="button" type="button" id="stl">Download antenna (STL)</button>
+            </div>
+            <p class="fine" id="s-note" style="margin-top:0.75rem"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: thin-wire method of moments with the losses of copper. The ends of a real wire and its insulation are included, which is why the lengths differ from the usual rule of a quarter of the wavelength. At 1090&nbsp;MHz that rule gives 69&nbsp;mm, and the ground plane antenna needs 62&nbsp;mm. A solver for the exact surface of the wires confirms it: the SWR is 1.1 with 62&nbsp;mm and 2.1 with 69&nbsp;mm. As a further check, NEC-2 gives the same gain within 0.1&nbsp;dB for ten antennas of all four kinds, and an SWR of at most 1.2 where this calculator has 1.0. The exact solver agrees within 3&nbsp;Ω for the ground plane and the J-pole, and finite element simulations of insulated wires within 0.3% in length. The socket, the cable, the ground and anything near the antenna are left out, and nobody has measured an antenna of this calculator yet.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>How to build them</h2>
+      <div class="columns" style="margin-top:1.5rem">
+        <article>
+          <h3>Ground plane</h3>
+          <div style="margin:1rem 0"><svg viewBox="0 0 300 226" width="435" height="328" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Ground plane antenna from the side. The upright wire is soldered into the pin of a panel socket. The lower wires go from the corners of the socket down at 45 degrees. All have the same length">
+              <path d="M150 112V16" stroke="#c06a35" stroke-width="4.5" stroke-linecap="round"/><path d="M132 118L64 186M168 118L236 186" stroke="#d8a93f" stroke-width="4.5" stroke-linecap="round"/>
+              <rect x="120" y="112" width="60" height="7" rx="1.5" fill="#9aa3b5"/><rect x="136" y="119" width="28" height="26" rx="2" fill="#c9a13d"/><path d="M136 125h28M136 131h28M136 137h28" stroke="#8a6d22" stroke-width="1"/><rect x="143" y="145" width="14" height="81" fill="#2f3542"/>
+              <path d="M156 16h24" stroke="currentColor" stroke-width="1" fill="none"/><path d="M174 16L174 112" stroke="currentColor" stroke-width="1.1" fill="none"/><path d="M174.0 16.0l-2.8 8.0l5.6 -0.0zM174.0 112.0l-2.8 -8.0l5.6 -0.0z"/><text x="182" y="66">length</text>
+              <path d="M116 108L50 174" stroke="currentColor" stroke-width="1.1" fill="none"/><path d="M116.0 108.0l-7.6 3.7l4.0 4.0zM50.0 174.0l3.7 -7.6l4.0 4.0z"/><path d="M128 114l-16-10M62 184l-16-14" stroke="currentColor" stroke-width="1" fill="none"/><text x="70" y="126" text-anchor="end">the same</text><text x="70" y="142" text-anchor="end">length</text>
+              <path d="M168 118h52M208 118a40 40 0 0 1-11.7 28.3" stroke="currentColor" stroke-width="1" fill="none"/><text x="214" y="138">45°</text><text x="104" y="90" text-anchor="end">socket</text><path d="M107 90L126 112" stroke="currentColor" stroke-width="1" fill="none"/><text x="162" y="216">50&nbsp;Ω cable</text>
+            </svg></div>
+          <ol class="steps" style="margin-top:0">
+            <li>Take a panel socket with four holes, type N or SMA. Solder the upright wire into its pin.</li>
+            <li>Bend a small eye into each lower wire and screw one into every corner, or solder them on. Bend them down to 45°.</li>
+            <li>Cut the upright wire to its length from the top of the socket, and the lower ones to the same length from its middle.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Dipole</h3>
+          <div style="margin:1rem 0"><svg viewBox="0 0 300 226" width="435" height="328" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Dipole on its holder. The two halves of the wire stand upright in a plastic holder with a gap between them. The inner conductor of the cable goes to the upper half and the screen to the lower half. The cable runs along the arm, square to the wire, with ferrite cores on it">
+              <rect x="84" y="94" width="216" height="38" fill="#cfa468"/><rect x="46" y="38" width="44" height="150" rx="2" fill="#e9e6dc" stroke="#9aa3b5"/>
+              <path d="M68 4V103M68 123V222" stroke="#c06a35" stroke-width="6"/><path d="M118 108H92L70 98" fill="none" stroke="#7a3a12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M118 118H92L70 128" fill="none" stroke="#6b7486" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/>
+              <circle cx="69" cy="98" r="4.4" fill="#d9dde5"/><circle cx="69" cy="128" r="4.4" fill="#d9dde5"/><rect x="116" y="105" width="184" height="16" rx="3" fill="#2f3542"/><path d="M134 98h17v30h-17zM154 98h17v30h-17zM174 98h17v30h-17z" fill="#565d6e"/>
+              <path d="M62 103H26M62 123H26M32 82V96M32 144V130" stroke="currentColor" stroke-width="1" fill="none"/><path d="M32 103l-2.8-8h5.6zM32 123l-2.8 8h5.6z"/><text x="4" y="117">gap</text><text x="80" y="18">upper half</text><text x="80" y="216">lower half</text><text x="98" y="60">holder</text><text x="134" y="90">ferrite cores</text><text x="206" y="146" dy="6">cable</text><text x="252" y="90">arm</text>
+            </svg></div>
+          <ol class="steps" style="margin-top:0">
+            <li>Print the holder. Push the two halves in from both ends until they meet the wall in the middle.</li>
+            <li>Solder the inner conductor of the cable to the upper half and the screen to the lower half.</li>
+            <li>Lead the cable away square to the wire, for at least the length of one half. Put a few clip-on ferrite cores over it, close to the antenna.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>J-pole</h3>
+          <div style="margin:1rem 0"><svg viewBox="0 0 324 240" width="470" height="348" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="Lower end of a J-pole. The wire comes down on the long side, turns at the bottom and goes up again on the short side. The cable is soldered on a little above the bottom: the inner conductor to the long side, the screen to the short side. A plastic clip keeps both sides apart">
+              <path d="M104 4V184Q104 200 120 200H136Q152 200 152 184V44" fill="none" stroke="#c06a35" stroke-width="6" stroke-linecap="round"/>
+              <rect x="92" y="78" width="72" height="24" rx="2" fill="#e9e6dc" stroke="#9aa3b5"/><path d="M104 78v24M152 78v24" stroke="#c06a35" stroke-width="6"/>
+              <path d="M125 184V172L106 160" fill="none" stroke="#7a3a12" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><path d="M131 184V172L150 160" fill="none" stroke="#6b7486" stroke-width="4.4" stroke-linejoin="round" stroke-linecap="round"/><circle cx="105" cy="160" r="4.4" fill="#d9dde5"/><circle cx="151" cy="160" r="4.4" fill="#d9dde5"/>
+              <rect x="120" y="182" width="16" height="58" rx="3" fill="#2f3542"/><path d="M113 206h30v14h-30zM113 223h30v14h-30z" fill="#565d6e"/>
+              <path d="M158 160h34M156 200h96M158 44h94" stroke="currentColor" stroke-width="1" fill="none"/><path d="M186 160L186 200" stroke="currentColor" stroke-width="1.1" fill="none"/><path d="M186.0 160.0l-2.8 8.0l5.6 -0.0zM186.0 200.0l-2.8 -8.0l5.6 -0.0z"/><path d="M246 44L246 200" stroke="currentColor" stroke-width="1.1" fill="none"/><path d="M246.0 44.0l-2.8 8.0l5.6 -0.0zM246.0 200.0l-2.8 -8.0l5.6 -0.0z"/><text x="194" y="184">cable</text><text x="254" y="126">short side</text>
+              <text x="94" y="20" text-anchor="end">long side,</text><text x="94" y="36" text-anchor="end">up to the top</text><text x="84" y="94" text-anchor="end">clip</text><text x="94" y="156" text-anchor="end">inner</text><text x="94" y="172" text-anchor="end">conductor</text><text x="160" y="146">screen</text><text x="106" y="227" text-anchor="end">ferrite cores</text>
+            </svg></div>
+          <ol class="steps" style="margin-top:0">
+            <li>Cut the wire and mark the two bends, measured from the end that becomes the short side. Bend it round a rod.</li>
+            <li>Print two clips. They keep the two sides apart and sit on a pole of wood or plastic, each with a cable tie.</li>
+            <li>Solder the inner conductor to the long side and the screen to the short side, both at the height in the list. Then put ferrite cores over the cable.</li>
+          </ol>
+        </article>
+        <article>
+          <h3>Collinear</h3>
+          <div style="margin:1rem 0"><svg viewBox="0 0 300 240" width="435" height="348" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="One hairpin of a collinear antenna from the side. The wire goes straight up, turns out, up a little, back, and goes straight up again. The bends have the numbers of the list">
+              <path d="M96 236V138Q96 130 104 130H198Q206 130 206 122V118Q206 110 198 110H104Q96 110 96 102V4" fill="none" stroke="#c06a35" stroke-width="6" stroke-linejoin="round"/>
+              <g fill="#fff" stroke="#1b2233" stroke-width="1"><circle cx="78" cy="138" r="9.5"/><circle cx="224" cy="136" r="9.5"/><circle cx="224" cy="104" r="9.5"/><circle cx="78" cy="102" r="9.5"/></g><g fill="#1b2233" text-anchor="middle"><text x="78" y="142.5">3</text><text x="224" y="140.5">4</text><text x="224" y="108.5">5</text><text x="78" y="106.5">6</text></g>
+              <text x="110" y="40">next straight part</text><text x="110" y="206">straight part, stands</text><text x="110" y="222">on the short J below</text><path d="M96 162L206 162" stroke="currentColor" stroke-width="1.1" fill="none"/><path d="M96.0 162.0l8.0 2.8l0.0 -5.6zM206.0 162.0l-8.0 2.8l0.0 -5.6z"/><path d="M206 140v28M96 140v28" stroke="currentColor" stroke-width="1" fill="none"/><text x="151" y="180" text-anchor="middle">hairpin</text>
+            </svg></div>
+          <ol class="steps" style="margin-top:0">
+            <li>Mark all bends on the straight wire first. Bend the J, then go up, hairpin by hairpin.</li>
+            <li>Every hairpin has the same length and stands out square to the plane of the two lower wires.</li>
+            <li>Fix it at the J like the J-pole, and hold the straight parts with more clips. The cable goes on in the same way.</li>
+          </ol>
+        </article>
+      </div>
+      <h3 style="margin-top:2.5rem">Tuning</h3>
+      <p style="margin-top:0.6rem;max-width:46em">Cut every open end about 2% too long. Measure the SWR with a NanoVNA, or with the <a href="sdr/gnuradio.html#match">antenna match project</a> and a receiver stick. Then shorten the wire until the lowest SWR is at your frequency. On a ground plane antenna, shorten all wires by the same amount. A plastic tube, or any plastic close to the wire, lowers the frequency, so measure the antenna in its final place.</p>
+    </div>
+  </section>
+
+  <section id="place">
+    <div class="wrap columns">
+      <div>
+        <h2>Where to put it</h2>
+        <ul class="steps">
+          <li><strong>Height comes first.</strong> These frequencies travel in straight lines. Over flat land, an antenna 2&nbsp;m up sees 6&nbsp;km far, and one 10&nbsp;m up sees 13&nbsp;km. No extra gain makes up for that.</li>
+          <li><strong>Keep the cable short.</strong> At 868&nbsp;MHz, 5&nbsp;m of thin RG-58 cable lose about half of the signal.</li>
+          <li><strong>More gain is not always better.</strong> The collinear antenna has a flat beam. On a hill or a tall roof, the people right below it get less than with a ground plane antenna.</li>
+          <li><strong>Mind the power limit.</strong> In many bands the rules limit what the antenna radiates, not what the transmitter puts out. With more gain, you may have to turn the transmitter down. Check the rules of your country.</li>
+          <li><strong>Stay away from power lines</strong> when you put an antenna up, and ask an electrician about lightning protection for one on the roof.</li>
+        </ul>
+      </div>
+      <div>
+        <h2>Try it with a receiver</h2>
+        <p style="margin-top:1rem">With a cheap receiver stick you can hear at once how good your antenna is. These pages run in the browser:</p>
+        <ul class="steps">
+          <li><a href="sdr/aircraft.html">Aircraft map</a>: build the antenna for 1090&nbsp;MHz and see how far it reaches in each direction.</li>
+          <li><a href="sdr/radio.html">Radio</a>: FM stations and the voice of pilots, with an antenna for 98 or 127&nbsp;MHz.</li>
+          <li><a href="sdr/spectrum.html">Spectrum</a>: compare two antennas on the same signal.</li>
+          <li><a href="sdr/satellites.html">Weather satellites</a>: they pass overhead, where these antennas hear little. Build the <a href="QFH.html">quadrifilar helix</a> for them.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">A Python tool that does the same as the calculator and saves more files, and one finished antenna of each kind.</p>
+        <p class="fine">The examples are a ground plane for aircraft positions, a dipole for ships, a J-pole for LoRa in Europe and a collinear antenna for LoRa in America. Each folder has the list of lengths, STEP and STL models, the part to print, and input files for CST and NEC-2.</p>
+        <h3 id="tool" style="margin-top:1.75rem">Python tool</h3>
+        <ol class="steps">
+          <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+          <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python simple_antennas_tool.py</code>.</li>
+          <li>Choose the antenna, enter the frequency and your wire, and press <strong>Calculate</strong>.</li>
+          <li>Press <strong>Export...</strong> for all files.</li>
+        </ol>
+        <h3 style="margin-top:1.75rem">CST Studio Suite</h3>
+        <ol class="steps">
+          <li>Open a new, empty Microwave Studio project.</li>
+          <li>Open the file ending in <code>_cst.bas</code> in the VBA macro editor and run it. It builds the antenna with a 50&nbsp;Ω port.</li>
+          <li>On Windows, <strong>Construct in CST</strong> in the Python tool does the same directly. It needs <code>pip install pywin32</code>.</li>
+        </ol>
+        <p class="callout">The macro and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20simple%20antennas">send the message by email</a>.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Simple Antennas/" data-zip="simple-antennas" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Simple%20Antennas/README.md" download data-size="6413">README.md</a></div><span>6 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/simple_antennas.py" download data-size="16312">simple_antennas.py</a></div><span>16 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/simple_antennas_export.py" download data-size="30296">simple_antennas_export.py</a></div><span>30 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/simple_antennas_tool.py" download data-size="14858">simple_antennas_tool.py</a></div><span>15 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/test_simple_antennas.py" download data-size="8853">test_simple_antennas.py</a></div><span>9 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/wire_solver.py" download data-size="9433">wire_solver.py</a></div><span>9 KB</span></li>
+          </ul>
+          <h3>Folder 1090 MHz ground plane example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane.nec" download data-size="648">ground plane.nec</a></div><span>648 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane.step" download data-size="33273">ground plane.step</a></div><span>32 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane.stl" download data-size="28484">ground plane.stl</a></div><span>28 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane_cst.bas" download data-size="8214">ground plane_cst.bas</a></div><span>8 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane_list.csv" download data-size="296">ground plane_list.csv</a></div><span>296 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane_pattern.csv" download data-size="1131">ground plane_pattern.csv</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/1090%20MHz%20ground%20plane%20example/ground%20plane_sweep.csv" download data-size="1264">ground plane_sweep.csv</a></div><span>1 KB</span></li>
+          </ul>
+          <h3>Folder 162 MHz dipole example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole.nec" download data-size="352">dipole.nec</a></div><span>352 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole.step" download data-size="11194">dipole.step</a></div><span>11 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole.stl" download data-size="7684">dipole.stl</a></div><span>8 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole_cst.bas" download data-size="5315">dipole_cst.bas</a></div><span>5 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole_holder.stl" download data-size="36684">dipole_holder.stl</a></div><span>36 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole_list.csv" download data-size="75">dipole_list.csv</a></div><span>75 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole_pattern.csv" download data-size="1125">dipole_pattern.csv</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/162%20MHz%20dipole%20example/dipole_sweep.csv" download data-size="1266">dipole_sweep.csv</a></div><span>1 KB</span></li>
+          </ul>
+          <h3>Folder 868 MHz J-pole example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole.nec" download data-size="772">j-pole.nec</a></div><span>772 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole.step" download data-size="18386">j-pole.step</a></div><span>18 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole.stl" download data-size="31884">j-pole.stl</a></div><span>31 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole_cst.bas" download data-size="6856">j-pole_cst.bas</a></div><span>7 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole_holder.stl" download data-size="11484">j-pole_holder.stl</a></div><span>11 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole_list.csv" download data-size="269">j-pole_list.csv</a></div><span>269 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole_pattern.csv" download data-size="1136">j-pole_pattern.csv</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/868%20MHz%20J-pole%20example/j-pole_sweep.csv" download data-size="1244">j-pole_sweep.csv</a></div><span>1 KB</span></li>
+          </ul>
+          <h3>Folder 915 MHz collinear example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear.nec" download data-size="1350">collinear.nec</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear.step" download data-size="71112">collinear.step</a></div><span>69 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear.stl" download data-size="143884">collinear.stl</a></div><span>141 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear_cst.bas" download data-size="15682">collinear_cst.bas</a></div><span>15 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear_holder.stl" download data-size="11484">collinear_holder.stl</a></div><span>11 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear_list.csv" download data-size="559">collinear_list.csv</a></div><span>559 B</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear_pattern.csv" download data-size="1138">collinear_pattern.csv</a></div><span>1 KB</span></li>
+            <li><div><a href="designs/Simple%20Antennas/915%20MHz%20collinear%20example/collinear_sweep.csv" download data-size="1269">collinear_sweep.csv</a></div><span>1 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="wrap">
+      <h2>Built one?</h2>
+      <p class="intro">Show it in the <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions/categories/show-and-tell">discussions on GitHub</a>. A photo and your measurements help the next builder more than any simulation. <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions/categories/q-a">Questions</a> are welcome there too.</p>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured SWR and pattern.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=4"></script>
+<script src="assets/viewer.js?v=3"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/wire-solver.js?v=1"></script>
+<script src="assets/simple-antennas.js?v=1"></script>
+<script src="assets/wire-shape.js?v=1"></script>
+<script src="assets/simple-shape.js?v=1"></script>
+<script src="assets/simple.js?v=1"></script>
+</body>
+</html>

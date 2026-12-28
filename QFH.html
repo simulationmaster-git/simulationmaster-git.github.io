@@ -1,0 +1,386 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quadrifilar helix antenna (QFH) for weather satellites | Antenna Lab</title>
+  <meta name="description" content="Free quadrifilar helix (QFH) calculator for weather satellites at 137 MHz, amateur satellites, GPS and any frequency from 50 to 3000 MHz. A solver in your browser finds both loops for pipe, wire or cable, with gain, axial ratio and SWR. With a printable head, a Python tool, and STEP, STL, NEC and CST files." />
+  <link rel="canonical" href="https://openantennalab.com/QFH.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Quadrifilar helix antenna (QFH) for weather satellites | Antenna Lab" />
+  <meta property="og:description" content="Free quadrifilar helix (QFH) calculator for weather satellites at 137 MHz, amateur satellites, GPS and any frequency from 50 to 3000 MHz. A solver in your browser finds both loops for pipe, wire or cable, with gain, axial ratio and SWR. With a printable head, a Python tool, and STEP, STL, NEC and CST files." />
+  <meta property="og:url" content="https://openantennalab.com/QFH.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs" aria-current="page">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html#designs">Designs</a> / Quadrifilar helix</p>
+      <h1>Quadrifilar helix antenna</h1>
+      <p class="lead">Two loops of copper pipe or wire round a mast, also called QFH. It sees the whole sky at once with circular polarisation, so it follows weather satellites from horizon to horizon without being turned. The calculator finds both loops for what you have at hand.</p>
+      <div class="actions">
+        <a class="button" href="#calculator">Find your sizes</a>
+        <a class="button quiet" href="#files-section">Download files</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="viewer" id="qfh" data-yaw="-32" data-pitch="14" data-label="Quadrifilar helix antenna for 137.5 MHz, 723 mm high and 318 mm wide, on a plastic mast">
+        <img src="assets/img/qfh.webp" alt="Quadrifilar helix antenna for 137.5 MHz, 723 mm high and 318 mm wide, on a plastic mast" />
+      </div>
+      <div class="controls" data-controls="qfh" role="group" aria-label="Views" hidden>
+        <button type="button" data-view="3d" aria-pressed="true">3D</button>
+        <button type="button" data-view="front" aria-pressed="false">Side</button>
+        <button type="button" data-view="top" aria-pressed="false">Top</button>
+        <button type="button" aria-pressed="true">Dimensions</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="how">
+    <div class="wrap">
+      <h2>How it works</h2>
+      <div class="columns" style="margin-top:1rem">
+        <div>
+          <p>Each loop is about one wavelength long. The large loop is a little too long for the frequency, and the small one a little too short. That puts their currents a quarter of a period apart, which is just what circular polarisation needs. So the antenna does without a phasing cable.</p>
+          <p style="margin-top:0.8rem">The sides wind half a turn round the mast. This joins the waves of both loops to one wide beam that points straight up.</p>
+        </div>
+        <div>
+          <table>
+            <thead><tr><th scope="col">Satellite above the horizon</th><th scope="col">Gain</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">90° (overhead)</th><td>4.8&nbsp;dBic</td></tr>
+              <tr><th scope="row">45°</th><td>3.5&nbsp;dBic</td></tr>
+              <tr><th scope="row">20°</th><td>1.2&nbsp;dBic</td></tr>
+              <tr><th scope="row">10°</th><td>−0.2&nbsp;dBic</td></tr>
+            </tbody>
+          </table>
+          <p class="fine" style="margin-top:0.75rem">For the usual shape, 0.44 times as wide as high. Waves with the wrong sense are at least 13&nbsp;dB weaker above the horizon.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="calculator">
+    <div class="wrap">
+      <h2>Find your sizes</h2>
+      <p class="intro">Enter the frequency and the pipe, wire or cable you have. The calculator works out the currents on both loops and changes their sizes until the wave that goes straight up is purely circular.</p>
+      <div class="calc">
+        <form id="qfh-form">
+          <div class="field">
+            <label for="use">What for</label>
+            <select id="use">
+              <option value="137.5" data-from="137.1" data-to="137.9" selected>Weather satellites (137.5 MHz)</option>
+              <option value="145.9" data-from="145.8" data-to="146">Amateur satellites, 2 m (145.9 MHz)</option>
+              <option value="436.5" data-from="435" data-to="438">Small satellites, 70 cm (436.5 MHz)</option>
+              <option value="1575.42">GPS, Galileo (1575.42 MHz)</option>
+              <option value="1621" data-from="1616" data-to="1626.5">Iridium (1621 MHz)</option>
+              <option value="own">My own frequency</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="freq">Frequency (MHz)</label>
+            <input id="freq" type="text" inputmode="decimal" value="137.5" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="cover">Made of</label>
+            <select id="cover" aria-describedby="cover-help">
+              <option value="bare" selected>Copper pipe or bare wire</option>
+              <option value="pvc">Wire or cable with PVC</option>
+              <option value="pe">Wire or cable with polyethylene</option>
+            </select>
+            <small id="cover-help">Coaxial cable works too. Its screen is the metal, its jacket the insulation.</small>
+          </div>
+          <div class="field">
+            <label for="wire">Thickness of the metal (mm)</label>
+            <input id="wire" type="text" inputmode="decimal" value="8" autocomplete="off" />
+          </div>
+          <div class="field" id="f-coat" hidden>
+            <label for="coat">Thickness with the insulation (mm)</label>
+            <input id="coat" type="text" inputmode="decimal" value="6" autocomplete="off" />
+          </div>
+          <div class="field">
+            <label for="ratio">Width over height</label>
+            <input id="ratio" type="text" inputmode="decimal" value="0.44" autocomplete="off" aria-describedby="ratio-help" />
+            <small id="ratio-help">0.25 to 0.7. A slimmer antenna hears more near the horizon and less overhead, and its SWR is higher.</small>
+          </div>
+          <div class="field">
+            <label for="bend">Radius of the corners (mm)</label>
+            <input id="bend" type="text" inputmode="decimal" value="16" autocomplete="off" aria-describedby="bend-help" />
+            <small id="bend-help">To the middle of the pipe. Elbows have about the thickness of the pipe.</small>
+          </div>
+          <div class="field">
+            <label for="mast">Diameter of the mast (mm)</label>
+            <input id="mast" type="text" inputmode="decimal" value="40" autocomplete="off" aria-describedby="mast-help" />
+            <small id="mast-help">A plastic tube. It only matters for the printed head.</small>
+          </div>
+          <div class="field">
+            <label for="hand">Polarisation</label>
+            <select id="hand" aria-describedby="hand-help">
+              <option value="0" selected>Right-hand circular</option>
+              <option value="1">Left-hand circular</option>
+            </select>
+            <small id="hand-help">All satellites in the list above need right-hand, or work with it.</small>
+          </div>
+          <p class="problem" id="qfh-problem" role="status"></p>
+        </form>
+        <div>
+          <div id="qfh-out" hidden>
+            <div class="chamber" id="qfh-stage">
+              <div class="viewer" id="qfh-view" data-yaw="-32" data-pitch="14" data-label="The antenna you designed"></div>
+              <div class="controls" id="qfh-look" role="group" aria-label="Views of the antenna" style="margin-bottom:0.4rem">
+                <button type="button" id="far" aria-pressed="true">Whole antenna</button>
+                <button type="button" id="near" aria-pressed="false">Where the cable goes</button>
+              </div>
+            </div>
+            <h3 style="margin-top:1.5rem;font-size:1.2rem">What to build</h3>
+            <table style="margin-top:0.5rem">
+              <thead><tr><th scope="col">Part</th><th scope="col">Small loop</th><th scope="col">Large loop</th></tr></thead>
+              <tbody id="cuts"></tbody>
+            </table>
+            <p class="fine" id="s-hint" style="margin-top:0.75rem"></p>
+            <div class="results">
+              <div>
+                <h3>What to expect</h3>
+                <table>
+                  <tbody>
+                    <tr><th scope="row">Gain straight up</th><td id="r-z"></td></tr>
+                    <tr><th scope="row">45° above the horizon</th><td id="r-45"></td></tr>
+                    <tr><th scope="row">20° above the horizon</th><td id="r-20"></td></tr>
+                    <tr><th scope="row">10° above the horizon</th><td id="r-10"></td></tr>
+                    <tr><th scope="row">Beam width</th><td id="r-w"></td></tr>
+                    <tr><th scope="row">Gain straight down</th><td id="r-k"></td></tr>
+                    <tr><th scope="row">SWR</th><td id="r-s"></td></tr>
+                    <tr><th scope="row">SWR below 2</th><td id="r-2"></td></tr>
+                    <tr id="band" hidden><th scope="row"></th><td id="r-b"></td></tr>
+                    <tr><th scope="row">Axial ratio below 3&nbsp;dB</th><td id="r-3"></td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <div>
+                <h3>Pattern</h3>
+                <div id="qfh-pattern"></div>
+              </div>
+              <div>
+                <h3>SWR over frequency</h3>
+                <div id="qfh-swr"></div>
+              </div>
+              <div>
+                <h3>Axial ratio over frequency</h3>
+                <div id="qfh-axial"></div>
+              </div>
+              <div>
+                <h3>Gain over frequency</h3>
+                <div id="qfh-gain"></div>
+              </div>
+              <div>
+                <h3>What the numbers mean</h3>
+                <p class="fine"><strong>Gain in dBic</strong> compares the antenna with one that sends evenly in all directions, with circular polarisation.</p>
+                <p class="fine" style="margin-top:0.6rem"><strong>Axial ratio</strong> says how round the polarisation is. 0&nbsp;dB is a perfect circle, and below 3&nbsp;dB it is good. It is given for a satellite overhead.</p>
+                <p class="fine" style="margin-top:0.6rem"><strong>SWR</strong> says how well the antenna fits a 50&nbsp;Ω cable. The usual 1.6 loses 0.2&nbsp;dB, which no receiver notices.</p>
+              </div>
+            </div>
+            <div class="zip" style="margin-top:1.75rem">
+              <button class="button" type="button" id="list">Download list (CSV)</button>
+              <button class="button" type="button" id="part">Download head for 3D printing (STL)</button>
+              <button class="button" type="button" id="nec">Download NEC file</button>
+              <button class="button" type="button" id="stl">Download antenna (STL)</button>
+            </div>
+            <p class="fine" id="s-note" style="margin-top:0.75rem"></p>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:2rem">Method: thin-wire method of moments with the losses of copper. The search changes the heights of both loops until no wave with the wrong sense goes straight up. As a check, a solver for the exact surface of the pipes gives the same gain within 0.03&nbsp;dB for three antennas, and the same sizes within 0.2%. NEC-2 gives the same gain within 0.1&nbsp;dB and the same sense of rotation. The plastic of mast and head, the cable, the ground and anything near the antenna are left out, and nobody has measured an antenna of this calculator yet.</p>
+    </div>
+  </section>
+
+  <section id="build">
+    <div class="wrap">
+      <h2>How to build it</h2>
+      <div class="columns" style="margin-top:1.5rem">
+        <figure>
+          <div><svg viewBox="0 0 320 250" width="464" height="362" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="The upper arms seen from above. The small loop runs from left to right, the large loop from top to bottom. The inner conductor of the cable goes to the right arm of the small loop and to the upper arm of the large loop, which comes next counter-clockwise. The screen goes to the left arm of the small loop and to the lower arm of the large loop">
+              <circle cx="160" cy="125" r="46" fill="#e9e6dc" stroke="#9aa3b5"/><circle cx="160" cy="125" r="30" fill="#fff" stroke="#9aa3b5"/>
+              <path d="M18 125H138M182 125H302" stroke="#c06a35" stroke-width="13"/><path d="M160 4V103M160 147V246" stroke="#d8a93f" stroke-width="13"/>
+              <path d="M182 125L160 103" stroke="#7a3a12" stroke-width="4" stroke-linecap="round"/><path d="M138 125L160 147" stroke="#6b7486" stroke-width="5" stroke-linecap="round"/><g fill="#d9dde5"><circle cx="182" cy="125" r="4"/><circle cx="160" cy="103" r="4"/><circle cx="138" cy="125" r="4"/><circle cx="160" cy="147" r="4"/></g>
+              <g fill="currentColor"><text x="262" y="114" text-anchor="middle">small loop</text><text x="58" y="114" text-anchor="middle">small loop</text><text x="172" y="18">large loop</text><text x="172" y="244">large loop</text></g>
+              <path d="M172 113L214 66M148 137L106 184" stroke="currentColor" stroke-width="1" fill="none"/><text x="217" y="58">inner conductor</text><text x="104" y="200" text-anchor="end">screen</text><text x="216" y="190">head of the mast</text><path d="M214 184L196 158" stroke="currentColor" stroke-width="1" fill="none"/>
+            </svg></div>
+          <figcaption class="fine" style="margin-top:0.75rem">The upper arms, seen from above, for right-hand circular polarisation. For left-hand, everything is the other way round.</figcaption>
+        </figure>
+        <figure>
+          <div><svg viewBox="0 0 320 250" width="470" height="367" style="display:block;max-width:100%;height:auto" fill="currentColor" font-family="Barlow, system-ui, sans-serif" font-size="13" role="img" aria-label="The antenna from the side. In front, the sides of both loops run down from the upper left to the lower right. The lower arms go through the mast, the one of the large loop a little lower">
+              <path d="M115.8 195.9L110.1 202.4" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M115.6 94.2L110.2 100.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M110.2 100.4L104.8 106.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M110.1 202.4L104.3 208.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M121.6 189.3L115.8 195.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M121.0 88.0L115.6 94.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M104.8 106.6L99.4 112.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M104.3 208.9L98.7 215.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M126.3 81.8L121.0 88.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M127.2 182.8L121.6 189.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M98.7 215.5L93.2 222.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M99.4 112.8L94.2 119.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M131.5 75.6L126.3 81.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M132.6 176.3L127.2 182.8" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M94.2 119.0L89.2 125.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M93.2 26.0L87.9 32.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M137.8 169.7L132.6 176.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M136.4 69.4L131.5 75.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M89.2 125.2L84.4 131.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M87.9 32.5L82.9 39.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M141.1 63.2L136.4 69.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M142.8 163.2L137.8 169.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M84.4 131.4L80.0 137.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M82.9 39.1L78.1 45.6" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M147.4 156.7L142.8 163.2" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M145.4 57.0L141.1 63.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M80.0 137.6L75.9 143.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M78.1 45.6L73.8 52.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M151.6 150.1L147.4 156.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M149.4 50.8L145.4 57.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M75.9 143.8L72.2 150.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M73.8 52.1L69.9 58.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M155.3 143.6L151.6 150.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M153.0 44.6L149.4 50.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M72.2 150.0L68.9 156.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M69.9 58.7L66.4 65.2" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M158.6 137.1L155.3 143.6" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M156.1 38.4L153.0 44.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M68.9 156.2L66.1 162.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M66.4 65.2L63.4 71.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M161.4 130.5L158.6 137.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M158.7 32.2L156.1 38.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M66.1 162.4L63.8 168.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M63.4 71.7L61.0 78.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M163.7 124.0L161.4 130.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M160.9 26.0L158.7 32.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M63.8 168.6L62.0 174.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M61.0 78.3L59.1 84.8" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M165.4 117.5L163.7 124.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M162.5 205.8L160.9 212.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M62.0 174.8L60.8 181.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M59.1 84.8L57.8 91.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M163.5 199.6L162.5 205.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M166.5 110.9L165.4 117.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M57.8 91.3L57.1 97.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M60.8 181.0L60.1 187.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M167.0 104.4L166.5 110.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M164.0 193.4L163.5 199.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M57.1 97.9L57.0 104.4" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M60.1 187.2L60.0 193.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M63.1 26.0L160.9 26.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M63.1 212.0L160.9 212.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M130.8 26.0L93.2 26.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M130.8 222.0L93.2 222.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/>
+              <rect x="102" y="20" width="20" height="226" fill="#e9e6dc" stroke="#9aa3b5"/><rect x="98" y="14" width="28" height="22" rx="2" fill="#dedacd" stroke="#9aa3b5"/>
+              <path d="M166.9 97.9L167.0 104.4" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M163.9 187.2L164.0 193.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M60.0 193.4L60.5 199.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M57.0 104.4L57.5 110.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M163.2 181.0L163.9 187.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M166.2 91.3L166.9 97.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M57.5 110.9L58.6 117.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M60.5 199.6L61.5 205.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M164.9 84.8L166.2 91.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M162.0 174.8L163.2 181.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M58.6 117.5L60.3 124.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M61.5 205.8L63.1 212.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M163.0 78.3L164.9 84.8" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M160.2 168.6L162.0 174.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M60.3 124.0L62.6 130.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M63.1 26.0L65.3 32.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M160.6 71.7L163.0 78.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M157.9 162.4L160.2 168.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M65.3 32.2L67.9 38.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M62.6 130.5L65.4 137.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M157.6 65.2L160.6 71.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M155.1 156.2L157.9 162.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M67.9 38.4L71.0 44.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M65.4 137.1L68.7 143.6" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M154.1 58.7L157.6 65.2" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M151.8 150.0L155.1 156.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M71.0 44.6L74.6 50.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M68.7 143.6L72.4 150.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M150.2 52.1L154.1 58.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M148.1 143.8L151.8 150.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M74.6 50.8L78.6 57.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M72.4 150.1L76.6 156.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M145.9 45.6L150.2 52.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M144.0 137.6L148.1 143.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M78.6 57.0L82.9 63.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M76.6 156.7L81.2 163.2" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M141.1 39.1L145.9 45.6" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M139.6 131.4L144.0 137.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M82.9 63.2L87.6 69.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M81.2 163.2L86.2 169.7" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M136.1 32.5L141.1 39.1" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M134.8 125.2L139.6 131.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M87.6 69.4L92.5 75.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M86.2 169.7L91.4 176.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M130.8 26.0L136.1 32.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M129.8 119.0L134.8 125.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M92.5 75.6L97.7 81.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M91.4 176.3L96.8 182.8" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M125.3 215.5L130.8 222.0" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M124.6 112.8L129.8 119.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M97.7 81.8L103.0 88.0" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M96.8 182.8L102.4 189.3" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M119.7 208.9L125.3 215.5" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M119.2 106.6L124.6 112.8" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M103.0 88.0L108.4 94.2" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M102.4 189.3L108.2 195.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M113.8 100.4L119.2 106.6" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M113.9 202.4L119.7 208.9" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/><path d="M108.4 94.2L113.8 100.4" stroke="#c06a35" stroke-width="6.5" stroke-linecap="round"/><path d="M108.2 195.9L113.9 202.4" stroke="#d8a93f" stroke-width="6.5" stroke-linecap="round"/>
+              <path d="M126 212h84M126 222h84" stroke="currentColor" stroke-width="1" fill="none"/><text x="216" y="212">holes for the</text><text x="216" y="228">lower arms</text><text x="186" y="66">In front, the sides</text><text x="186" y="82">run to the lower right.</text><text x="186" y="110">From above, this is</text><text x="186" y="126">counter-clockwise.</text>
+            </svg></div>
+          <figcaption class="fine" style="margin-top:0.75rem">The same antenna from the side. Both drawings are not to scale.</figcaption>
+        </figure>
+      </div>
+      <div class="columns" style="margin-top:2rem">
+        <ol class="steps" style="margin-top:0">
+          <li>Print the head and its lid. The head sits on a plastic tube, the mast.</li>
+          <li>Drill two holes through the mast for the lower arms, at right angles to each other. Their places are in the table, from the top edge of the mast.</li>
+          <li>Push the lower arms through the holes. Then add the sides and the upper arms, with soldered elbows or bent from one piece.</li>
+          <li>The sides turn through half a circle, <strong>counter-clockwise</strong> on their way down, seen from above. At half the height they are a quarter of a turn further. So each lower arm lies in the same direction as the upper arm of its loop.</li>
+        </ol>
+        <ol class="steps" start="5" style="margin-top:0">
+          <li>Lay the upper arms into the slots of the head. Their four ends must not touch.</li>
+          <li>Lead the cable up through the mast. Solder the inner conductor to one arm of the small loop and to the arm of the large loop that comes next <strong>counter-clockwise</strong>. Solder the screen to the other two. With the wrong pair, the antenna sends downwards.</li>
+          <li>Put a few clip-on ferrite cores over the cable, or wind it round the mast for five turns, just below the lower arms. This keeps current off the outside of the cable.</li>
+          <li>Close the lid and seal it with silicone.</li>
+        </ol>
+      </div>
+      <p class="fine" style="margin-top:1.5rem">The sizes are forgiving. If one loop is 1% too large or too small, the gain falls by less than 0.3&nbsp;dB and the SWR stays below 2.</p>
+    </div>
+  </section>
+
+  <section id="place">
+    <div class="wrap columns">
+      <div>
+        <h2>Receive weather pictures</h2>
+        <p style="margin-top:1rem">The Russian Meteor-M satellites send colour pictures near 137.9&nbsp;MHz, and sometimes near 137.1&nbsp;MHz. This antenna, a receiver stick and the page <a href="sdr/satellites.html">Weather satellites</a> are all you need. The page shows the next passes and draws the picture in your browser while the satellite is in view.</p>
+        <p style="margin-top:0.8rem">Compared with a flat V-dipole, you do not have to think about directions, and low passes work better.</p>
+      </div>
+      <div>
+        <h2>Where to put it</h2>
+        <ul class="steps">
+          <li>Outside, upright, with a clear view of the sky down to the horizon. Trees and houses cut the first and the last minutes of a pass.</li>
+          <li>Metal closer than about half a metre spoils the pattern at 137&nbsp;MHz. The mast has to be plastic from its top down to the lower arms.</li>
+          <li>10&nbsp;m of thin cable (RG-58) lose nearly 2&nbsp;dB at 137&nbsp;MHz. For a longer one, put an amplifier at the antenna.</li>
+          <li>Strong FM stations can deafen a receiver stick. A filter for the FM band helps then.</li>
+          <li><strong>Stay away from power lines</strong> when you put an antenna up, and ask an electrician about lightning protection for one on the roof.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <section id="files-section">
+    <div class="wrap columns">
+      <div>
+        <h2>What you get</h2>
+        <p class="intro">A Python tool that does the same as the calculator and saves more files, and one finished antenna for 137.5&nbsp;MHz from copper pipe of 8&nbsp;mm.</p>
+        <p class="fine">Its files are in the folder <code>137.5 MHz example</code>: the list of sizes, STEP and STL models, the head to print, and input files for CST and NEC-2.</p>
+        <h3 id="tool" style="margin-top:1.75rem">Python tool</h3>
+        <ol class="steps">
+          <li>Install Python 3.9 or newer. Download all the files on this page and unzip them.</li>
+          <li>In that folder, run <code>pip install -r requirements.txt</code>, then <code>python qfh_antenna_tool.py</code>.</li>
+          <li>Enter the frequency and the thickness of your pipe or wire, and press <strong>Calculate</strong>.</li>
+          <li>Press <strong>Export...</strong> for all files.</li>
+        </ol>
+        <h3 style="margin-top:1.75rem">CST Studio Suite</h3>
+        <ol class="steps">
+          <li>Open a new, empty Microwave Studio project.</li>
+          <li>Open the file ending in <code>_cst.bas</code> in the VBA macro editor and run it. It builds the antenna with a 50&nbsp;Ω port.</li>
+          <li>On Windows, <strong>Construct in CST</strong> in the Python tool does the same directly. It needs <code>pip install pywin32</code>.</li>
+        </ol>
+        <p class="callout">The macro and the direct link follow the CST documentation, but nobody has run them in CST yet. If CST reports an error, import the STEP file instead, and please <a href="mailto:sdm.simulation@gmail.com?subject=CST%20macro%20of%20the%20quadrifilar%20helix">send the message by email</a>.</p>
+      </div>
+      <div>
+        <h2>Files</h2>
+        <div class="filebox" data-root="designs/Quadrifilar Helix/" data-zip="quadrifilar-helix" data-short>
+          <ul class="files">
+            <li><div><a href="designs/Quadrifilar%20Helix/README.md" download data-size="5199">README.md</a></div><span>5 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/qfh_antenna.py" download data-size="14513">qfh_antenna.py</a></div><span>14 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/qfh_antenna_export.py" download data-size="36090">qfh_antenna_export.py</a></div><span>35 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/qfh_antenna_tool.py" download data-size="16983">qfh_antenna_tool.py</a></div><span>17 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/requirements.txt" download data-size="28">requirements.txt</a></div><span>28 B</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/test_qfh_antenna.py" download data-size="7343">test_qfh_antenna.py</a></div><span>7 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/wire_solver.py" download data-size="9433">wire_solver.py</a></div><span>9 KB</span></li>
+          </ul>
+          <h3>Folder 137.5 MHz example</h3>
+          <ul class="files">
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh.nec" download data-size="9232">qfh.nec</a></div><span>9 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh.step" download data-size="170828">qfh.step</a></div><span>167 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh.stl" download data-size="431684">qfh.stl</a></div><span>422 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh_cst.bas" download data-size="26456">qfh_cst.bas</a></div><span>26 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh_head.stl" download data-size="171884">qfh_head.stl</a></div><span>168 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh_list.csv" download data-size="1959">qfh_list.csv</a></div><span>2 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh_pattern.csv" download data-size="1959">qfh_pattern.csv</a></div><span>2 KB</span></li>
+            <li><div><a href="designs/Quadrifilar%20Helix/137.5%20MHz%20example/qfh_sweep.csv" download data-size="1845">qfh_sweep.csv</a></div><span>2 KB</span></li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="talk">
+    <div class="wrap">
+      <h2>Built one?</h2>
+      <p class="intro">Show it in the <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions/categories/show-and-tell">discussions on GitHub</a>. A photo and your measurements help the next builder more than any simulation. <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions/categories/q-a">Questions</a> are welcome there too.</p>
+    </div>
+  </section>
+
+  <!-- When you have measurements, add a section here, for example:
+  <section id="results">
+    <div class="wrap">
+      <h2>Results</h2>
+      <p class="intro">Measured SWR, and pictures received with it.</p>
+    </div>
+  </section>
+  -->
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Designs are shared as-is, with no warranty. Check your local RF regulations and safety rules before you build or transmit.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software tools</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="files.js?v=4"></script>
+<script src="assets/viewer.js?v=3"></script>
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/wire-solver.js?v=1"></script>
+<script src="assets/qfh-antenna.js?v=1"></script>
+<script src="assets/wire-shape.js?v=1"></script>
+<script src="assets/qfh-shape.js?v=1"></script>
+<script src="assets/qfh.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+part,mm,remark
+wire,342.6,one piece
+bend 1,86.1,90 degrees to the side
+bend 2,94.8,90 degrees up
+cable,9.7,above the bottom; inner conductor to the long side; screen to the short side
+short side,86.7,height above the bottom
+between the wires,10.0,from middle to middle
