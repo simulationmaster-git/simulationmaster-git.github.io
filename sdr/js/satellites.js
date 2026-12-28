@@ -120,6 +120,7 @@
   function stars(p, ok) {
     const c = $('stars'), r = Math.min(2, devicePixelRatio || 1), w = c.clientWidth, g = c.getContext('2d');
     if (c.width !== Math.round(w * r)) c.width = c.height = Math.round(w * r);
+    if (c.clientWidth !== w) c.style.width = c.style.height = w + 'px';      // only without the stylesheet
     g.setTransform(r, 0, 0, r, 0, 0); g.fillStyle = '#0b1538'; g.fillRect(0, 0, w, w);
     g.strokeStyle = 'rgba(159,176,222,0.25)'; g.beginPath(); g.moveTo(w / 2, 0); g.lineTo(w / 2, w); g.moveTo(0, w / 2); g.lineTo(w, w / 2); g.stroke();
     g.fillStyle = ok ? '#ecc66e' : '#9fb0de';

@@ -52,7 +52,15 @@ Listed on `Software.html`, linked from the home page.
 
 ## Reading
 
-`Deep-Space.html` explains how NASA talks to Voyager and other deep space probes: the parts on the spacecraft, the Deep Space Network, a link budget at one light-day, codes, and lessons from six missions. `5G-NTN.html` explains 5G over satellites: how it works, orbits, challenges, 3GPP releases and bands. Both list their sources at the end. The numbers in the drawings and charts are worked out in `assets/deep-space.js` and `assets/ntn.js`. The status of Voyager 1, the services in the first table of the 5G page and the 3GPP releases change, so check them now and then.
+`Deep-Space.html` explains how NASA talks to Voyager and other deep space probes: the parts on the spacecraft, the Deep Space Network, a link budget at one light-day, codes, and lessons from six missions. Five more pages go deeper, each with calculators:
+
+- `Deep-Space-Navigation.html`: distance, Doppler shift and angle, and what one station learns in a day
+- `Deep-Space-Signal.html`: carrier and data, the loop that locks on, tones, and dishes that work together
+- `Deep-Space-Laser.html`: laser against radio, pulses in time slots, aiming ahead, clouds
+- `Deep-Space-Relays.html`: relays at Mars, delay-tolerant networking, planets behind the Sun, and who listens
+- `Deep-Space-Reception.html`: whether a small dish can hear a probe, with a simulated waterfall, parts and frequencies
+
+`5G-NTN.html` explains 5G over satellites: how it works, orbits, challenges, 3GPP releases and bands. All of them list their sources at the end. The numbers in the drawings and charts are worked out in `assets/deep-space.js`, `assets/deep-space-math.js` and `assets/ntn.js`. Some things change, so check them now and then: the status of Voyager 1 and of the 70 m dish at Goldstone, the relays at Mars, the services in the first table of the 5G page, and the 3GPP releases.
 
 ## Repository contents
 
@@ -62,7 +70,7 @@ Listed on `Software.html`, linked from the home page.
 - `Calculators.html`: RF calculators
 - `Modulation.html`: modulation comparison
 - `Ground-Station.html`: ground station tools
-- `Deep-Space.html`, `5G-NTN.html`: reading pages
+- `Deep-Space.html` and the five `Deep-Space-….html` pages, `5G-NTN.html`: reading pages
 - `sdr/`: SDR Lab, receiver tools for an RTL-SDR dongle and GNU Radio projects, with its own `sdr/README.md`
 - `files.js`: file lists and the "Download all" ZIP buttons
 - `assets/styles.css`: the look of every page
@@ -76,6 +84,7 @@ Listed on `Software.html`, linked from the home page.
 - `assets/modulation.js`: signals and formulas for the modulation page; `modulation-page.js` draws them
 - `assets/groundstation.js`: formulas for the ground station page; `satellite-link.js` has its link budget and rain maps, `carrier.js` its analyser and amplifier sums, and `groundstation-page.js` runs its tools
 - `assets/deep-space.js`, `assets/ntn.js`: formulas, drawings and charts for the reading pages
+- `assets/deep-space-math.js`: formulas for the five deep space pages: planets, Doppler shift, view times, carrier lock, radio and laser links. `deep-space-kit.js` has what these pages share, such as the moving drawings and the fields. `deep-navigation.js`, `deep-signal.js`, `deep-laser.js`, `deep-relays.js` and `deep-reception.js` run one page each
 - `assets/charts.js`: line charts; `assets/data/tool-examples.json` holds the example results on `Software.html`
 - `assets/models/`, `assets/img/`, `assets/fonts/`: 3D models for the viewer, pictures, and the Barlow typeface (SIL Open Font License)
 - `designs/`, `Codes/`: the files people download

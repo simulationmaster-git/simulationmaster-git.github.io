@@ -55,11 +55,14 @@
   }
 
   function draw() {
-    var w = box.clientWidth, h = box.clientHeight;
-    if (!w || w === drawn) return;
+    var w = box.clientWidth;
+    if (!w || w === drawn) return;                           // only a new width needs a new drawing
     drawn = w;
+    // The height and the colours are set here, so that the drawing does not depend on the stylesheet. The height is never measured
+    var h = Math.round(Math.max(300, Math.min(400, window.innerWidth * 0.34)));
+    box.style.cssText = 'overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--blue-deep, #142d72);height:' + h + 'px';
     box.textContent = '';
-    var pale = 'var(--on-blue-soft)', brass = 'var(--brass)';
+    var pale = 'var(--on-blue-soft, #d3def8)', brass = 'var(--brass, #ecc66e)';
     var svg = make('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'aria-hidden': 'true', style: 'display:block' }, box);
 
     // Earth, the orbit and all distances are to scale. The things on them are not.
@@ -67,7 +70,7 @@
     function at(angle, height) { var r = (EARTH + height) * k; return [cx + r * Math.sin(angle), cy - r * Math.cos(angle)]; }
 
     make('circle', { cx: cx, cy: cy, r: (EARTH + H) * k, fill: 'none', stroke: '#fff', 'stroke-opacity': 0.35, 'stroke-dasharray': '2 7' }, svg);
-    make('circle', { cx: cx, cy: cy, r: EARTH * k, fill: 'var(--blue)', stroke: '#fff', 'stroke-opacity': 0.4 }, svg);
+    make('circle', { cx: cx, cy: cy, r: EARTH * k, fill: 'var(--blue, #1c3d92)', stroke: '#fff', 'stroke-opacity': 0.4 }, svg);
 
     var phone = at(0, 0), gate = at(GATE, 0);
     var up = make('line', { stroke: brass, 'stroke-width': 3, x1: phone[0], y1: phone[1] - 26 }, svg);
@@ -75,7 +78,7 @@
 
     var p = make('g', { transform: 'translate(' + phone[0] + ' ' + (phone[1] - 28) + ')' }, svg);
     make('rect', { x: -9, y: 0, width: 18, height: 32, rx: 4, fill: brass }, p);
-    make('rect', { x: -5.5, y: 4, width: 11, height: 21, fill: 'var(--blue-deep)' }, p);
+    make('rect', { x: -5.5, y: 4, width: 11, height: 21, fill: 'var(--blue-deep, #142d72)' }, p);
     var g = make('g', { transform: 'translate(' + gate[0] + ' ' + (gate[1] - 26) + ')' }, svg);
     make('path', { d: 'M0 8V28M-11 28H11', stroke: '#fff', 'stroke-width': 2.5, fill: 'none' }, g);
     make('path', { d: 'M-16 -7Q-11 15 14 13Z', fill: '#fff' }, g);
@@ -85,7 +88,7 @@
     var sats = [0, 1, 2].map(function () {
       var s = make('g', {}, svg);
       make('path', { d: 'M-24 0H24', stroke: '#fff', 'stroke-width': 2.5 }, s);
-      [-29, 10].forEach(function (px) { make('rect', { x: px, y: -6.5, width: 19, height: 13, fill: 'var(--blue)', stroke: '#fff', 'stroke-width': 1.6 }, s); });
+      [-29, 10].forEach(function (px) { make('rect', { x: px, y: -6.5, width: 19, height: 13, fill: 'var(--blue, #1c3d92)', stroke: '#fff', 'stroke-width': 1.6 }, s); });
       return { g: s, body: make('rect', { x: -6.5, y: -9, width: 13, height: 18, rx: 2, fill: '#fff' }, s) };
     });
 
@@ -107,7 +110,7 @@
       s.g.setAttribute('transform', 'translate(' + xy[0].toFixed(1) + ' ' + xy[1].toFixed(1) + ') rotate(' + (angle / RAD).toFixed(1) + ')');
       if (!best || Math.abs(angle) < Math.abs(best.angle)) best = { angle: angle, xy: xy, s: s };
     });
-    parts.sats.forEach(function (s) { s.body.setAttribute('fill', s === best.s ? 'var(--brass)' : '#fff'); });
+    parts.sats.forEach(function (s) { s.body.setAttribute('fill', s === best.s ? 'var(--brass, #ecc66e)' : '#fff'); });
     [parts.up, parts.down].forEach(function (line) { line.setAttribute('x2', best.xy[0].toFixed(1)); line.setAttribute('y2', best.xy[1].toFixed(1)); });
     var f = doppler(H, best.angle, F);
     parts.read[0].textContent = roundTrip(range(H, best.angle), range(H, best.angle - GATE)).toFixed(1) + ' ms';

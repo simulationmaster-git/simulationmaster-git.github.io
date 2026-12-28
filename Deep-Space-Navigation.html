@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep space navigation: range, Doppler, Delta-DOR | Antenna Lab</title>
+  <meta name="description" content="How Earth finds a spacecraft between the planets: an echo, a Doppler shift and two stations at once. With calculators for Doppler, light time and angle, and one day at a ground station." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space-Navigation.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Deep space navigation: range, Doppler, Delta-DOR | Antenna Lab" />
+  <meta property="og:description" content="How Earth finds a spacecraft between the planets: an echo, a Doppler shift and two stations at once. With calculators for Doppler, light time and angle, and one day at a ground station." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space-Navigation.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / <a href="Deep-Space.html">Deep space</a> / Navigation</p>
+      <h1>Finding a spacecraft</h1>
+      <p class="lead">There is no satellite navigation between the planets. Earth works out where a probe is from its radio signal alone: how long it takes, how its pitch changes, and which station hears it first.</p>
+      <div class="actions">
+        <a class="button" href="#measure">Three measurements</a>
+        <a class="button quiet" href="#tools">Try the numbers</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="turning" aria-label="Earth, seen from above the North Pole, turns with a ground station on its edge. A probe far away sends a steady signal. While the station moves towards the probe the signal arrives at a higher pitch, and while it moves away at a lower one. A curve below shows the pitch over the day. Press to pause."></div>
+      <p class="note"><span>One day at a ground station. Earth is seen from above the North Pole.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="measure">
+    <div class="wrap">
+      <h2>Three measurements</h2>
+      <p class="intro">Each one tells something that the others cannot. Together they fix where a probe is and where it is going.</p>
+      <table class="parts">
+        <thead><tr><th scope="col">Measurement</th><th scope="col">How it works</th><th scope="col">How good it is</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Distance</th><td>The station sends a code, the probe sends it back, and a clock on Earth times the echo. A millionth of a second is 150&nbsp;metres.</td><td data-label="How good it is">About a metre. Averaged over one minute in X-band, the random part is 0.6&nbsp;m. The station can add up to 2&nbsp;m that stays the same.</td></tr>
+          <tr><th scope="row">Speed</th><td>The echo comes back at a slightly different frequency. The shift gives the speed along the line of sight, but it says nothing about sideways motion.</td><td data-label="How good it is">0.03&nbsp;mm/s over one minute in X-band. A snail is about 30&nbsp;times faster.</td></tr>
+          <tr><th scope="row">Direction</th><td>Two stations far apart note when the same signal arrives. The difference gives the angle. A quasar close by in the sky is the reference, and that cancels most errors of the clocks and the air.</td><td data-label="How good it is">Better than 2 nanoradians. At the distance of the Sun that is about 280&nbsp;m.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:1rem">One nanoradian is a millimetre seen from 1000&nbsp;km away. Engineers call the third method Delta-DOR, short for delta differential one-way ranging. The figures come from the handbooks of JPL, listed <a href="#sources">below</a>.</p>
+    </div>
+  </section>
+
+  <section id="tools">
+    <div class="wrap">
+      <h2>Try the numbers</h2>
+      <div class="group">
+        <div class="mini" id="d-tool">
+          <h3>Doppler shift</h3>
+          <p>What a speed does to the frequency.</p>
+          <form id="d-form"><div class="fields"><div class="field"><label for="d-band">Band</label><select id="d-band"><option value="S">S-band</option><option value="X" selected>X-band</option><option value="Ka">X up, Ka down</option></select></div><div class="field"><label for="d-ways">Path</label><select id="d-ways"><option value="2" selected>Up and back</option><option value="1">Down only</option></select></div><div class="field wide"><label for="d-speed">Speed away from Earth (km/s)</label><input id="d-speed" type="text" value="17" autocomplete="off" aria-describedby="d-speed-help" /><small id="d-speed-help">Voyager 1 leaves the Sun at 17. Use a minus sign for a probe that comes closer.</small></div></div></form>
+          <p class="problem" id="d-problem" role="status"></p>
+          <div id="d-out"><table><tbody><tr><th scope="row">Without motion</th><td id="d-base"></td></tr><tr><th scope="row">What arrives</th><td id="d-heard"></td></tr><tr><th scope="row">Shift</th><td id="d-shift"></td></tr><tr><th scope="row">0.03&nbsp;mm/s changes it by</th><td id="d-fine"></td></tr></tbody></table><p class="fine" id="d-note"></p></div>
+        </div>
+        <div class="mini" id="t-tool">
+          <h3>Distance and time</h3>
+          <p>How long the echo takes, and what Earth does in the meantime.</p>
+          <form id="t-form"><div class="fields"><div class="field"><label for="t-place">Place, as of today</label><select id="t-place"><option value="Moon">Moon</option><option value="Mars" selected>Mars</option><option value="Jupiter">Jupiter</option><option value="Saturn">Saturn</option><option value="Neptune">Neptune</option><option value="Voyager 1">Voyager 1</option><option value="">My own distance</option></select></div><div class="field"><label for="t-far">Distance (million km)</label><input id="t-far" type="text" inputmode="decimal" value="" autocomplete="off" /></div></div></form>
+          <p class="problem" id="t-problem" role="status"></p>
+          <div id="t-out"><table><tbody><tr><th scope="row">In astronomical units</th><td id="t-au"></td></tr><tr><th scope="row">One way</th><td id="t-once"></td></tr><tr><th scope="row">There and back</th><td id="t-echo"></td></tr><tr><th scope="row">Earth turns meanwhile by</th><td id="t-turn"></td></tr></tbody></table><p class="fine" id="t-note"></p></div>
+        </div>
+        <div class="mini" id="g-tool">
+          <h3>A code for the distance</h3>
+          <p>The station sends a long pattern of steps, called chips, and shifts its own copy until it fits the echo.</p>
+          <form id="g-form"><div class="fields"><div class="field"><label for="g-rate">Million chips a second</label><input id="g-rate" type="text" inputmode="decimal" value="2" autocomplete="off" /></div><div class="field"><label for="g-long">Length of the code (chips)</label><input id="g-long" type="text" inputmode="decimal" value="1009470" autocomplete="off" aria-describedby="g-long-help" /><small id="g-long-help">The length of the usual code.</small></div></div></form>
+          <p class="problem" id="g-problem" role="status"></p>
+          <div id="g-out"><table><tbody><tr><th scope="row">One chip is</th><td id="g-chip"></td></tr><tr><th scope="row">A hundredth of a chip is</th><td id="g-fine"></td></tr><tr><th scope="row">The code repeats after</th><td id="g-time"></td></tr><tr><th scope="row">So the answer is sure within</th><td id="g-far"></td></tr></tbody></table><p class="fine">Fast chips make it precise. A long code makes it clear which of the many echoes this is, as long as the distance is roughly known.</p></div>
+        </div>
+        <div class="mini" id="a-tool">
+          <h3>Angle from two stations</h3>
+          <p>How a timing error between two stations becomes a position error.</p>
+          <form id="a-form"><div class="fields"><div class="field wide"><label for="a-pair">Stations</label><select id="a-pair"><option value="Goldstone|Canberra" selected>Goldstone and Canberra</option><option value="Goldstone|Madrid">Goldstone and Madrid</option><option value="Madrid|Canberra">Madrid and Canberra</option><option value="Cebreros|New Norcia">Cebreros and New Norcia</option><option value="New Norcia|Malargüe">New Norcia and Malargüe</option><option value="Cebreros|Malargüe">Cebreros and Malargüe</option></select></div><div class="field"><label for="a-time">Timing error (ns)</label><input id="a-time" type="text" inputmode="decimal" value="0.06" autocomplete="off" aria-describedby="a-time-help" /><small id="a-time-help">JPL's figure for X-band.</small></div><div class="field"><label for="a-far">Distance (AU)</label><input id="a-far" type="text" inputmode="decimal" value="1" autocomplete="off" /></div></div></form>
+          <p class="problem" id="a-problem" role="status"></p>
+          <div id="a-out"><table><tbody><tr><th scope="row">Straight line between them</th><td id="a-long"></td></tr><tr><th scope="row">Error of the angle</th><td id="a-angle"></td></tr><tr><th scope="row">Error at the probe</th><td id="a-miss"></td></tr></tbody></table><p class="fine">The full line only counts when the probe stands at a right angle to it. In practice about 8000&nbsp;km are left.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="day">
+    <div class="wrap">
+      <h2>What one station learns in a day</h2>
+      <p class="intro">Earth's own turning puts a daily swing on the signal. Its timing and its size give the direction of the probe, even with a single station.</p>
+      <div class="calc">
+        <form id="s-form">
+          <div class="field"><label for="s-place">Station</label><select id="s-place"><option value="Goldstone" selected>Goldstone</option><option value="Madrid">Madrid</option><option value="Canberra">Canberra</option><option value="Cebreros">Cebreros</option><option value="New Norcia">New Norcia</option><option value="Malargüe">Malargüe</option><option value="">Another place</option></select></div>
+          <div class="field" id="s-lat-field" hidden><label for="s-lat">Latitude (°)</label><input id="s-lat" type="text" value="50" autocomplete="off" aria-describedby="s-lat-help" /><small id="s-lat-help">South is negative.</small></div>
+          <div class="field"><label for="s-dec">Declination of the probe (°)</label><input id="s-dec" type="text" value="-20" autocomplete="off" aria-describedby="s-dec-help" /><small id="s-dec-help">How far it stands north or south of the equator of the sky. South is negative.</small></div>
+        </form>
+        <div>
+          <p class="problem" id="s-problem" role="status"></p>
+          <div id="s-out">
+            <div id="s-chart-box"><div id="s-chart"></div></div>
+            <p class="callout" id="s-never" hidden>From this station the probe never rises 10° above the horizon.</p>
+            <table style="margin-top:1rem"><tbody><tr><th scope="row">Above 10° for</th><td id="s-view"></td></tr><tr><th scope="row">Highest point</th><td id="s-top"></td></tr><tr><th scope="row">Size of the swing</th><td id="s-most"></td></tr><tr><th scope="row">0.1&nbsp;mm/s more or less moves the declination by</th><td><span id="s-miss"></span><br /><span id="s-far"></span></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>The timing gives east and west</h3>
+          <p class="fine" style="margin-top:0.6rem">The swing passes through zero when the probe stands highest. This moment gives its place along the equator of the sky, as long as we know how far Earth has turned. One millisecond of error there moves the probe by 73 nanoradians, or 11&nbsp;km at the distance of the Sun.</p>
+        </div>
+        <div>
+          <h3>The size gives north and south</h3>
+          <p class="fine" style="margin-top:0.6rem">The swing shrinks with the cosine of the declination. Close to the equator the cosine hardly changes, so the method goes blind there. Try 20° and then 2°. Two stations at once do not have this weak spot.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="ways">
+    <div class="wrap">
+      <h2>One way, two ways, three ways</h2>
+      <p class="intro">What counts is whose clock makes the frequency.</p>
+      <table class="parts">
+        <thead><tr><th scope="col">Path</th><th scope="col">What happens</th><th scope="col">What it is good for</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">One way</th><td>The probe sends on its own clock.</td><td>Always there, but a clock on a probe drifts. Its error looks just like a speed.</td></tr>
+          <tr><th scope="row">Two ways</th><td>The station sends, the probe locks on and answers, and the same station listens.</td><td>The best data. One atomic clock on Earth does both jobs, and the shift counts twice.</td></tr>
+          <tr><th scope="row">Three ways</th><td>Another station listens to the answer.</td><td>Needed when the echo takes so long that the first station has turned away from the probe.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="orbit">
+    <div class="wrap columns">
+      <div>
+        <h2>From numbers to a path</h2>
+        <p class="intro">A computer flies the whole mission and works out what every measurement should have been. Then it changes the path a little until the differences are as small as they can be.</p>
+        <p class="fine">What is left over tells whether something is missing: a leaking thruster, a wrong mass, or a planet that is not quite where the tables say.</p>
+      </div>
+      <div>
+        <h3>Even sunlight counts</h3>
+        <p class="fine" style="margin-top:0.6rem">Near Earth, sunlight pushes with 4.5 millionths of a newton on every square metre. For a probe of one tonne with 30 square metres of panels that looks like nothing. But after a single day it has moved the probe by half a kilometre, hundreds of times more than the error of the distance.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://descanso.jpl.nasa.gov/monograph/series1/Descanso1_all.pdf">Radiometric Tracking Techniques for Deep-Space Navigation</a> (PDF), by Catherine Thornton and James Border, JPL. The source for distance and speed.</li>
+        <li><a href="https://deepspace.jpl.nasa.gov/dsndocs/810-005/210/210E.pdf">Delta Differential One-way Ranging</a> (PDF), from the handbook of the Deep Space Network. The source for direction.</li>
+        <li><a href="https://www.esa.int/Enabling_Support/Operations/Keeping_track_of_spacecraft_with_Delta-DOR">Keeping track of spacecraft with Delta-DOR</a>, ESA. An easier introduction.</li>
+        <li><a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">Approximate positions of the planets</a>, JPL. The formulas behind the distances of today.</li>
+        <li><a href="https://ssd.jpl.nasa.gov/horizons/">Horizons</a>, JPL. Exact positions of planets and spacecraft, for any place and time.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">The planets are right to about 0.1%, checked against a second set of formulas up to 2037. Voyager 1 is moved on from the day in November 2026 when it was one light-day away. Last checked in December 2026.</p>
+    </div>
+  </section>
+  <section id="more">
+    <div class="wrap">
+      <h2>More on deep space</h2>
+      <ul class="steps">
+        <li><a href="Deep-Space.html">Deep space communication</a>. How Earth hears Voyager: the parts, the big dishes and the link in numbers.</li>
+        <li><a href="Deep-Space-Signal.html">Inside a weak signal</a>. Carrier and data, locking on, and dishes that work together.</li>
+        <li><a href="Deep-Space-Laser.html">Laser links</a>. Single photons, a very narrow beam, and laser against radio.</li>
+        <li><a href="Deep-Space-Relays.html">Relays, networks and the Sun</a>. How data gets home from Mars, who listens, and when the Sun is in the way.</li>
+        <li><a href="Deep-Space-Reception.html">Hear a probe yourself</a>. What a small dish can receive, with a calculator.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/deep-space-math.js?v=1"></script>
+<script src="assets/deep-space-kit.js?v=1"></script>
+<script src="assets/deep-navigation.js?v=1"></script>
+</body>
+</html>

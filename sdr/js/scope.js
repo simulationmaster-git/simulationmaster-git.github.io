@@ -45,13 +45,17 @@
       if (!w || !h) return;
       this.w = w; this.h = h; this.r = r;
       this.line.width = Math.round(w * r); this.line.height = Math.round(h * r);
+      // The number of pixels in a canvas must not change its size on the page. Without the stylesheet it does, and the page
+      // would grow with every redraw, without end
+      if (this.line.clientHeight !== h) Object.assign(this.line.style, { display: 'block', width: '100%', height: h + 'px' });
       if (this.fall) {
         const old = this.fall.width > 1 ? this.fall : null, keep = old ? Object.assign(document.createElement('canvas'), { width: old.width, height: old.height }) : null;
         if (keep) keep.getContext('2d').drawImage(old, 0, 0);
-        const fw = Math.round((w - this.left) * r), fh = Math.round(this.fall.clientHeight * r);
+        const tall = this.fall.clientHeight, fw = Math.round((w - this.left) * r), fh = Math.round(tall * r);
         if (fw < 1 || fh < 1) return;
         if (fw !== this.fall.width || fh !== this.fall.height) {
           this.fall.width = fw; this.fall.height = fh;
+          if (this.fall.clientHeight !== tall) Object.assign(this.fall.style, { display: 'block', width: 'calc(100% - ' + this.left + 'px)', marginLeft: this.left + 'px', height: tall + 'px' });
           const c = this.fall.getContext('2d');
           c.fillStyle = '#08102e'; c.fillRect(0, 0, fw, fh);
           if (keep) c.drawImage(keep, 0, 0, keep.width, keep.height, 0, 0, fw, keep.height);

@@ -70,16 +70,19 @@
   }
 
   function draw() {
-    var w = box.clientWidth, h = box.clientHeight;
-    if (!w || w === drawn) return;
+    var w = box.clientWidth;
+    if (!w || w === drawn) return;                           // only a new width needs a new drawing
     drawn = w;
+    // The height and the colours are set here, so that the drawing does not depend on the stylesheet. The height is never measured
+    var h = Math.round(Math.max(300, Math.min(400, window.innerWidth * 0.34)));
+    box.style.cssText = 'overflow:hidden;cursor:pointer;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;background:var(--blue-deep, #142d72);height:' + h + 'px';
     box.textContent = '';
-    var pale = 'var(--on-blue-soft)', brass = 'var(--brass)';
+    var pale = 'var(--on-blue-soft, #d3def8)', brass = 'var(--brass, #ecc66e)';
     var svg = make('svg', { viewBox: '0 0 ' + w + ' ' + h, width: w, height: h, 'aria-hidden': 'true', style: 'display:block' }, box);
     var a = { x: 62, y: h - 78 }, b = { x: w - 66, y: 62 };  // the dish on Earth and the spacecraft
 
     // The ground
-    make('path', { d: 'M0 ' + (h - 22) + 'Q' + w * 0.2 + ' ' + (h - 40) + ' ' + w * 0.55 + ' ' + h + 'H0Z', fill: 'var(--blue)' }, svg);
+    make('path', { d: 'M0 ' + (h - 22) + 'Q' + w * 0.2 + ' ' + (h - 40) + ' ' + w * 0.55 + ' ' + h + 'H0Z', fill: 'var(--blue, #1c3d92)' }, svg);
 
     // The beam
     var slope = Math.atan2(b.y - a.y, b.x - a.x), nx = -Math.sin(slope), ny = Math.cos(slope);
@@ -93,7 +96,7 @@
     // Places on the way, evenly spaced and not to scale
     [['Moon', '1.3 s'], ['Mars', '3 to 22 min'], ['Jupiter', '33 to 54 min'], ['Neptune', '4 h']].forEach(function (p, i) {
       var t = 0.2 + 0.175 * i, px = a.x + (b.x - a.x) * t, py = a.y + (b.y - a.y) * t;
-      make('circle', { cx: px, cy: py, r: 5.5, fill: '#fff', stroke: 'var(--blue-deep)', 'stroke-width': 2 }, svg);
+      make('circle', { cx: px, cy: py, r: 5.5, fill: '#fff', stroke: 'var(--blue-deep, #142d72)', 'stroke-width': 2 }, svg);
       var name = make('text', { x: px + 13, y: py + 15, 'font-size': 15, fill: pale }, svg);
       make('tspan', { fill: '#fff', 'font-weight': 600 }, name, p[0]);
       make('tspan', { dx: 6 }, name, p[1]);
@@ -103,7 +106,7 @@
     var turn = slope * 180 / Math.PI + 90, dish = make('g', {}, svg);
     make('path', { d: 'M' + a.x + ' ' + (a.y + 6) + 'L' + (a.x - 17) + ' ' + (h - 27) + 'M' + a.x + ' ' + (a.y + 6) + 'L' + (a.x + 17) + ' ' + (h - 27), stroke: '#fff', 'stroke-width': 3, 'stroke-linecap': 'round', fill: 'none' }, dish);
     var face = make('g', { transform: 'translate(' + a.x + ' ' + a.y + ') rotate(' + turn.toFixed(1) + ')' }, dish);
-    make('path', { d: 'M-30 -6Q0 26 30 -6Z', fill: brass, stroke: 'var(--blue-deep)', 'stroke-width': 1.5 }, face);
+    make('path', { d: 'M-30 -6Q0 26 30 -6Z', fill: brass, stroke: 'var(--blue-deep, #142d72)', 'stroke-width': 1.5 }, face);
     make('path', { d: 'M-22 -5L0 -27L22 -5', stroke: '#fff', 'stroke-width': 1.8, fill: 'none' }, face);
     make('circle', { cx: 0, cy: -27, r: 3.5, fill: '#fff' }, face);
 
@@ -113,7 +116,7 @@
     make('rect', { x: -43, y: 28, width: 10, height: 13, fill: '#fff' }, craft);
     make('circle', { cx: 35, cy: 41, r: 4, fill: '#fff' }, craft);
     make('rect', { x: -10, y: 9, width: 20, height: 10, fill: brass }, craft);
-    make('path', { d: 'M-21 -5Q0 18 21 -5Z', fill: '#fff', stroke: 'var(--blue-deep)', 'stroke-width': 1.5 }, craft);
+    make('path', { d: 'M-21 -5Q0 18 21 -5Z', fill: '#fff', stroke: 'var(--blue-deep, #142d72)', 'stroke-width': 1.5 }, craft);
     make('path', { d: 'M-14 -4L0 -17L14 -4', stroke: '#fff', 'stroke-width': 1.5, fill: 'none' }, craft);
 
     var tag = make('text', { x: b.x - 52, y: 32, 'text-anchor': 'end', 'font-size': 15, fill: pale }, svg);

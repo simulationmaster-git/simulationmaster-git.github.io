@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Receive a Mars orbiter with a small dish | Antenna Lab</title>
+  <meta name="description" content="What a one-metre dish can hear from deep space: a calculator with a waterfall display, the parts you need, the frequencies of Mars orbiters and other probes, and how to find them." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space-Reception.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Receive a Mars orbiter with a small dish | Antenna Lab" />
+  <meta property="og:description" content="What a one-metre dish can hear from deep space: a calculator with a waterfall display, the parts you need, the frequencies of Mars orbiters and other probes, and how to find them." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space-Reception.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / <a href="Deep-Space.html">Deep space</a> / Reception</p>
+      <h1>Hear a probe yourself</h1>
+      <p class="lead">A satellite TV dish in a garden can pick up a spacecraft at Mars. You will not see its pictures, but you can see its carrier and watch it drift as the planets and the probe move.</p>
+      <div class="actions">
+        <a class="button" href="#see">Will I see it?</a>
+        <a class="button quiet" href="#need">What you need</a>
+        <a class="button quiet" href="#frequencies">Frequencies</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="fall" aria-label="A waterfall display. Frequency runs to the right and time runs down. In blue noise a thin bright line swings slowly from side to side, as the carrier of a probe does while it circles Mars. Press to pause."></div>
+      <p class="note"><span>What the screen shows: noise, and the carrier of a probe that circles Mars.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="done">
+    <div class="wrap">
+      <h2>It has been done</h2>
+      <table class="parts">
+        <thead><tr><th scope="col">Who</th><th scope="col">With what</th><th scope="col">What they heard</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Paul Marsh, in the UK</th><td>A 1&nbsp;m dish of the kind made for satellite TV.</td><td>Mars Reconnaissance Orbiter from 86&nbsp;million km, 24.7&nbsp;dB above the noise in 1&nbsp;Hz.</td></tr>
+          <tr><th scope="row">Scott Tilley, in Canada</th><td>A home-made dish of only 60&nbsp;cm.</td><td>Three orbiters at Mars in 2021, from China, the United Arab Emirates and NASA, when Mars was 200&nbsp;million km away.</td></tr>
+          <tr><th scope="row">AMSAT-DL, in Germany</th><td>A 20&nbsp;m dish at the observatory in Bochum, run by radio amateurs.</td><td>Data from China's Tianwen-1 at Mars almost every day for ten months. In 2006 they heard Voyager 1.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:1rem">Small dishes hear the carrier only. To read data as well takes a dish like the one in Bochum.</p>
+    </div>
+  </section>
+
+  <section id="see">
+    <div class="wrap">
+      <h2>Will I see it?</h2>
+      <p class="intro">Choose a probe, enter your dish, and look at the picture. It shows what a waterfall display would show, with noise drawn at random.</p>
+      <div class="calc budget">
+        <form id="v-form">
+          <div class="fields">
+            <div class="field wide"><label for="v-probe">Signal</label><select id="v-probe" aria-describedby="v-probe-help"><option value="mro" selected>Mars Reconnaissance Orbiter</option><option value="voyager">Voyager 1</option><option value="moon">An orbiter at the Moon, S-band</option><option value="">My own signal</option></select><small id="v-probe-help">Planets and Voyager with their distance of today.</small></div><div class="field"><label for="v-dish">Your dish (m)</label><input id="v-dish" type="text" inputmode="decimal" value="1.2" autocomplete="off" /></div><div class="field"><label for="v-temp">Noise of the receiver (K)</label><input id="v-temp" type="text" inputmode="decimal" value="100" autocomplete="off" aria-describedby="v-temp-help" /><small id="v-temp-help">100 is good for a small dish.</small></div><div class="field"><label for="v-loss">Losses (dB)</label><input id="v-loss" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="v-loss-help" /><small id="v-loss-help">Feed, aiming, polarisation.</small></div><div class="field"><label for="v-far">Distance (million km)</label><input id="v-far" type="text" inputmode="decimal" value="" autocomplete="off" /></div><div class="field"><label for="v-eirp">Radiated power (dBW)</label><input id="v-eirp" type="text" value="" autocomplete="off" aria-describedby="v-eirp-help" /><small id="v-eirp-help">With the gain of its antenna (EIRP).</small></div><div class="field"><label for="v-mhz">Frequency (MHz)</label><input id="v-mhz" type="text" inputmode="decimal" value="" autocomplete="off" /></div><div class="field"><label for="v-share">Share in the carrier (%)</label><input id="v-share" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="v-share-help" /><small id="v-share-help">The rest is data.</small></div><div class="field"><label for="v-drift">Drift (Hz per second)</label><input id="v-drift" type="text" inputmode="decimal" value="" autocomplete="off" aria-describedby="v-drift-help" /><small id="v-drift-help">From the Doppler shift.</small></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="v-problem" role="status"></p>
+          <div id="v-out">
+            <p class="verdict" id="v-verdict" aria-live="polite"></p>
+            <div id="v-picture" role="img" aria-label="Simulated waterfall display. If the signal is strong enough it appears as a slanted line in the noise." style="margin-top:1rem"></div>
+            <p class="fine" style="margin-top:0.5rem">100 lines, one above the other. The slanted line is the drifting carrier.</p>
+            <table style="margin-top:1rem"><tbody><tr><th scope="row">Power received</th><td id="v-got"></td></tr><tr><th scope="row">Carrier over noise in 1&nbsp;Hz</th><td id="v-over"></td></tr><tr><th scope="row">Best width of a bin</th><td id="v-bin"></td></tr><tr><th scope="row">Rise in one bin</th><td id="v-rise"></td></tr><tr><th scope="row">Width of your beam</th><td id="v-beam"></td></tr><tr><th scope="row">Dish for a clear line</th><td id="v-size"></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>The best width of a bin</h3>
+          <p class="fine" style="margin-top:0.6rem">A narrow bin lets in less noise. But if it is too narrow, the drifting line runs through it before a spectrum is finished. The best width in hertz is the square root of the drift in hertz per second. If your software follows the predicted Doppler shift, the drift gets small and the bins can be much narrower.</p>
+        </div>
+        <div>
+          <h3>How sure is this?</h3>
+          <p class="fine" style="margin-top:0.6rem">For the dish of Paul Marsh, the tool gives 25.9&nbsp;dB where he measured 24.7. We assumed that 5% of the power is in the carrier. While fast data flows, some probes send no carrier at all, so try again later if there is nothing to see.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="need">
+    <div class="wrap">
+      <h2>What you need</h2>
+      <table class="parts">
+        <thead><tr><th scope="col">Part</th><th scope="col">What matters</th><th scope="col">Good to know</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Dish</th><td>60&nbsp;cm is the least, 1&nbsp;m or more makes it easier. The surface has to be true to about 2&nbsp;mm.</td><td>A satellite TV dish does the job. See what a dish gains in the <a href="Calculators.html">calculators</a>.</td></tr>
+          <tr><th scope="row">Feed</th><td>Made for 8.4&nbsp;GHz and circular polarisation, for instance a <a href="HELIX.html">short helix</a>.</td><td>The dish turns the sense round. For a right-handed signal, the feed has to be left-handed.</td></tr>
+          <tr><th scope="row">Amplifier and converter</th><td>Right at the feed, with little noise. It moves 8.4&nbsp;GHz down to where the receiver can tune.</td><td>A cable before the amplifier costs more than anything after it.</td></tr>
+          <tr><th scope="row">Frequency reference</th><td>Locked to GPS. An ordinary crystal can be 8&nbsp;kHz off at 8.4&nbsp;GHz, and it wanders.</td><td>Without it you cannot tell the drift of the probe from your own.</td></tr>
+          <tr><th scope="row">Receiver</th><td>Any software radio, even a cheap <a href="sdr/index.html">RTL-SDR dongle</a>.</td><td>The line is only a few hertz wide, so a small bandwidth is enough.</td></tr>
+          <tr><th scope="row">Software</th><td>A waterfall with bins of 1 to 10&nbsp;Hz that can average for minutes.</td><td>Record the raw signal as well. Then you can search again later.</td></tr>
+          <tr><th scope="row">Mount</th><td>The sky turns by 1° in four minutes. The beam of a 1.2&nbsp;m dish is 2° wide.</td><td>Correct it every few minutes by hand, or let a motor follow.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="frequencies">
+    <div class="wrap">
+      <h2>Where to listen</h2>
+      <p class="intro">Official frequencies without Doppler shift. What arrives is moved by 28&nbsp;kHz for each kilometre per second.</p>
+      <div class="columns">
+        <table class="bands">
+        <thead><tr><th scope="col">Probe</th><th scope="col">MHz</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Mars Reconnaissance Orbiter</th><td>8439.444</td><td>Around Mars</td></tr>
+          <tr><th scope="row">Trace Gas Orbiter</th><td>8410.654</td><td>Around Mars</td></tr>
+          <tr><th scope="row">Mars Express</th><td>8420.432</td><td>Around Mars</td></tr>
+          <tr><th scope="row">Curiosity</th><td>8401.420</td><td>On Mars, weak</td></tr>
+          <tr><th scope="row">Psyche</th><td>8417.716</td><td>On its way to an asteroid</td></tr>
+          <tr><th scope="row">Hera</th><td>8416.877</td><td>Asteroid Didymos</td></tr>
+          <tr><th scope="row">BepiColombo</th><td>8401.297</td><td>Mercury</td></tr>
+          <tr><th scope="row">Voyager 1</th><td>8420.432</td><td>Too far for a small dish</td></tr>
+        </tbody>
+      </table>
+        <div class="mini" id="c-tool">
+          <h3>From a channel number</h3>
+          <p>Deep space frequencies come in numbered channels. One number gives all four.</p>
+          <form id="c-form"><div class="fields"><div class="field wide"><label for="c-n">Channel</label><input id="c-n" type="text" inputmode="decimal" value="32" autocomplete="off" aria-describedby="c-n-help" /><small id="c-n-help">The Mars Reconnaissance Orbiter uses 32. Voyager 1 and Mars Express share 18.</small></div></div></form>
+          <p class="problem" id="c-problem" role="status"></p>
+          <div id="c-out"><table><tbody><tr><th scope="row">X-band down</th><td id="c-xd"></td></tr><tr><th scope="row">X-band up</th><td id="c-xu"></td></tr><tr><th scope="row">S-band down</th><td id="c-sd"></td></tr><tr><th scope="row">S-band up</th><td id="c-su"></td></tr></tbody></table><p class="fine">From one channel to the next it is 110/81&nbsp;MHz in X-band down. The others follow from the ratios 749/880, 3/11 and 221/880.</p></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="when">
+    <div class="wrap columns">
+      <div>
+        <h2>When Mars is close</h2>
+        <p class="intro">Every 26 months Earth overtakes Mars. Around that time the signal is strongest, and Mars is highest in the sky at about midnight.</p>
+        <p class="fine">Half the distance makes a signal four times as strong, which is 6&nbsp;dB. So the weeks around the closest day are the best time to begin.</p>
+      </div>
+      <table>
+        <tbody>
+          <tr><th scope="row">Mars on <span id="m-day">28 Dec 2026</span></th><td id="m-far">141&nbsp;million&nbsp;km</td></tr>
+          <tr><th scope="row">Closest next on</th><td id="m-time">20 Feb 2027</td></tr>
+          <tr><th scope="row">Distance then</th><td id="m-near">101&nbsp;million&nbsp;km</td></tr>
+          <tr><th scope="row">Stronger than today by</th><td id="m-gain">2.9&nbsp;dB</td></tr>
+          <tr><th scope="row">Too close to the <a href="Deep-Space-Relays.html#sun">Sun</a></th><td id="m-hidden">7 Mar 2028 to 3 Apr 2028</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="steps">
+    <div class="wrap">
+      <h2>Step by step</h2>
+      <ol class="steps">
+        <li><strong>Hear the Sun.</strong> Point the dish at it for a moment and away again. The noise should rise clearly. The <a href="Ground-Station.html#g-over-t">ground station page</a> turns the rise into G/T. A shiny dish focuses heat as well and burns what stands in its focus, so never leave it there.</li>
+        <li><strong>Hear the Moon's orbiters.</strong> They send between 2200 and 2290&nbsp;MHz and are strong. With a feed for that band you can practise tuning and tracking on them.</li>
+        <li><strong>Ask where the probe is.</strong> <a href="https://ssd.jpl.nasa.gov/horizons/">JPL Horizons</a> gives its direction and its speed away from your own garden, minute by minute.</li>
+        <li><strong>Work out the frequency.</strong> Take the one from the table and shift it with the <a href="Deep-Space-Navigation.html#tools">Doppler tool</a>, path “Down only”.</li>
+        <li><strong>Set the bins.</strong> Use the best width from the tool above and average for a few minutes.</li>
+        <li><strong>Prove it.</strong> Turn the dish away. The line has to vanish, and come back with the dish. It also has to drift as Horizons says.</li>
+      </ol>
+      <p class="callout"><strong>Check your local rules.</strong> Listening to a carrier is allowed in many countries, but not everywhere, and some do not let you pass on what you receive.</p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://www.tvtechnology.com/news/bramateur-observer-receives-8-ghz-signals-from-mars-reconnaissance-orbiter">An amateur hears the Mars Reconnaissance Orbiter</a>, TV Technology, on Paul Marsh, with the data of the orbiter.</li>
+        <li><a href="https://www.arrl.org/news/british-columbia-radio-amateur-copies-signal-from-mars-orbiting-satellite">Signals from Mars with a 60&nbsp;cm dish</a>, ARRL, on Scott Tilley.</li>
+        <li><a href="https://www.arrl.org/news/amsat-dl-operators-track-mars-probes">AMSAT-DL tracks Mars probes</a>, ARRL, and <a href="https://pubs.gnuradio.org/index.php/grcon/article/download/109/96">how they decoded Tianwen-1</a> (PDF), GNU Radio Conference.</li>
+        <li><a href="https://eyes.nasa.gov/apps/dsn-now/dsn.html">DSN Now</a>, NASA. It shows whether a probe is sending at this moment, and at what bit rate.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">The frequencies come from the public lists of ground stations. The distances are worked out in your browser and are right to about 0.1%. Last checked in December 2026.</p>
+    </div>
+  </section>
+  <section id="more">
+    <div class="wrap">
+      <h2>More on deep space</h2>
+      <ul class="steps">
+        <li><a href="Deep-Space.html">Deep space communication</a>. How Earth hears Voyager: the parts, the big dishes and the link in numbers.</li>
+        <li><a href="Deep-Space-Navigation.html">Finding a spacecraft</a>. Echo, Doppler shift and two stations at once.</li>
+        <li><a href="Deep-Space-Signal.html">Inside a weak signal</a>. Carrier and data, locking on, and dishes that work together.</li>
+        <li><a href="Deep-Space-Laser.html">Laser links</a>. Single photons, a very narrow beam, and laser against radio.</li>
+        <li><a href="Deep-Space-Relays.html">Relays, networks and the Sun</a>. How data gets home from Mars, who listens, and when the Sun is in the way.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/deep-space-math.js?v=1"></script>
+<script src="assets/deep-space-kit.js?v=1"></script>
+<script src="assets/deep-reception.js?v=1"></script>
+</body>
+</html>

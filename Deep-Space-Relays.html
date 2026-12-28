@@ -1,0 +1,230 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep space relays, networks and the Sun | Antenna Lab</title>
+  <meta name="description" content="How data gets home from another planet: orbiters that carry it, a network that can wait, the ground stations that listen, and the weeks when the Sun is in the way. With calculators." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space-Relays.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Deep space relays, networks and the Sun | Antenna Lab" />
+  <meta property="og:description" content="How data gets home from another planet: orbiters that carry it, a network that can wait, the ground stations that listen, and the weeks when the Sun is in the way. With calculators." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space-Relays.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / <a href="Deep-Space.html">Deep space</a> / Relays and networks</p>
+      <h1>Relays, networks and the Sun</h1>
+      <p class="lead">A rover on Mars hardly ever talks to Earth directly. Its pictures wait for an orbiter, the orbiter waits for a free dish, and now and then everybody waits for the Sun.</p>
+      <div class="actions">
+        <a class="button" href="#relay">Relays</a>
+        <a class="button quiet" href="#network">A network that can wait</a>
+        <a class="button quiet" href="#sun">The Sun</a>
+        <a class="button quiet" href="#stations">Who listens</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="mail" aria-label="An orbiter circles Mars. When it passes over the rover, six packets of data go up to it. While Mars hides Earth it keeps them, and when Earth comes into view it sends them on to a dish. Three rows of boxes show how much the rover, the orbiter and Earth hold. Press to pause."></div>
+      <p class="note"><span>The orbiter collects, waits and passes on. The boxes show who holds the data.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="relay">
+    <div class="wrap">
+      <h2>Why a relay pays off</h2>
+      <p class="intro">An orbiter comes within a few hundred kilometres of a rover, hundreds of thousands of times closer than Earth. A small antenna on 400&nbsp;MHz is then enough for 2&nbsp;Mbit/s. The long way home is left to the orbiter, which has a big dish and plenty of power.</p>
+      <div class="calc">
+        <form id="q-form">
+          <div class="fields">
+            <div class="field"><label for="q-passes">Passes a day</label><input id="q-passes" type="text" inputmode="decimal" value="3" autocomplete="off" /></div><div class="field"><label for="q-minutes">Minutes in each</label><input id="q-minutes" type="text" inputmode="decimal" value="10" autocomplete="off" /></div><div class="field"><label for="q-rate">Rover to orbiter (Mbit/s)</label><input id="q-rate" type="text" inputmode="decimal" value="1.5" autocomplete="off" aria-describedby="q-rate-help" /><small id="q-rate-help">Mean over the pass, 2 at most.</small></div><div class="field"><label for="q-down">Orbiter to Earth (Mbit/s)</label><input id="q-down" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="q-down-help" /><small id="q-down-help">Between 0.5 and 6, as Mars moves.</small></div><div class="field"><label for="q-alone">Rover to Earth (kbit/s)</label><input id="q-alone" type="text" inputmode="decimal" value="0.8" autocomplete="off" aria-describedby="q-alone-help" /><small id="q-alone-help">With its own small antenna.</small></div><div class="field"><label for="q-hours">Hours a day for that</label><input id="q-hours" type="text" inputmode="decimal" value="3" autocomplete="off" /></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="q-problem" role="status"></p>
+          <div id="q-out">
+            <p class="verdict" id="q-verdict" aria-live="polite"></p>
+            <table style="margin-top:1.25rem"><tbody><tr><th scope="row">Over the relay in a day</th><td id="q-day"></td></tr><tr><th scope="row">The orbiter sends this to Earth in</th><td id="q-long"></td></tr><tr><th scope="row">Straight to Earth in a day</th><td id="q-own"></td></tr><tr><th scope="row">The rover alone would need</th><td id="q-days"></td></tr></tbody></table>
+            <p class="fine" style="margin-top:1rem">NASA gives Perseverance at least 800&nbsp;bit/s straight to a 70&nbsp;m dish and 160 to a 34&nbsp;m dish. That is still useful: it works without any orbiter.</p>
+          </div>
+        </div>
+      </div>
+      <h3 style="margin-top:2.75rem">The relays at Mars</h3>
+      <table class="bands">
+        <thead><tr><th scope="col">Orbiter</th><th scope="col">Since</th><th scope="col">At the end of 2026</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Trace Gas Orbiter, ESA</th><td>2016</td><td>Working. It carries the most data.</td></tr>
+          <tr><th scope="row">Mars Reconnaissance Orbiter, NASA</th><td>2006</td><td>Working.</td></tr>
+          <tr><th scope="row">Mars Express, ESA</th><td>2003</td><td>Working. It steps in when it is needed.</td></tr>
+          <tr><th scope="row">Mars Odyssey, NASA</th><td>2001</td><td>Ended on 7 December 2026, after 25&nbsp;years. It ran out of fuel.</td></tr>
+          <tr><th scope="row">MAVEN, NASA</th><td>2014</td><td>Silent since 6 December 2025.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:1rem">Two of five fell silent in little more than a year, and the oldest of the rest has been there since 2003. In September 2026 NASA ordered a new one that is built only to be a relay. It should be at work by 2030.</p>
+    </div>
+  </section>
+
+  <section id="network">
+    <div class="wrap">
+      <h2>A network that can wait</h2>
+      <p class="intro">The internet expects an answer within seconds, over a path that is open from end to end. Between planets neither is true.</p>
+      <div class="calc">
+        <form id="b-form">
+          <div class="field"><label for="b-place">You are at</label><select id="b-place" aria-describedby="b-place-help"><option value="Moon">Moon</option><option value="Mars" selected>Mars</option><option value="Jupiter">Jupiter</option><option value="Saturn">Saturn</option><option value="Neptune">Neptune</option></select><small id="b-place-help">With the distance of today.</small></div>
+        </form>
+        <div>
+          <p class="problem" id="b-problem" role="status"></p>
+          <div id="b-out">
+            <table><tbody><tr><th scope="row">A signal to Earth and back</th><td id="b-trip"></td></tr><tr><th scope="row">First part of a web page, after three such trips</th><td id="b-web"></td></tr><tr><th scope="row">The same as one bundle there and one back</th><td id="b-bundle"></td></tr></tbody></table>
+            <p class="fine" id="b-note" style="margin-top:1rem"></p>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>Bundles instead of packets</h3>
+          <p class="fine" style="margin-top:0.6rem">A browser first says hello, then agrees on a key, then asks for the page. Each step is a trip there and back. A bundle holds everything that belongs together, so there is nothing left to ask.</p>
+          <p class="fine">Each stop on the way stores the bundle until the next link opens, like a parcel in a post office. If a link breaks, only that hop is repeated. This is called delay-tolerant networking, or DTN.</p>
+        </div>
+        <div>
+          <h3>It is already in use</h3>
+          <p class="fine" style="margin-top:0.6rem">The rules for bundles are an open internet standard, RFC 9171. The Earth satellite PACE has reported its state this way since 2024, in more than 34&nbsp;million bundles. All of them arrived.</p>
+          <p class="fine">Since January 2026 it is a regular service of NASA's Deep Space Network, and the new relay at Mars is to use it as well.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="sun">
+    <div class="wrap columns">
+      <div>
+        <h2>When the Sun is in the way</h2>
+        <p class="intro">Every planet passes behind the Sun from time to time, Mars about every 26 months. The signal then has to cross the hot gas around the Sun.</p>
+        <p class="fine">This gas bends and scatters radio waves. The lower the frequency, the sooner it hurts: S-band suffers first, then X-band, and Ka-band last. A dish that points close to the Sun also picks up its heat as noise.</p>
+        <p class="fine">In the worst two weeks NASA sends no commands to Mars, because a garbled command could do harm. Rovers and orbiters get a list of tasks beforehand and work through it alone.</p>
+        <p class="fine">Closer to home, the same line-up blinds dishes that look at geostationary satellites. The <a href="Ground-Station.html#outages">ground station page</a> predicts when.</p>
+      </div>
+      <div>
+        <table class="rain">
+        <thead><tr><th scope="col">Planet</th><th scope="col">Signal takes</th><th scope="col">Behind the Sun</th><th scope="col">Below 3°</th></tr></thead>
+        <tbody id="sun-rows">
+          <tr><th scope="row">Mercury</th><td>12&nbsp;min</td><td>now</td><td>8&nbsp;days</td></tr>
+          <tr><th scope="row">Venus</th><td>5.2&nbsp;min</td><td>11 Aug 2027</td><td>20&nbsp;days</td></tr>
+          <tr><th scope="row">Mars</th><td>7.8&nbsp;min</td><td>21 Mar 2028</td><td>27&nbsp;days</td></tr>
+          <tr><th scope="row">Jupiter</th><td>38.6&nbsp;min</td><td>31 Aug 2027</td><td>8&nbsp;days</td></tr>
+          <tr><th scope="row">Saturn</th><td>1&nbsp;h 18&nbsp;min</td><td>7 Apr 2027</td><td>5&nbsp;days</td></tr>
+          <tr><th scope="row">Uranus</th><td>2&nbsp;h 35&nbsp;min</td><td>27 May 2027</td><td>7&nbsp;days</td></tr>
+          <tr><th scope="row">Neptune</th><td>4&nbsp;h 9&nbsp;min</td><td>24 Mar 2027</td><td>6&nbsp;days</td></tr>
+        </tbody>
+      </table>
+        <p class="fine" style="margin-top:1rem">Worked out in your browser for <span id="sun-day">28 Dec 2026</span>. The last column counts the days on which the planet stands less than 3° from the middle of the Sun. That is about where an X-band link begins to suffer.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="stations">
+    <div class="wrap">
+      <h2>Who listens</h2>
+      <p class="intro">NASA's <a href="Deep-Space.html#ground">Deep Space Network</a> is the largest, but not the only one. Networks also lend each other their dishes.</p>
+      <table class="parts">
+        <thead><tr><th scope="col">Network</th><th scope="col">Biggest dishes</th><th scope="col">Where</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">NASA</th><td>Three of 70&nbsp;m and twelve of 34&nbsp;m</td><td>Goldstone in California, Madrid, Canberra. A thirteenth dish of 34&nbsp;m is due at Canberra in 2029.</td></tr>
+          <tr><th scope="row">ESA</th><td>Four of 35&nbsp;m</td><td>New Norcia in Australia (two), Cebreros in Spain, Malargüe in Argentina.</td></tr>
+          <tr><th scope="row">China</th><td>One of 66&nbsp;m, and four of 35&nbsp;m that work as one</td><td>Jiamusi and Kashgar, with a further station at Neuquén in Argentina.</td></tr>
+          <tr><th scope="row">Japan</th><td>64&nbsp;m and 54&nbsp;m</td><td>Usuda and Misasa, in the mountains of Nagano.</td></tr>
+          <tr><th scope="row">India</th><td>32&nbsp;m</td><td>Byalalu, near Bengaluru.</td></tr>
+          <tr><th scope="row">Goonhilly</th><td>32&nbsp;m</td><td>Cornwall in England. The first commercial station for deep space, in a dish that used to carry telephone calls and television.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://science.nasa.gov/mission/mars-2020-perseverance/rover-components/">The parts of Perseverance</a>, NASA, with its three antennas and their bit rates.</li>
+        <li><a href="https://www.nasa.gov/news-release/nasa-selects-blue-origin-as-mars-telecommunications-network-provider/">The order for the new relay at Mars</a>, NASA, September 2026.</li>
+        <li><a href="https://www.nasa.gov/communicating-with-missions/delay-disruption-tolerant-networking/">Delay-tolerant networking</a>, NASA, and the standard itself: <a href="https://www.rfc-editor.org/info/rfc9171/">RFC 9171</a>.</li>
+        <li><a href="https://www.jpl.nasa.gov/news/whats-mars-solar-conjunction-and-why-does-it-matter/">What is Mars solar conjunction, and why does it matter?</a>, JPL.</li>
+        <li><a href="https://www.nasa.gov/technology/space-comms/deep-space-network/new-next-gen-dish-adds-muscle-to-nasas-deep-space-network/">The newest dish of the Deep Space Network</a>, NASA, August 2026.</li>
+        <li>Other networks: <a href="https://www.esa.int/ground_stations">ESA</a>, <a href="https://www.isas.jaxa.jp/home/great/english/profile1001en.html">JAXA in Japan</a>, <a href="https://www.goonhilly.org/ghy-6-32m-x/s-band">Goonhilly</a>.</li>
+        <li><a href="https://eyes.nasa.gov/apps/dsn-now/dsn.html">DSN Now</a>, NASA. See which dish is talking to which spacecraft at this moment.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">The planets come from the <a href="https://ssd.jpl.nasa.gov/planets/approx_pos.html">formulas of JPL</a> and are right to about 0.1% in distance and a tenth of a degree. Last checked in December 2026.</p>
+    </div>
+  </section>
+  <section id="more">
+    <div class="wrap">
+      <h2>More on deep space</h2>
+      <ul class="steps">
+        <li><a href="Deep-Space.html">Deep space communication</a>. How Earth hears Voyager: the parts, the big dishes and the link in numbers.</li>
+        <li><a href="Deep-Space-Navigation.html">Finding a spacecraft</a>. Echo, Doppler shift and two stations at once.</li>
+        <li><a href="Deep-Space-Signal.html">Inside a weak signal</a>. Carrier and data, locking on, and dishes that work together.</li>
+        <li><a href="Deep-Space-Laser.html">Laser links</a>. Single photons, a very narrow beam, and laser against radio.</li>
+        <li><a href="Deep-Space-Reception.html">Hear a probe yourself</a>. What a small dish can receive, with a calculator.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/deep-space-math.js?v=1"></script>
+<script src="assets/deep-space-kit.js?v=1"></script>
+<script src="assets/deep-relays.js?v=1"></script>
+</body>
+</html>

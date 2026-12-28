@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laser links from deep space | Antenna Lab</title>
+  <meta name="description" content="How a laser sends data from another planet: single photons in time slots, aiming ahead of Earth, and laser against radio in a calculator that agrees with the results of NASA's Psyche mission." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space-Laser.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Laser links from deep space | Antenna Lab" />
+  <meta property="og:description" content="How a laser sends data from another planet: single photons in time slots, aiming ahead of Earth, and laser against radio in a calculator that agrees with the results of NASA's Psyche mission." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space-Laser.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / <a href="Deep-Space.html">Deep space</a> / Laser</p>
+      <h1>Laser links</h1>
+      <p class="lead">Light can be squeezed into a far narrower beam than radio, so more of it reaches Earth. The message then arrives as single flashes, counted almost photon by photon.</p>
+      <div class="actions">
+        <a class="button" href="#compare">Laser against radio</a>
+        <a class="button quiet" href="#slots">How a flash carries bits</a>
+        <a class="button quiet" href="#aim">Aiming</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="pulses" aria-label="Sixteen boxes stand for sixteen short time slots. A marker runs over them and in one of them a flash of light arrives. Its place gives four bits, and two flashes make one letter. The letters spell HELLO EARTH. Press to pause."></div>
+      <p class="note"><span>One flash in one of 16&nbsp;slots says four bits. Two flashes make a letter.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="compare">
+    <div class="wrap">
+      <h2>Laser against radio</h2>
+      <p class="intro">Both links, worked out for the same distance. The settings are those of the laser that flew on the Psyche spacecraft, and of a typical radio on a Mars orbiter.</p>
+      <div class="calc budget">
+        <form id="r-form">
+          <div class="fields">
+            <div class="field"><label for="r-place">Where from</label><select id="r-place"><option value="0.3844">Moon</option><option value="Mars" selected>Mars, today</option><option value="55">Mars, as close as it gets</option><option value="401">Mars, as far as it gets</option><option value="Jupiter">Jupiter, today</option><option value="Saturn">Saturn, today</option><option value="Neptune">Neptune, today</option><option value="Voyager 1">Voyager 1, today</option><option value="">My own distance</option></select></div><div class="field"><label for="r-far">Distance (million km)</label><input id="r-far" type="text" inputmode="decimal" value="" autocomplete="off" /></div>
+          </div>
+          <fieldset>
+            <legend>Laser</legend>
+            <div class="fields">
+              <div class="field"><label for="r-watts">Power (W)</label><input id="r-watts" type="text" inputmode="decimal" value="4" autocomplete="off" /></div><div class="field"><label for="r-craft">Telescope on the probe (cm)</label><input id="r-craft" type="text" inputmode="decimal" value="22" autocomplete="off" /></div><div class="field"><label for="r-ground">Telescope on Earth (m)</label><input id="r-ground" type="text" inputmode="decimal" value="5.1" autocomplete="off" /></div><div class="field"><label for="r-losses">Losses (dB)</label><input id="r-losses" type="text" inputmode="decimal" value="12" autocomplete="off" aria-describedby="r-losses-help" /><small id="r-losses-help">Mirrors, air, aiming, detector.</small></div><div class="field"><label for="r-bits">Bits for each photon</label><input id="r-bits" type="text" inputmode="decimal" value="2" autocomplete="off" aria-describedby="r-bits-help" /><small id="r-bits-help">Of those that are counted.</small></div>
+            </div>
+          </fieldset>
+          <fieldset>
+            <legend>Radio</legend>
+            <div class="fields">
+              <div class="field"><label for="r-rf">Power (W)</label><input id="r-rf" type="text" inputmode="decimal" value="100" autocomplete="off" /></div><div class="field"><label for="r-dish">Dish on the probe (m)</label><input id="r-dish" type="text" inputmode="decimal" value="3" autocomplete="off" /></div><div class="field"><label for="r-station">Dish on Earth (m)</label><input id="r-station" type="text" inputmode="decimal" value="34" autocomplete="off" /></div><div class="field"><label for="r-band">Band</label><select id="r-band"><option value="X" selected>X-band</option><option value="Ka">Ka-band</option></select></div>
+            </div>
+          </fieldset>
+        </form>
+        <div>
+          <p class="problem" id="r-problem" role="status"></p>
+          <div id="r-out">
+            <p class="verdict" id="r-verdict" aria-live="polite"></p>
+            <table style="margin-top:1.25rem"><thead><tr><th scope="col"><span hidden>Result</span></th><th scope="col">Laser</th><th scope="col">Radio</th></tr></thead><tbody><tr><th scope="row">Width of the beam</th><td id="r-l-beam"></td><td id="r-r-beam"></td></tr><tr><th scope="row">Width at Earth</th><td id="r-l-spot"></td><td id="r-r-spot"></td></tr><tr><th scope="row">Power received</th><td id="r-l-got"></td><td id="r-r-got"></td></tr><tr><th scope="row">Photons a second</th><td id="r-l-photons"></td><td id="r-r-photons"></td></tr><tr><th scope="row">Bit rate</th><td id="r-l-rate"></td><td id="r-r-rate"></td></tr></tbody></table>
+            <p class="callout" id="r-note" hidden>So close to Earth, no equipment could carry that much, and the radio band has no room for it. The numbers only show what the power would allow.</p>
+            <p class="fine" style="margin-top:1rem">With these settings the tool gives 25&nbsp;Mbit/s from 225&nbsp;million km and 8.0 from 400. NASA measured 25 and 8.3 with Psyche. Closer to Earth, the electronics set the limit: 267&nbsp;Mbit/s on Psyche.</p>
+            <p class="fine">For the radio we assume a good code, 30&nbsp;K of noise in X-band or 50&nbsp;K in Ka-band, and 3&nbsp;dB in reserve. The photons of the laser are the ones that are counted, after all losses.</p>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>Why the beam is so narrow</h3>
+          <p class="fine" style="margin-top:0.6rem">A beam spreads by about its wavelength divided by the width of the antenna. Light at 1550&nbsp;nm has waves 23&nbsp;000&nbsp;times shorter than X-band, so even a small telescope beats a big dish.</p>
+        </div>
+        <div>
+          <h3>Why it is not simply better</h3>
+          <p class="fine" style="margin-top:0.6rem">Each photon of light carries 23&nbsp;000&nbsp;times the energy of one in X-band, so the same watt holds far fewer of them. And radio dishes on Earth are much bigger than telescopes. Give the radio a 70&nbsp;m dish, and most of the gap is gone.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="slots">
+    <div class="wrap columns">
+      <div>
+        <h2>How a flash carries several bits</h2>
+        <p class="intro">Time is cut into short slots. In each group of slots the laser flashes only once, and the place of the flash is the message. With 16&nbsp;slots there are 16 places, which is four bits.</p>
+        <p class="fine">The laser is dark most of the time, so it can put all its energy into short and strong flashes. That way a few photons are enough for a whole flash. Engineers call it pulse position modulation, or PPM.</p>
+        <p class="fine">On the ground, very thin wires are cooled to about 1&nbsp;K, where they conduct without any resistance. A single photon is enough to disturb that for a moment, and this is what gets counted.</p>
+      </div>
+      <div>
+        <table class="bands">
+        <thead><tr><th scope="col">Slots</th><th scope="col">Bits in a flash</th><th scope="col">Flashes a second</th><th scope="col">Bit rate</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">16</th><td>4</td><td>100&nbsp;million</td><td>400&nbsp;Mbit/s</td></tr>
+          <tr><th scope="row">32</th><td>5</td><td>50&nbsp;million</td><td>250&nbsp;Mbit/s</td></tr>
+          <tr><th scope="row">64</th><td>6</td><td>25&nbsp;million</td><td>150&nbsp;Mbit/s</td></tr>
+          <tr><th scope="row">128</th><td>7</td><td>12.5&nbsp;million</td><td>88&nbsp;Mbit/s</td></tr>
+        </tbody>
+      </table>
+        <p class="fine" style="margin-top:1rem">For slots of half a nanosecond, with a pause of a quarter after each group. More slots save light, fewer slots are faster. So a probe changes to more slots as it flies away.</p>
+        <p class="fine">Some of the bits are check bits. If one third of them are, 16&nbsp;slots leave 267&nbsp;Mbit/s. That is exactly the top speed of Psyche.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="aim">
+    <div class="wrap">
+      <h2>Aim where Earth will be</h2>
+      <p class="intro">The probe sees Earth where it was when the light left. Its own light needs just as long to get back. In that time Earth moves on, and the beam is so narrow that it would miss.</p>
+      <div class="calc">
+        <form id="h-form">
+          <div class="fields">
+            <div class="field"><label for="h-speed">Earth's speed across the view (km/s)</label><input id="h-speed" type="text" inputmode="decimal" value="30" autocomplete="off" aria-describedby="h-speed-help" /><small id="h-speed-help">30 is the speed around the Sun.</small></div><div class="field"><label for="h-far">Distance (AU)</label><input id="h-far" type="text" inputmode="decimal" value="1" autocomplete="off" aria-describedby="h-far-help" /><small id="h-far-help">1 is the distance of the Sun.</small></div><div class="field wide"><label for="h-craft">Telescope on the probe (cm)</label><input id="h-craft" type="text" inputmode="decimal" value="22" autocomplete="off" /></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="h-problem" role="status"></p>
+          <div id="h-out">
+            <table><tbody><tr><th scope="row">Angle to aim ahead</th><td id="h-angle"></td></tr><tr><th scope="row">That is</th><td id="h-beams"></td></tr><tr><th scope="row">At Earth</th><td id="h-ahead"></td></tr><tr><th scope="row">Width of the beam at Earth</th><td id="h-size"></td></tr></tbody></table>
+            <p class="fine" style="margin-top:1rem">To find its way, the probe looks for a strong laser that shines up from Earth. It holds its telescope on this beacon while the spacecraft shakes, and adds the angle ahead.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="flown">
+    <div class="wrap">
+      <h2>What has flown</h2>
+      <table class="parts">
+        <thead><tr><th scope="col">Link</th><th scope="col">Best bit rate</th><th scope="col">What it showed</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Moon, 2013</th><td>622&nbsp;Mbit/s from NASA's LADEE orbiter.</td><td>A laser link over 400&nbsp;000&nbsp;km works, up and down.</td></tr>
+          <tr><th scope="row">Psyche, 2023 to 2025</th><td>267&nbsp;Mbit/s from 31&nbsp;million km, 25 from 225 and 8.3 from 400.</td><td>It also works from other planets. In 65 sessions the laser brought 13.6 terabits home, the farthest from 494&nbsp;million km.</td></tr>
+          <tr><th scope="row">Artemis II, 2026</th><td>Up to 260&nbsp;Mbit/s.</td><td>It is ready for everyday use. The crew sent 484 gigabytes on the way round the Moon, live video among it.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="clouds">
+    <div class="wrap">
+      <h2>Clouds, and the way around them</h2>
+      <p class="intro">Light does not get through clouds. The cure is several stations that do not share their weather.</p>
+      <div class="calc">
+        <form id="k-form">
+          <div class="fields">
+            <div class="field"><label for="k-clear">Clear sky at one station (%)</label><input id="k-clear" type="text" inputmode="decimal" value="60" autocomplete="off" /></div><div class="field"><label for="k-sites">Stations</label><input id="k-sites" type="text" inputmode="decimal" value="3" autocomplete="off" /></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="k-problem" role="status"></p>
+          <div id="k-out">
+            <table><tbody><tr><th scope="row">At least one has clear sky</th><td id="k-any"></td></tr><tr><th scope="row">None has</th><td id="k-lost"></td></tr></tbody></table>
+            <p class="fine" style="margin-top:1rem">This assumes that the stations are far enough apart for their weather to be independent, and that the probe can be seen from all of them. In practice only one side of Earth faces it, so more are needed.</p>
+          </div>
+        </div>
+      </div>
+      <h3 style="margin-top:2.75rem">Where radio stays</h3>
+      <table class="parts">
+        <thead><tr><th scope="col">When</th><th scope="col">Why</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">The probe has lost its way</th><td>A small antenna covers half the sky, so Earth is always in it. A laser has to be aimed to less than a thousandth of a degree.</td></tr>
+          <tr><th scope="row">There are clouds, or the Sun is near</th><td>Radio passes through both far better.</td></tr>
+          <tr><th scope="row">Navigation</th><td>Decades of experience with <a href="Deep-Space-Navigation.html">distance and Doppler</a> are built on radio.</td></tr>
+        </tbody>
+      </table>
+      <p class="fine" style="margin-top:1rem">So the two will work side by side. At Goldstone, NASA has set seven mirrors into a 34&nbsp;m radio dish. Together they are as large as one of 1&nbsp;m, and the dish hears both at once.</p>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://www.nasa.gov/missions/tech-demonstration/nasas-deep-space-communications-demo-exceeds-project-expectations/">The laser on Psyche exceeds its goals</a>, NASA, on the results of all sessions.</li>
+        <li><a href="https://www.nasa.gov/technology/space-comms/deep-space-optical-communications-dsoc/">Deep Space Optical Communications</a>, NASA. How the laser and the telescopes work.</li>
+        <li><a href="https://www.nasa.gov/missions/artemis/artemis-2/nasa-laser-terminal-enhances-views-during-artemis-ii-mission/">The laser terminal of Artemis II</a>, NASA.</li>
+        <li><a href="https://descanso.jpl.nasa.gov/monograph/series7/Descanso_7_Full_Version_rev.pdf">Deep Space Optical Communications</a> (PDF), edited by Hamid Hemmati, JPL. The whole subject in one free book.</li>
+        <li><a href="https://ccsds.org/publications/bluebooks/">CCSDS Blue Books</a> 141.0 and 142.0. The standard for the slots, the pauses and the code.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">The bit rates in the tools and in the table of slots were worked out for this page. Last checked in December 2026.</p>
+    </div>
+  </section>
+  <section id="more">
+    <div class="wrap">
+      <h2>More on deep space</h2>
+      <ul class="steps">
+        <li><a href="Deep-Space.html">Deep space communication</a>. How Earth hears Voyager: the parts, the big dishes and the link in numbers.</li>
+        <li><a href="Deep-Space-Navigation.html">Finding a spacecraft</a>. Echo, Doppler shift and two stations at once.</li>
+        <li><a href="Deep-Space-Signal.html">Inside a weak signal</a>. Carrier and data, locking on, and dishes that work together.</li>
+        <li><a href="Deep-Space-Relays.html">Relays, networks and the Sun</a>. How data gets home from Mars, who listens, and when the Sun is in the way.</li>
+        <li><a href="Deep-Space-Reception.html">Hear a probe yourself</a>. What a small dish can receive, with a calculator.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/deep-space-math.js?v=1"></script>
+<script src="assets/deep-space-kit.js?v=1"></script>
+<script src="assets/deep-laser.js?v=1"></script>
+</body>
+</html>

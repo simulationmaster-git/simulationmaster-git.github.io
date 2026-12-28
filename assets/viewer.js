@@ -130,6 +130,12 @@
     this.over.className = 'dims';
     this.over.setAttribute('aria-hidden', 'true');
     el.appendChild(canvas); el.appendChild(this.over);
+    // The size is set here too. If the stylesheet did not arrive, a canvas in the flow of the page would push its own box
+    // higher with every redraw, without end.
+    [canvas, this.over].forEach(function (c) { c.style.cssText = 'position:absolute;left:0;top:0;width:100%;height:100%'; });
+    this.over.style.pointerEvents = 'none';
+    if (getComputedStyle(el).position === 'static') el.style.position = 'relative';
+    el.style.minHeight = '260px';                 // the smallest height in the stylesheet
 
     this.bind();
     if (window.ResizeObserver) { this.ro = new ResizeObserver(function () { self.draw(); }); this.ro.observe(el); }

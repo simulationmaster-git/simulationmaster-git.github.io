@@ -45,7 +45,7 @@
         <a class="button" href="#spacecraft">On the spacecraft</a>
         <a class="button quiet" href="#ground">On Earth</a>
         <a class="button quiet" href="#link">The link in numbers</a>
-        <a class="button quiet" href="#missions">Missions</a>
+        <a class="button quiet" href="#more">More topics</a>
       </div>
     </div>
     <div class="stage">
@@ -144,7 +144,7 @@
       <div class="group">
         <div>
           <h3>Very large dishes</h3>
-          <p class="fine" style="margin-top:0.5rem">Each site has one 70&nbsp;m dish and four or five of 34&nbsp;m. The 70&nbsp;m dishes started at 64&nbsp;m and were enlarged in the 1980s to hear Voyager 2 at Neptune.</p>
+          <p class="fine" style="margin-top:0.5rem">Each site has one 70&nbsp;m dish and three to five of 34&nbsp;m. The 70&nbsp;m dishes started at 64&nbsp;m and were enlarged in the 1980s to hear Voyager 2 at Neptune. The one at Goldstone was damaged in September 2025, when it turned too far. It should be back in October 2028.</p>
         </div>
         <div>
           <h3>Very cold amplifiers</h3>
@@ -160,13 +160,14 @@
         </div>
         <div>
           <h3>Adding dishes together</h3>
-          <p class="fine" style="margin-top:0.5rem">Signals from several dishes can be lined up and added. For Neptune, a 70&nbsp;m and two 34&nbsp;m dishes teamed up with the 27 dishes of the Very Large Array, which gained 5.6&nbsp;dB.</p>
+          <p class="fine" style="margin-top:0.5rem">Signals from several dishes can be <a href="Deep-Space-Signal.html#together">lined up and added</a>. For Neptune, a 70&nbsp;m and two 34&nbsp;m dishes teamed up with the 27 dishes of the Very Large Array, which gained 5.6&nbsp;dB.</p>
         </div>
         <div>
           <h3>Atomic clocks</h3>
-          <p class="fine" style="margin-top:0.5rem">Hydrogen masers keep the frequency steady for the hours a signal is away. A code sent up and echoed back gives the distance to within a few metres.</p>
+          <p class="fine" style="margin-top:0.5rem">Hydrogen masers keep the frequency steady for the hours a signal is away. A code sent up and echoed back gives the <a href="Deep-Space-Navigation.html">distance</a> to within a few metres.</p>
         </div>
       </div>
+      <p class="fine" style="margin-top:1.75rem">NASA is not alone. Europe, China, Japan and India have <a href="Deep-Space-Relays.html#stations">networks of their own</a>.</p>
       <h3 style="margin-top:2.75rem">The bands</h3>
       <table class="bands" style="margin-top:0.75rem">
         <thead><tr><th scope="col">Band</th><th scope="col">Up (GHz)</th><th scope="col">Down (GHz)</th><th scope="col">Good for</th></tr></thead>
@@ -248,13 +249,83 @@
         <tbody>
           <tr><th scope="row">Voyager 1 and 2, 1977</th><td>3.66 m dish, 18&nbsp;W at X-band. From 115.2&nbsp;kbit/s at Jupiter to 160&nbsp;bit/s today.</td><td>The ground can improve for decades after launch. Bigger dishes, colder amplifiers and arrays kept the link alive.</td></tr>
           <tr><th scope="row">Galileo, 1989</th><td>A 4.8&nbsp;m folding dish that never opened fully. Planned for 134&nbsp;kbit/s, the mission was left with 10&nbsp;bit/s on a small antenna.</td><td>Software can rescue hardware. New codes, data compression and combined dishes brought it to an effective 1 to 2&nbsp;kbit/s.</td></tr>
-          <tr><th scope="row">Mars Reconnaissance Orbiter, 2005</th><td>3 m dish, 100&nbsp;W at X-band. Up to 6&nbsp;Mbit/s when Mars is close.</td><td>A relay pays off. Rovers send up to 2&nbsp;Mbit/s over a short UHF hop, and the orbiter does the long haul.</td></tr>
+          <tr><th scope="row">Mars Reconnaissance Orbiter, 2005</th><td>3 m dish, 100&nbsp;W at X-band. Up to 6&nbsp;Mbit/s when Mars is close.</td><td><a href="Deep-Space-Relays.html">A relay</a> pays off. Rovers send up to 2&nbsp;Mbit/s over a short UHF hop, and the orbiter does the long haul.</td></tr>
           <tr><th scope="row">New Horizons, 2006</th><td>2.1 m dish, 12&nbsp;W at X-band.</td><td>A spare can do real work. Both amplifiers ran together in opposite circular polarisations, which gave about 1.9 times the bit rate.</td></tr>
-          <tr><th scope="row">Perseverance, 2020</th><td>Small X-band antennas straight to Earth, and UHF to the orbiters.</td><td>Use the simplest link when it matters most. During landing it sent plain tones straight to Earth.</td></tr>
-          <tr><th scope="row">Psyche, 2023</th><td>X-band for the mission, plus a laser experiment that has now ended.</td><td>Light makes a far narrower beam. The laser reached 267&nbsp;Mbit/s from 31 million km and 8.3&nbsp;Mbit/s from 400 million km, but needs clear skies.</td></tr>
+          <tr><th scope="row">Perseverance, 2020</th><td>Small X-band antennas straight to Earth, and UHF to the orbiters.</td><td>Use the simplest link when it matters most. During landing it sent <a href="Deep-Space-Signal.html#tones">plain tones</a> straight to Earth.</td></tr>
+          <tr><th scope="row">Psyche, 2023</th><td>X-band for the mission, plus a laser experiment that has now ended.</td><td><a href="Deep-Space-Laser.html">Light</a> makes a far narrower beam. The laser reached 267&nbsp;Mbit/s from 31 million km and 8.3&nbsp;Mbit/s from 400 million km, but needs clear skies.</td></tr>
         </tbody>
       </table>
-      <p class="callout"><strong>Voyager 1 needs attention.</strong> On 18 November 2026 NASA said that no science or engineering data had arrived since 14 November. A bare carrier still came through, and engineers were looking into it. NASA's <a href="https://www.nasa.gov/news-release/nasas-voyager-1-makes-history-reaching-one-light-day-from-earth/">announcement</a> has the details, but there may be newer news.</p>
+      <p class="callout"><strong>Voyager 1 is talking again.</strong> For five weeks from 14 November 2026, Earth heard a bare carrier but no science. Engineers got its state back first, on 8 December, and then sent the command that set things right. Science data has been arriving since 19 December, says <a href="https://science.nasa.gov/blogs/voyager/2026/12/22/nasas-voyager-1-returns-science-data-to-earth-again/">NASA's report</a>.</p>
+    </div>
+  </section>
+
+  <section id="more">
+    <div class="wrap">
+      <h2>More topics</h2>
+      <p class="intro">Each page has a moving picture and calculators for your own numbers.</p>
+      <ul class="designs duo">
+
+        <li>
+          <a href="Deep-Space-Navigation.html">
+            <div class="shot"><img src="assets/img/deep-navigation.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Finding a spacecraft</h3>
+              <p>An echo, a Doppler shift and two stations at once tell Earth where a probe is and where it is going.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="Deep-Space-Signal.html">
+            <div class="shot"><img src="assets/img/deep-signal.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Inside a weak signal</h3>
+              <p>How carrier and data share the power, how a receiver locks on, and how many dishes work as one.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="Deep-Space-Laser.html">
+            <div class="shot"><img src="assets/img/deep-laser.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Laser links</h3>
+              <p>Data in flashes of light from another planet, aimed at the place where Earth will be. Laser against radio in numbers.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="Deep-Space-Relays.html">
+            <div class="shot"><img src="assets/img/deep-relays.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Relays, networks and the Sun</h3>
+              <p>How data gets home from Mars, a network that can wait, who listens, and when the Sun is in the way.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="Deep-Space-Reception.html">
+            <div class="shot"><img src="assets/img/deep-reception.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Hear a probe yourself</h3>
+              <p>What a 1 m dish can receive from Mars, the parts you need, the frequencies, and what the screen will show.</p>
+            </div>
+          </a>
+        </li>
+
+        <li>
+          <a href="Ground-Station.html">
+            <div class="shot"><img src="assets/img/ground-station.svg" alt="" loading="lazy" /></div>
+            <div>
+              <h3>Ground station tools</h3>
+              <p>Closer to home: point a dish at a geostationary satellite, predict Sun outages, and measure G/T with the Sun.</p>
+            </div>
+          </a>
+        </li>
+
+      </ul>
     </div>
   </section>
 
@@ -266,6 +337,7 @@
         <li><a href="https://science.nasa.gov/learn/basics-of-space-flight/chapter18-2">Basics of Space Flight: Deep Space Network</a>, NASA. A friendly introduction.</li>
         <li><a href="https://rapweb.jpl.nasa.gov/Planning/DSN_Assets_and_Capabilities-v2.2026-08.pdf">Deep Space Network capabilities</a> (PDF), JPL, August 2026. Every dish, band and transmitter.</li>
         <li><a href="https://www.nasa.gov/centers-and-facilities/jpl/nasa-contacts-voyager-2-using-upgraded-deep-space-network-dish">The dish that commands Voyager 2</a>, NASA.</li>
+        <li><a href="https://www.nasa.gov/directorates/somd/space-communications-navigation-program/nasa-concludes-antenna-mishap-investigation-releases-report/">What happened to the 70 m dish at Goldstone</a>, NASA.</li>
         <li><a href="https://www.nasa.gov/image-article/july-1995-galileo-reached-jupiter/">Galileo reaches Jupiter</a>, NASA, and <a href="https://appel.nasa.gov/2011/05/13/galileos-rocky-road-to-jupiter/">how the mission was saved</a>.</li>
         <li><a href="https://spectrum.ieee.org/mars-gets-broadband-connection">Mars Gets Broadband Connection</a>, IEEE Spectrum, on the Mars Reconnaissance Orbiter.</li>
         <li><a href="https://web.pa.msu.edu/people/edmunds/Saturn/new_horizons_rf_system_2018.pdf">The New Horizons radio system</a> (PDF), and <a href="https://www.arrl.org/news/new-horizons-phones-home">how it used two amplifiers at once</a>, ARRL.</li>
@@ -305,6 +377,6 @@
 </footer>
 
 <script src="assets/charts.js?v=2"></script>
-<script src="assets/deep-space.js?v=2"></script>
+<script src="assets/deep-space.js?v=3"></script>
 </body>
 </html>

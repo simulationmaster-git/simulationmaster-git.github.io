@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Deep space signals: carrier, data and arrays | Antenna Lab</title>
+  <meta name="description" content="How a signal that is weaker than the noise still gets through: the split between carrier and data, the loop that locks on, single tones, and dishes that work together. With calculators." />
+  <link rel="canonical" href="https://openantennalab.com/Deep-Space-Signal.html" />
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Antenna Lab" />
+  <meta property="og:title" content="Deep space signals: carrier, data and arrays | Antenna Lab" />
+  <meta property="og:description" content="How a signal that is weaker than the noise still gets through: the split between carrier and data, the loop that locks on, single tones, and dishes that work together. With calculators." />
+  <meta property="og:url" content="https://openantennalab.com/Deep-Space-Signal.html" />
+  <meta property="og:image" content="https://openantennalab.com/assets/img/share.png" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#142d72" />
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
+  <link rel="stylesheet" href="assets/styles.css?v=4" />
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="band chamber">
+  <div class="wrap site-head">
+    <a class="logo" href="index.html"><svg viewBox="0 0 30 26" aria-hidden="true"><path fill="#ecc66e" d="M1 9h9L25 1.5v23L10 17H1z"/><path fill="none" stroke="#142d72" stroke-width="1.6" d="M10 9v8"/></svg>Antenna Lab</a>
+    <nav aria-label="Main">
+      <a href="index.html#designs">Designs</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html" aria-current="page">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a class="spare" href="index.html#contact">Contact</a>
+      <a class="extra" href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+  <div class="wrap opening">
+    <div>
+      <p class="crumb"><a href="index.html">Home</a> / <a href="Deep-Space.html">Deep space</a> / The signal</p>
+      <h1>Inside a weak signal</h1>
+      <p class="lead">By the time it reaches Earth, a signal from deep space is buried in the noise of the receiver. Here is how it is built, so that it can still be found, followed and read.</p>
+      <div class="actions">
+        <a class="button" href="#power">Share the power</a>
+        <a class="button quiet" href="#lock">Lock on</a>
+        <a class="button quiet" href="#together">Add dishes</a>
+      </div>
+    </div>
+    <div class="stage">
+      <div class="scene" id="listen" aria-label="The noise of a receiver, drawn as a jagged line, with a weak carrier hidden in it. As the receiver listens for longer the noise evens out, and after a few minutes the carrier stands out as a thin peak. Press to pause."></div>
+      <p class="note"><span>One signal, heard for longer and longer. The noise evens out and the carrier stays.</span></p>
+    </div>
+  </div>
+</header>
+
+<main id="main">
+  <section id="hertz">
+    <div class="wrap columns">
+      <div>
+        <h2>Look at one hertz at a time</h2>
+        <p class="intro">Noise fills every hertz of a receiver equally. A steady carrier sits in one spot. So the narrower the receiver looks, the less noise competes with it.</p>
+        <p class="fine">That is why deep space links are judged by the signal over the noise in 1&nbsp;Hz, written C/N0 and counted in dBHz. The <a href="Deep-Space.html#link">example of Voyager 1</a> on a 70&nbsp;m dish has 31.2&nbsp;dBHz.</p>
+        <p class="fine">It also helps to listen for longer. The noise in one hertz jumps up and down, but the mean of a hundred looks jumps ten times less. The drawing above does this with random numbers.</p>
+      </div>
+      <table>
+        <thead><tr><th scope="col">The receiver looks at</th><th scope="col">Noise against Voyager 1</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">1&nbsp;MHz</th><td>760&nbsp;times stronger</td></tr>
+          <tr><th scope="row">1&nbsp;kHz</th><td>nearly the same</td></tr>
+          <tr><th scope="row">10&nbsp;Hz</th><td>130&nbsp;times weaker</td></tr>
+          <tr><th scope="row">1&nbsp;Hz</th><td>1300&nbsp;times weaker</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section id="power">
+    <div class="wrap">
+      <h2>Carrier and data share the power</h2>
+      <p class="intro">The carrier says nothing, but the receiver needs it to lock on. The data needs the rest. One number sets the balance: the modulation index, an angle from 0° to 90°.</p>
+      <div class="calc">
+        <form id="p-form">
+          <div class="field"><label for="p-index">Modulation index (°)</label><input id="p-index" type="text" inputmode="decimal" value="70" autocomplete="off" aria-describedby="p-index-help" /><small id="p-index-help">0° is a bare carrier. At 90° the carrier is gone.</small></div>
+          <p class="fine">Voyager turns this knob with the bit rate: 51° at 10&nbsp;bit/s, and up to 80° at 115.2&nbsp;kbit/s. A slow signal is a weak one, so the loop that follows the carrier has to get its share first.</p>
+        </form>
+        <div>
+          <p class="problem" id="p-problem" role="status"></p>
+          <div id="p-out">
+            <table>
+        <thead><tr><th scope="col"></th><th scope="col">Share</th><th scope="col">Loss</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Data</th><td><span id="p-data"></span></td><td><span id="p-data-db"></span></td></tr>
+          <tr><th scope="row">Carrier</th><td><span id="p-carrier"></span></td><td><span id="p-carrier-db"></span></td></tr>
+        </tbody>
+      </table>
+            <div id="p-chart" style="margin-top:1.5rem"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="place">
+    <div class="wrap columns">
+      <div>
+        <h2>Why the data stands beside the carrier</h2>
+        <p class="intro">At low bit rates the data would crowd right up to the carrier and disturb the lock. So it rides on a second tone, the subcarrier, a little way off.</p>
+        <p class="fine">Voyager uses 22.5&nbsp;kHz for up to 7.2&nbsp;kbit/s, and 360&nbsp;kHz above that. The data then shows up as two humps, one on each side, and the space around the carrier stays clean.</p>
+        <p class="fine">Fast links leave the carrier out. With BPSK, QPSK or GMSK all the power carries data, and the receiver rebuilds the carrier from it. That works as long as there is plenty of signal. The <a href="Modulation.html">modulation page</a> shows how these look.</p>
+      </div>
+      <figure>
+        <svg viewBox="0 0 360 214" width="520" height="309" style="max-width:100%;height:auto" fill="currentColor" font-size="13.5" role="img" aria-label="Spectrum of a deep space signal. A thin tall carrier stands in the middle. On both sides, at the distance of the subcarrier, there is a hump of data.">
+          <path d="M8 164H352" fill="none" stroke="var(--rule, #cbd4e9)" stroke-width="1.5"/>
+          <path d="M40 164C52 164 54 160 58 164C62 158 65 158 68 164C76 82 94 82 102 164C105 158 108 158 112 164C116 160 118 164 130 164" fill="var(--line-2, #b5791a)" fill-opacity="0.28" stroke="var(--line-2, #b5791a)" stroke-width="2.2"/>
+          <path d="M230 164C242 164 244 160 248 164C252 158 255 158 258 164C266 82 284 82 292 164C295 158 298 158 302 164C306 160 308 164 320 164" fill="var(--line-2, #b5791a)" fill-opacity="0.28" stroke="var(--line-2, #b5791a)" stroke-width="2.2"/>
+          <path d="M180 164V38" fill="none" stroke="var(--line-1, #2148a8)" stroke-width="3.5"/>
+          <text x="180" y="26" text-anchor="middle" font-weight="600">Carrier</text>
+          <text x="85" y="92" text-anchor="middle" font-weight="600">Data</text>
+          <text x="275" y="92" text-anchor="middle" font-weight="600">Data</text>
+          <path d="M183 182H272M190 177L182 182L190 187M265 177L273 182L265 187" fill="none" stroke="currentColor" stroke-width="1.4"/>
+          <text x="228" y="203" text-anchor="middle">Subcarrier</text>
+          <text x="8" y="203">Frequency</text>
+          <path d="M76 198.500H100M94 193.500L101 198.500L94 203.500" fill="none" stroke="currentColor" stroke-width="1.4"/>
+        </svg>
+      </figure>
+    </div>
+  </section>
+
+  <section id="lock">
+    <div class="wrap">
+      <h2>Locking on</h2>
+      <p class="intro">A phase-locked loop follows the carrier. A narrow loop hears less noise. A wide one keeps up better when the frequency drifts. The right width lies in between.</p>
+      <div class="calc">
+        <form id="l-form">
+          <div class="fields">
+            <div class="field"><label for="l-over">Signal over noise in 1&nbsp;Hz (dBHz)</label><input id="l-over" type="text" value="31.2" autocomplete="off" aria-describedby="l-over-help" /><small id="l-over-help">All the power together.</small></div><div class="field"><label for="l-index">Modulation index (°)</label><input id="l-index" type="text" inputmode="decimal" value="70" autocomplete="off" aria-describedby="l-index-help" /><small id="l-index-help">As above.</small></div><div class="field"><label for="l-width">Loop bandwidth (Hz)</label><input id="l-width" type="text" inputmode="decimal" value="3" autocomplete="off" aria-describedby="l-width-help" /><small id="l-width-help">To one side.</small></div><div class="field"><label for="l-drift">Drift (Hz per second)</label><input id="l-drift" type="text" inputmode="decimal" value="0.5" autocomplete="off" aria-describedby="l-drift-help" /><small id="l-drift-help">What the prediction missed.</small></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="l-problem" role="status"></p>
+          <div id="l-out">
+            <p class="verdict" id="l-verdict" aria-live="polite"></p>
+            <p class="intro" id="l-more"></p>
+            <table style="margin-top:1.25rem"><tbody><tr><th scope="row">Carrier over noise in 1&nbsp;Hz</th><td id="l-carrier"></td></tr><tr><th scope="row">Carrier over noise in the loop</th><td id="l-snr"></td></tr><tr><th scope="row">Shake of the phase (rms)</th><td id="l-jitter"></td></tr><tr><th scope="row">Lag behind the drift</th><td id="l-lag"></td></tr><tr><th scope="row">Best width for this signal</th><td id="l-best"></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+      <p class="fine" style="margin-top:1.75rem">A common rule asks for at least 10&nbsp;dB in the loop, and here we allow a lag of 30°. The loop is of second order with a damping of 0.707. A third-order loop follows a steady drift without any lag. Stations also tune the receiver to the Doppler shift they expect, so that the loop only has to correct the rest.</p>
+    </div>
+  </section>
+
+  <section id="tones">
+    <div class="wrap columns">
+      <div>
+        <h2>When nothing else gets through</h2>
+        <p class="intro">In an emergency, or during a landing, a probe can send plain tones. It chooses one of many frequencies, and which one it is carries the message.</p>
+        <p class="fine">With 256 different tones, each one says 8&nbsp;bits. A tone that lasts ten seconds fits into a window of 0.1&nbsp;Hz, which holds ten times less noise than 1&nbsp;Hz.</p>
+      </div>
+      <div>
+        <p class="verdict">500&nbsp;times weaker</p>
+        <p class="fine" style="margin-top:0.6rem">About 4&nbsp;dBHz is enough to pick the right one of 256 tones, 999&nbsp;times out of 1000. That is more than 500&nbsp;times weaker than Voyager 1 on a 70&nbsp;m dish.</p>
+        <p class="fine">The price is speed: 8&nbsp;bits in ten seconds, or 0.8&nbsp;bit/s. Enough to say “I am fine”, “parachute open” or “please call”.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="together">
+    <div class="wrap">
+      <h2>Many dishes, one ear</h2>
+      <p class="intro">The signals of several dishes can be lined up and added. The signal grows in step, the noise does not, so the areas simply add up.</p>
+      <div class="calc">
+        <form id="w-form">
+          <div class="fields">
+            <div class="field"><label for="w-n1">Dishes</label><input id="w-n1" type="text" inputmode="decimal" value="4" autocomplete="off" /></div><div class="field"><label for="w-d1">Diameter (m)</label><input id="w-d1" type="text" inputmode="decimal" value="34" autocomplete="off" /></div><div class="field"><label for="w-n2">And more dishes</label><input id="w-n2" type="text" inputmode="decimal" value="0" autocomplete="off" /></div><div class="field"><label for="w-d2">Diameter (m)</label><input id="w-d2" type="text" inputmode="decimal" value="70" autocomplete="off" /></div>
+          </div>
+        </form>
+        <div>
+          <p class="problem" id="w-problem" role="status"></p>
+          <div id="w-out">
+            <table><tbody><tr><th scope="row">As good as one dish of</th><td id="w-size"></td></tr><tr><th scope="row">Gain over a single first dish</th><td id="w-gain"></td></tr><tr><th scope="row">Bit rate over a single first dish</th><td id="w-rate"></td></tr><tr><th scope="row">Against one 70&nbsp;m dish</th><td id="w-big"></td></tr></tbody></table>
+          </div>
+        </div>
+      </div>
+      <div class="columns" style="margin-top:2.75rem">
+        <div>
+          <h3>In real life it is a little less</h3>
+          <p class="fine" style="margin-top:0.6rem">The sum above assumes that all dishes are equally cold and equally good. For Voyager, one 34&nbsp;m dish beside a 70&nbsp;m dish adds 0.8&nbsp;dB instead of 0.9, and two add 1.2&nbsp;dB instead of 1.7.</p>
+        </div>
+        <div>
+          <h3>Lined up to a millimetre</h3>
+          <p class="fine" style="margin-top:0.6rem">In X-band one wave is 3.6&nbsp;cm long. If the path to one dish is a centimetre longer than expected, its signal is already 100° out of step. So the receiver compares the dishes all the time and corrects them.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="frames">
+    <div class="wrap columns">
+      <div>
+        <h2>Where a message begins</h2>
+        <p class="intro">After the lock there is an endless stream of bits. To find the start of a message, every probe that follows the common standard sends the same 32&nbsp;bits first.</p>
+        <p class="fine">Noise produces this pattern by accident only once in 4&nbsp;billion tries. The bits behind it are scrambled in a fixed way, so that there are never too many zeros or ones in a row. Then come the check bits of the code.</p>
+        <p class="fine">If you decode recordings yourself, look for this marker first. Most of the common codes use it, and some of the newer ones have longer markers. If every bit is the other way round, the receiver has locked on upside down.</p>
+      </div>
+      <div class="formula">
+        <p><code>1A CF FC 1D</code></p>
+        <p style="font-size:1rem"><code>0001 1010 1100 1111</code><br /><code>1111 1100 0001 1101</code></p>
+        <dl>
+          <dt>Name</dt><dd>Attached sync marker</dd>
+          <dt>Standard</dt><dd>CCSDS 131.0-B</dd>
+          <dt>Used with</dt><dd>no code, convolutional and Reed-Solomon codes</dd>
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <section id="sources">
+    <div class="wrap">
+      <h2>Read more</h2>
+      <ul class="steps">
+        <li><a href="https://voyager.gsfc.nasa.gov/Library/DeepCommo_Chapter3--141029.pdf">Voyager Telecommunications</a> (PDF), by Roger Ludwig and Jim Taylor, JPL. The source for the figures of Voyager.</li>
+        <li><a href="https://descanso.jpl.nasa.gov/monograph/series5/Descanso_Mono5_full.pdf">Antenna Arraying Techniques in the Deep Space Network</a> (PDF), by David Rogstad and others, JPL.</li>
+        <li><a href="https://descanso.jpl.nasa.gov/monograph/mono.html">All books of this series</a>, JPL. Free to download, and written by the people who do it.</li>
+        <li><a href="https://ccsds.org/publications/bluebooks/">CCSDS Blue Books</a>. The standards that the space agencies share. Number 131.0 describes the marker and the codes, and 401.0 the carrier and the modulation.</li>
+      </ul>
+      <p class="fine" style="margin-top:1.25rem">All other numbers were worked out for this page. The formulas of the loop were checked with a simulated one. Last checked in December 2026.</p>
+    </div>
+  </section>
+  <section id="more">
+    <div class="wrap">
+      <h2>More on deep space</h2>
+      <ul class="steps">
+        <li><a href="Deep-Space.html">Deep space communication</a>. How Earth hears Voyager: the parts, the big dishes and the link in numbers.</li>
+        <li><a href="Deep-Space-Navigation.html">Finding a spacecraft</a>. Echo, Doppler shift and two stations at once.</li>
+        <li><a href="Deep-Space-Laser.html">Laser links</a>. Single photons, a very narrow beam, and laser against radio.</li>
+        <li><a href="Deep-Space-Relays.html">Relays, networks and the Sun</a>. How data gets home from Mars, who listens, and when the Sun is in the way.</li>
+        <li><a href="Deep-Space-Reception.html">Hear a probe yourself</a>. What a small dish can receive, with a calculator.</li>
+      </ul>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>This page is for reading and learning. It is not connected with or endorsed by NASA.</p>
+    <nav aria-label="Footer">
+      <a href="SIMPLE.html">Simple antennas</a>
+      <a href="SGH.html">Standard gain horn</a>
+      <a href="PATCH.html">2.4 GHz patch</a>
+      <a href="SLOT.html">Slotted waveguide</a>
+      <a href="HELIX.html">Helical antenna</a>
+      <a href="QFH.html">Quadrifilar helix</a>
+      <a href="CASSEGRAIN.html">Cassegrain antenna</a>
+      <a href="YAGI.html">Yagi antenna</a>
+      <a href="ARRAY.html">Phased array</a>
+      <a href="FSS.html">Frequency selective surface</a>
+      <a href="Software.html">Software</a>
+      <a href="Calculators.html">Calculators</a>
+      <a href="sdr/index.html">SDR Lab</a>
+      <a href="Modulation.html">Modulation</a>
+      <a href="Ground-Station.html">Ground station</a>
+      <a href="Deep-Space.html">Deep space</a>
+      <a href="5G-NTN.html">5G NTN</a>
+      <a href="index.html#contact">Contact</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io/discussions">Discussions</a>
+      <a href="https://github.com/simulationmaster-git/simulationmaster-git.github.io">GitHub</a>
+    </nav>
+  </div>
+</footer>
+
+<script src="assets/charts.js?v=2"></script>
+<script src="assets/deep-space-math.js?v=1"></script>
+<script src="assets/deep-space-kit.js?v=1"></script>
+<script src="assets/deep-signal.js?v=1"></script>
+</body>
+</html>
